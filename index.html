@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Berkay Özdemir · Projects</title>
-  <meta name="description" content="Nine projects by Berkay Özdemir as a short interactive film: a hotel operations platform, an AI logistics platform, fleet reporting that got 98% faster, AI assistants, Site Visit Copilot, Icontact, turkic-git, BrickTrack and a knowledge graph for AI research.">
+  <title>Berkay Özdemir · AI Engineer · Projects</title>
+  <meta name="description" content="Berkay Özdemir, AI engineer with 7+ years of experience. Eleven projects as a short interactive film: xsta, an AI studio for Instagram Reels; JobScanner, AI job search; a hotel operations platform, an AI logistics platform, fleet reporting that got 98% faster, AI assistants, Site Visit Copilot, Icontact, turkic-git, BrickTrack and a knowledge graph for AI research.">
   <link rel="canonical" href="https://berkayozdemr.github.io/me/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://berkayozdemr.github.io/me/">
-  <meta property="og:title" content="Berkay Özdemir · Projects">
-  <meta property="og:description" content="Nine projects, one reel. Particles, light and the facts behind each build.">
+  <meta property="og:title" content="Berkay Özdemir · AI Engineer">
+  <meta property="og:description" content="7+ years building with AI. Eleven projects, one reel: particles, light and what I built in each.">
   <meta property="og:image" content="https://berkayozdemr.github.io/me/assets/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -27,9 +27,11 @@
     })(document.documentElement);
   </script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"CollectionPage","name":"Berkay Özdemir · Projects","url":"https://berkayozdemr.github.io/me/",
-   "author":{"@type":"Person","name":"Berkay Özdemir","url":"https://berkayozdemr.github.io/me/","sameAs":["https://github.com/berkayozdemr","https://www.linkedin.com/in/berkayyozdemirr/"]},
+  {"@context":"https://schema.org","@type":"CollectionPage","name":"Berkay Özdemir · AI Engineer · Projects","url":"https://berkayozdemr.github.io/me/",
+   "author":{"@type":"Person","name":"Berkay Özdemir","jobTitle":"AI Engineer","url":"https://berkayozdemr.github.io/me/","sameAs":["https://github.com/berkayozdemr","https://www.linkedin.com/in/berkayyozdemirr/"]},
    "hasPart":[
+    {"@type":"CreativeWork","name":"xsta","url":"https://berkayozdemr.github.io/me/#p-xsta"},
+    {"@type":"CreativeWork","name":"JobScanner","url":"https://berkayozdemr.github.io/me/#p-jobscanner"},
     {"@type":"CreativeWork","name":"HotelOps","url":"https://berkayozdemr.github.io/me/#p-hotelops"},
     {"@type":"CreativeWork","name":"AI logistics intelligence platform","url":"https://berkayozdemr.github.io/me/#p-logistics"},
     {"@type":"CreativeWork","name":"Fleet reporting platform","url":"https://berkayozdemr.github.io/me/#p-fleet"},
@@ -42,118 +44,168 @@
   </script>
 </head>
 <body>
-  <a class="skip" href="#hotelops">Skip to the projects</a>
+  <a class="skip" href="#xsta">Skip to the projects</a>
   <canvas id="stage" aria-hidden="true"></canvas>
   <div class="scrim" aria-hidden="true"></div>
   <div class="letterbox" aria-hidden="true"><i></i><i></i></div>
 
   <header class="top">
     <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">BÖ</span><span class="brand-name" lang="tr">Berkay Özdemir</span></a>
-    <nav class="top-nav" aria-label="Site">
-      <a class="chip" href="#hotelops" data-open="index">Projects</a>
-      <a class="chip" href="#contact">Contact</a>
-    </nav>
+    <div class="top-right">
+      <div class="top-ctl" role="group" aria-label="Reel">
+        <button class="icon-chip top-play" type="button" data-play aria-label="Play the reel">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></g></svg>
+        </button>
+        <button class="icon-chip top-sound" type="button" aria-pressed="false" aria-label="Sound">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><g class="i-on" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.8 7.8 0 0 1 0 11"/></g><g class="i-off" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg>
+        </button>
+      </div>
+      <nav class="top-nav" aria-label="Site">
+        <a class="chip" href="#xsta" data-open="index">Projects</a>
+        <a class="chip" href="#contact">Contact</a>
+      </nav>
+    </div>
   </header>
 
   <main id="film">
     <!-- The title. In the film the particles draw the name; the h1 is the same words for readers and search. -->
     <section class="ch ch-open" id="top" data-title="Berkay Özdemir" style="--c1:#4cc9ff;--c2:#a78bfa" aria-labelledby="t-top">
       <div class="frame">
-        <p class="ch-kicker">Selected projects · 2023 – 2026</p>
+        <p class="ch-kicker">Selected work · 2023 – 2026</p>
         <h1 class="title-name" id="t-top" lang="tr">Berkay Özdemir</h1>
         <div class="title-below">
-          <p class="title-line">Nine projects, one reel.</p>
+          <p class="title-id"><i class="id-line" aria-hidden="true"></i><span class="id-text"><strong data-count="7" data-suffix="+">7+</strong> years · AI Engineer</span><i class="id-line" aria-hidden="true"></i></p>
+          <p class="title-build"><span class="sr-only">I build RAG pipelines, agentic workflows, LLM applications, MCP integrations, AI automation, distributed systems and full-stack platforms.</span><span aria-hidden="true">I build <span class="title-word" data-words="RAG pipelines|agentic workflows|LLM applications|MCP integrations|AI automation|distributed systems|full-stack platforms">RAG pipelines</span></span></p>
           <div class="title-cta">
-            <button class="btn btn-primary" type="button" data-play data-sound-on>
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
-              Play with sound
-            </button>
-            <a class="btn" href="#hotelops">Scroll to explore</a>
+            <a class="btn btn-explore" href="#xsta" data-explore aria-label="Explore, with sound">
+              <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Explore
+            </a>
           </div>
         </div>
-        <p class="title-hint">Scroll or swipe to move through it · drag to turn things · click for a shockwave</p>
+        <p class="title-hint">Scroll or swipe to move through it · drag to turn things · <span class="h-mouse">click</span><span class="h-touch">tap</span> for a shockwave</p>
+      </div>
+    </section>
+
+    <section class="ch ch-feature" id="xsta" data-title="xsta" style="--c1:#f472b6;--c2:#fb923c" aria-labelledby="t-xsta">
+      <div class="frame">
+        <span class="ch-big" aria-hidden="true">01</span>
+        <p class="ch-n"><span>01</span> / 11 <b class="ch-flag">Now building</b></p>
+        <p class="ch-ctx">AI video studio · 2026</p>
+        <h2 class="ch-title" id="t-xsta">xsta</h2>
+        <p class="ch-pitch">Turns the funniest posts on X into voiced, captioned Instagram Reels. Claude picks the posts and writes the scripts, a voice model on my own GPU reads them, and nothing goes out until I press Publish in Telegram.</p>
+        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>My own product, end to end.</b> I built the pipeline, Claude's picks and scripts, the local voices, the video rendering and the Telegram review bot.</p></div>
+        <ul class="ch-kpis">
+          <li><strong data-count="10">10</strong><span>kinds of channel</span></li>
+          <li><strong data-count="3">3</strong><span>audiences: US, UK and Turkish</span></li>
+          <li><strong data-count="990" data-suffix="+">990+</strong><span>automated tests</span></li>
+        </ul>
+        <ul class="ch-stack" aria-label="Stack"><li>Python</li><li>Claude API</li><li>Chatterbox TTS</li><li>Remotion</li><li>Wan 2.1</li><li>Telegram Bot API</li><li>Instagram API</li></ul>
+        <div class="ch-cta"><a class="btn btn-primary" href="#p-xsta" data-case="p-xsta">Open case study</a><span class="note">Private repo</span></div>
+      </div>
+    </section>
+
+    <section class="ch ch-feature" id="jobscanner" data-title="JobScanner" style="--c1:#2dd4bf;--c2:#fde047" aria-labelledby="t-jobscanner">
+      <div class="frame">
+        <span class="ch-big" aria-hidden="true">02</span>
+        <p class="ch-n"><span>02</span> / 11 <b class="ch-flag">Now building</b></p>
+        <p class="ch-ctx">AI job search · 2026</p>
+        <h2 class="ch-title" id="t-jobscanner">JobScanner</h2>
+        <p class="ch-pitch">An AI job-search platform. It gathers openings from job boards and company career sites, checks the visa and language rules, ranks them with an LLM, and tailors the CV and cover letter for each one. A person always presses submit.</p>
+        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>Founder and only engineer.</b> I designed and built all of it, from the source adapters and LLM ranking to CV tailoring and the browser extension.</p></div>
+        <ul class="ch-kpis">
+          <li><strong data-count="8600" data-suffix="+">8,600+</strong><span>automated tests</span></li>
+          <li><strong data-count="15">15</strong><span>job boards and hiring systems</span></li>
+          <li><strong data-count="11">11</strong><span>countries with visa rules</span></li>
+        </ul>
+        <ul class="ch-stack" aria-label="Stack"><li>Python</li><li>FastAPI</li><li>Claude API</li><li>Multilingual E5</li><li>ONNX Runtime</li><li>SQLite</li><li>Chrome extension</li></ul>
+        <div class="ch-cta"><a class="btn btn-primary" href="#p-jobscanner" data-case="p-jobscanner">Open case study</a><span class="note">Private repo</span></div>
       </div>
     </section>
 
     <section class="ch" id="hotelops" data-title="HotelOps" style="--c1:#fbbf24;--c2:#fb7185" aria-labelledby="t-hotelops">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">01</span>
-        <p class="ch-n"><span>01</span> / 09</p>
-        <p class="ch-ctx">Hotel operations · 2026 · Sole developer</p>
+        <span class="ch-big" aria-hidden="true">03</span>
+        <p class="ch-n"><span>03</span> / 11</p>
+        <p class="ch-ctx">Hotel operations · 2026</p>
         <h2 class="ch-title" id="t-hotelops">HotelOps</h2>
-        <p class="ch-pitch">A hotel operations platform for a 196-room pilot in Riyadh. It turns PMS, building and security signals into incidents and housekeeping tasks. Built solo, end to end.</p>
+        <p class="ch-pitch">A hotel operations platform for a 196-room pilot in Riyadh. It turns PMS, building and security signals into incidents and housekeeping tasks.</p>
+        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>Sole developer.</b> I led it end to end: requirements, architecture, the full-stack build, and staging and production deployment.</p></div>
         <ul class="ch-kpis">
           <li><strong data-count="2000" data-suffix="+">2,000+</strong><span>automated tests</span></li>
           <li><strong data-count="39">39</strong><span>security findings fixed</span></li>
           <li><strong data-count="196">196</strong><span>rooms simulated at 60× speed</span></li>
         </ul>
-        <p class="ch-stack">TypeScript · NestJS · React · PostgreSQL · Prisma · Docker · Playwright</p>
+        <ul class="ch-stack" aria-label="Stack"><li>TypeScript</li><li>NestJS</li><li>React</li><li>PostgreSQL</li><li>Prisma</li><li>Docker</li><li>Playwright</li></ul>
         <div class="ch-cta"><a class="btn btn-primary" href="#p-hotelops" data-case="p-hotelops">Open case study</a></div>
       </div>
     </section>
 
     <section class="ch" id="logistics" data-title="AI logistics platform" style="--c1:#22d3ee;--c2:#3b82f6" aria-labelledby="t-logistics">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">02</span>
-        <p class="ch-n"><span>02</span> / 09</p>
+        <span class="ch-big" aria-hidden="true">04</span>
+        <p class="ch-n"><span>04</span> / 11</p>
         <p class="ch-ctx">Logistics AI · Stealth startup, Hamburg · 2026</p>
         <h2 class="ch-title" id="t-logistics">AI logistics platform</h2>
-        <p class="ch-pitch">Ingestion pipelines and carrier adapters that unify Evergreen, Hapag-Lloyd and ShipsGo tracking data into one shipment model, the foundation for AI-driven delay detection and alerts.</p>
+        <p class="ch-pitch">One shipment model for Evergreen, Hapag-Lloyd and ShipsGo tracking data, so logistics teams see delays and anomalies early, and the AI features have clean data to work on.</p>
+        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>Founding engineer.</b> I built the ingestion pipelines, carrier adapters, dashboards and alerts, across the whole stack.</p></div>
         <ul class="ch-kpis">
           <li><strong data-count="3">3</strong><span>carrier and tracking APIs unified</span></li>
           <li><strong>Full stack</strong><span>pipelines, dashboards, alerts</span></li>
         </ul>
-        <p class="ch-stack">TypeScript · Node.js · React · PostgreSQL · Redis · Docker · LLM integration</p>
+        <ul class="ch-stack" aria-label="Stack"><li>TypeScript</li><li>Node.js</li><li>React</li><li>PostgreSQL</li><li>Redis</li><li>Docker</li><li>LLM integration</li></ul>
         <div class="ch-cta"><a class="btn btn-primary" href="#p-logistics" data-case="p-logistics">Open case study</a><span class="note">Under NDA</span></div>
       </div>
     </section>
 
     <section class="ch" id="fleet" data-title="Fleet reporting" style="--c1:#34d399;--c2:#22d3ee" aria-labelledby="t-fleet">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">03</span>
-        <p class="ch-n"><span>03</span> / 09</p>
+        <span class="ch-big" aria-hidden="true">05</span>
+        <p class="ch-n"><span>05</span> / 11</p>
         <p class="ch-ctx">Insurance · Sompo · 2023 – 2026</p>
         <h2 class="ch-title" id="t-fleet">Fleet reporting</h2>
-        <p class="ch-pitch">Sales-critical reporting ran for hours and crashed every week. I rebuilt it as a web platform with adaptive concurrency control. Hours became minutes.</p>
+        <p class="ch-pitch">Sales-critical reporting ran for hours and crashed every week. Now it takes minutes, and the weekly crashes are gone.</p>
+        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>I led the redesign end to end</b> and rebuilt the reporting as a web platform with adaptive concurrency control.</p></div>
         <ul class="ch-kpis">
           <li><strong data-count="98" data-suffix="%">98%</strong><span>faster report generation</span></li>
           <li><strong data-count="99" data-prefix="~" data-suffix="%">~99%</strong><span>fewer emergency interventions</span></li>
           <li><strong data-count="50" data-prefix="+" data-suffix="%">+50%</strong><span>fleet-insurance revenue it contributed to</span></li>
         </ul>
-        <p class="ch-stack">C# · .NET · SQL Server · Redis · Azure DevOps · Dynatrace · Grafana</p>
+        <ul class="ch-stack" aria-label="Stack"><li>C#</li><li>.NET</li><li>SQL Server</li><li>Redis</li><li>Azure DevOps</li><li>Dynatrace</li><li>Grafana</li></ul>
         <div class="ch-cta"><a class="btn btn-primary" href="#p-fleet" data-case="p-fleet">Open case study</a></div>
       </div>
     </section>
 
     <section class="ch" id="assistants" data-title="AI assistants" style="--c1:#c084fc;--c2:#f472b6" aria-labelledby="t-assistants">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">04</span>
-        <p class="ch-n"><span>04</span> / 09</p>
+        <span class="ch-big" aria-hidden="true">06</span>
+        <p class="ch-n"><span>06</span> / 11</p>
         <p class="ch-ctx">Insurance · Sompo · 2023 – 2026</p>
         <h2 class="ch-title" id="t-assistants">AI assistants</h2>
-        <p class="ch-pitch">The backend of a privacy-aware internal AI assistant, plus a RAG assistant that investigates customer-support emails against database records and source code.</p>
+        <p class="ch-pitch">Two AI tools for an insurer with thousands of employees: a privacy-aware assistant for everyday questions, and one that checks customer-support emails against database records and source code.</p>
+        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>Backend and RAG.</b> I built the internal assistant's backend and the RAG assistant that investigates support cases.</p></div>
         <ul class="ch-kpis">
           <li><strong data-count="1000" data-suffix="+">1,000+</strong><span>users</span></li>
           <li><strong data-count="30" data-prefix="~" data-suffix="%">~30%</strong><span>faster onboarding</span></li>
         </ul>
-        <p class="ch-stack">LLM integration · RAG · retrieval over databases &amp; code · Python · .NET</p>
+        <ul class="ch-stack" aria-label="Stack"><li>LLM integration</li><li>RAG</li><li>Database retrieval</li><li>Code retrieval</li><li>Python</li><li>.NET</li></ul>
         <div class="ch-cta"><a class="btn btn-primary" href="#p-assistants" data-case="p-assistants">Open case study</a></div>
       </div>
     </section>
 
     <section class="ch" id="sitevisit" data-title="Site Visit Copilot" style="--c1:#facc15;--c2:#34d399" aria-labelledby="t-sitevisit">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">05</span>
-        <p class="ch-n"><span>05</span> / 09</p>
+        <span class="ch-big" aria-hidden="true">07</span>
+        <p class="ch-n"><span>07</span> / 11</p>
         <p class="ch-ctx">Big Berlin Hack · Reonic track · Nov 2026</p>
         <h2 class="ch-title" id="t-sitevisit">Site Visit Copilot</h2>
         <p class="ch-pitch">A phone and tablet app for energy consultants. Unsorted site-visit photos and a conversation transcript go in; a filled checklist comes out, with the evidence behind every answer.</p>
+        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>Hackathon team build.</b> We built it at the Big Berlin Hack; the code, the docs and the evaluation are in my GitHub.</p></div>
         <ul class="ch-kpis">
           <li><strong data-count="490">490</strong><span>unit tests, CI on every PR</span></li>
           <li><strong data-count="8">8</strong><span>step evidence pipeline</span></li>
           <li><strong>Cloud Run</strong><span>deployed, autoscaling</span></li>
         </ul>
-        <p class="ch-stack">TypeScript · Hono · React 19 · Gemini · ClickHouse · Google Cloud Run · Vonage</p>
+        <ul class="ch-stack" aria-label="Stack"><li>TypeScript</li><li>Hono</li><li>React 19</li><li>Gemini</li><li>ClickHouse</li><li>Cloud Run</li><li>Vonage</li></ul>
         <div class="ch-cta">
           <a class="btn btn-primary" href="#p-sitevisit" data-case="p-sitevisit">Open case study</a>
           <a class="btn" href="https://site-visit-copilot-xb7tutvdia-ey.a.run.app" rel="noopener">Live demo</a>
@@ -164,56 +216,60 @@
 
     <section class="ch" id="icontact" data-title="Icontact" style="--c1:#60a5fa;--c2:#e0f2fe" aria-labelledby="t-icontact">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">06</span>
-        <p class="ch-n"><span>06</span> / 09</p>
+        <span class="ch-big" aria-hidden="true">08</span>
+        <p class="ch-n"><span>08</span> / 11</p>
         <p class="ch-ctx">Open source · Nov 2026</p>
         <h2 class="ch-title" id="t-icontact">Icontact</h2>
         <p class="ch-pitch">Eye-contact correction for your webcam on macOS and Windows. You look at your screen; the people you talk to see you looking at them. Runs on the CPU alone, with no networking code at all.</p>
+        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>My open-source project.</b> I wrote it in Rust, from the four-step eye pipeline on ONNX models to its own camera on Windows 11.</p></div>
         <ul class="ch-kpis">
           <li><strong>Rust</strong><span>with ONNX vision models</span></li>
           <li><strong data-count="2">2</strong><span>platforms, seen working in Teams</span></li>
         </ul>
-        <p class="ch-stack">Rust · ONNX Runtime · MediaPipe face models · macOS &amp; Windows camera APIs</p>
+        <ul class="ch-stack" aria-label="Stack"><li>Rust</li><li>ONNX Runtime</li><li>MediaPipe</li><li>macOS camera API</li><li>Windows camera API</li></ul>
         <div class="ch-cta"><a class="btn btn-primary" href="#p-icontact" data-case="p-icontact">Open case study</a><a class="btn btn-ghost" href="https://github.com/berkayozdemr/icontact" rel="noopener">Code</a></div>
       </div>
     </section>
 
     <section class="ch" id="turkic" data-title="turkic-git" style="--c1:#f87171;--c2:#fbbf24" aria-labelledby="t-turkic">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">07</span>
-        <p class="ch-n"><span>07</span> / 09</p>
+        <span class="ch-big" aria-hidden="true">09</span>
+        <p class="ch-n"><span>09</span> / 11</p>
         <p class="ch-ctx">Side project · 2026</p>
         <h2 class="ch-title" id="t-turkic">turkic-git</h2>
         <p class="ch-pitch">The history of the Turkic peoples told as a git repository: peoples are branches, mixed origins are merge commits, and an interactive graph shows the whole family.</p>
+        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>My side project.</b> I wrote the history commit by commit, a README for every people, and the interactive graph.</p></div>
         <ul class="ch-kpis">
           <li><strong data-count="28">28</strong><span>history branches</span></li>
           <li><strong>Live</strong><span>interactive graph</span></li>
         </ul>
-        <p class="ch-stack">Git as a data model · GitHub Pages</p>
+        <ul class="ch-stack" aria-label="Stack"><li>Git</li><li>Branches &amp; merges</li><li>Commit trailers</li><li>GitHub Pages</li><li>Interactive graph</li></ul>
         <div class="ch-cta"><a class="btn btn-primary" href="#p-turkic" data-case="p-turkic">Open case study</a><a class="btn" href="https://berkayozdemr.github.io/turkic/" rel="noopener">Open the graph</a></div>
       </div>
     </section>
 
     <section class="ch" id="bricktrack" data-title="BrickTrack" style="--c1:#ef4444;--c2:#facc15" aria-labelledby="t-bricktrack">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">08</span>
-        <p class="ch-n"><span>08</span> / 09</p>
+        <span class="ch-big" aria-hidden="true">10</span>
+        <p class="ch-n"><span>10</span> / 11</p>
         <p class="ch-ctx">University project · Hochschule Hof · 2026</p>
         <h2 class="ch-title" id="t-bricktrack">BrickTrack</h2>
         <p class="ch-pitch">Recognising LEGO assembly progress from photos: find the current instruction step and suggest the next pieces.</p>
-        <p class="ch-stack">Python · OpenCV · pretrained vision models (evaluating PyTorch)</p>
+        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>University project.</b> I'm developing the recognition approach: instruction-image extraction, OpenCV preprocessing and pretrained vision models.</p></div>
+        <ul class="ch-stack" aria-label="Stack"><li>Python</li><li>OpenCV</li><li>Vision models</li><li>PyTorch (evaluating)</li></ul>
         <div class="ch-cta"><a class="btn btn-primary" href="#p-bricktrack" data-case="p-bricktrack">Open case study</a><span class="note">In progress</span></div>
       </div>
     </section>
 
     <section class="ch" id="kg" data-title="Knowledge graph" style="--c1:#a78bfa;--c2:#38bdf8" aria-labelledby="t-kg">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">09</span>
-        <p class="ch-n"><span>09</span> / 09</p>
+        <span class="ch-big" aria-hidden="true">11</span>
+        <p class="ch-n"><span>11</span> / 11</p>
         <p class="ch-ctx">University project · Hochschule Hof · 2026</p>
         <h2 class="ch-title" id="t-kg">Knowledge graph for AI research</h2>
         <p class="ch-pitch">Exploring a decade of arXiv AI papers through time-, content- and citation-based knowledge graphs, with RAG-assisted search and natural-language Q&amp;A.</p>
-        <p class="ch-stack">Python · Neo4j · vector search · RAG · Electron · React</p>
+        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>University project.</b> I'm designing the system and its retrieval, and gathering the requirements before the build.</p></div>
+        <ul class="ch-stack" aria-label="Stack"><li>Python</li><li>Neo4j</li><li>Vector search</li><li>RAG</li><li>Electron</li><li>React</li></ul>
         <div class="ch-cta"><a class="btn btn-primary" href="#p-kg" data-case="p-kg">Open case study</a><span class="note">In progress</span></div>
       </div>
     </section>
@@ -239,6 +295,55 @@
   <!-- The full case studies. Without JavaScript they are part of the page; in the film they open in a dialog. -->
   <section class="cases" id="case-studies" aria-labelledby="cases-title">
     <h2 id="cases-title">Case studies</h2>
+
+    <article class="case" id="p-xsta">
+      <header class="case-head">
+        <p class="ctx">My own product · 2026 · Private repository</p>
+        <h3>xsta: an AI studio for Instagram Reels</h3>
+        <p class="case-sum">xsta turns the funniest posts on X into voiced, captioned Instagram Reels. Every Instagram account is a channel with its own audience, language, voices, time zone and posting hours. One PC runs them all, and one Telegram chat is where I review every video before it goes out.</p>
+      </header>
+      <ul class="kpis">
+        <li><strong>10</strong><span>kinds of channel</span></li>
+        <li><strong>3</strong><span>audiences: US, UK and Turkish</span></li>
+        <li><strong>3</strong><span>kinds of video: text, voiced and acted</span></li>
+        <li><strong>990+</strong><span>automated tests</span></li>
+      </ul>
+      <h4>How it works</h4>
+      <ul>
+        <li>A worker and a Telegram bot share one SQLite database. Every post becomes a job that moves through clear states, and a step that fails is retried, so stopping and starting is always safe.</li>
+        <li>Claude picks the posts, judges their pictures with privacy rules, and writes a short script in the channel's own voice.</li>
+        <li>A Chatterbox voice model reads the script on my GPU, and Remotion renders the Reel: the post as a card, the best replies, burned-in captions and music.</li>
+        <li>For acted videos, Claude plans the characters and the shots, and Wan 2.1 draws them as 3D cartoon scenes.</li>
+        <li>In Telegram I press Publish, Redo (with notes) or Skip. Approved videos go out in each audience's best hours through the official Instagram API, and an admin page shows every channel at a glance.</li>
+        <li>Every video credits the author of the post it tells.</li>
+      </ul>
+      <p class="stack"><b>Stack:</b> Python, Claude API, Chatterbox TTS, PyTorch with CUDA, Remotion (React), Wan 2.1, Telegram Bot API, Instagram API, SQLite, Cloudflare Tunnel</p>
+      <p class="case-note">Private repository: happy to show it running.</p>
+    </article>
+
+    <article class="case" id="p-jobscanner">
+      <header class="case-head">
+        <p class="ctx">Founder · 2026 · Private repository</p>
+        <h3>JobScanner: AI job search with a person in the loop</h3>
+        <p class="case-sum">JobScanner reads job openings from job boards and company career sites, keeps the ones where the visa and language rules fit, ranks them with an LLM, and prepares a tailored CV, a cover letter and answers for the application form. Nothing is sent on its own: a person reviews every application and presses submit.</p>
+      </header>
+      <ul class="kpis">
+        <li><strong>8,600+</strong><span>automated tests</span></li>
+        <li><strong>15</strong><span>job sources and applicant-tracking systems</span></li>
+        <li><strong>11</strong><span>countries with visa rule packs</span></li>
+        <li><strong>Multi-user</strong><span>one shared corpus, a queue per person</span></li>
+      </ul>
+      <h4>What I built</h4>
+      <ul>
+        <li>Adapters for job boards and applicant-tracking systems (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Personio and more) that bring every opening into one job model.</li>
+        <li>Deduplication with multilingual-e5-small embeddings on ONNX Runtime, hard filters, and a visa gate that runs on researched rule packs for Europe, Japan, Australia and New Zealand.</li>
+        <li>An LLM layer, Claude first with OpenAI as a backup, for triage and ranking with readable reasons, CV tailoring, cover letters and form answers. Every reply is checked against a schema.</li>
+        <li>Several profiles with rolling queues, so each person gets their own shortlist from one shared corpus.</li>
+        <li>A FastAPI web app, a CV studio, and a browser extension that keeps track of the applications a person sends.</li>
+      </ul>
+      <p class="stack"><b>Stack:</b> Python 3.12, FastAPI, Jinja, SQLite, Claude API, OpenAI API, multilingual E5 on ONNX Runtime, pypdf, APScheduler, Sentry, a Chrome extension</p>
+      <p class="case-note">Private repository: happy to walk through it.</p>
+    </article>
 
     <article class="case" id="p-hotelops">
       <header class="case-head">
@@ -421,23 +526,6 @@
     </article>
   </section>
 
-  <div class="player" role="group" aria-label="Film controls">
-    <button class="pl-btn pl-play" type="button" data-play aria-label="Play the reel">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></g></svg>
-    </button>
-    <div class="pl-mid">
-      <span class="pl-label" aria-hidden="true"></span>
-      <ol class="pl-track" aria-label="Chapters"></ol>
-    </div>
-    <span class="pl-time" aria-hidden="true">00:00</span>
-    <button class="pl-btn pl-sound" type="button" aria-pressed="false" aria-label="Sound off">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><g class="i-on" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.8 7.8 0 0 1 0 11"/></g><g class="i-off" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg>
-    </button>
-    <button class="pl-btn pl-full" type="button" aria-label="Full screen">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-  </div>
-
   <dialog class="dlg dlg-case" id="case-dialog" aria-labelledby="case-dialog-title">
     <div class="dlg-bar">
       <span class="dlg-count" aria-live="polite"></span>
@@ -445,7 +533,7 @@
       <button type="button" class="icon-btn" data-step="1" aria-label="Next project"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" class="icon-btn dlg-close" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
-    <div class="dlg-body" data-lenis-prevent></div>
+    <div class="dlg-body case" data-lenis-prevent></div>
     <div class="dlg-foot">
       <button type="button" class="btn btn-primary" data-step="1">Next: <span data-next-title></span></button>
       <a class="btn" href="mailto:berkayozdemir764@gmail.com">Ask me about it</a>

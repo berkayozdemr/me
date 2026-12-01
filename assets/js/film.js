@@ -1,10 +1,11 @@
 /* film.js: runs the site as a short film you can scroll, drag and click.
 
-   The page is a stack of chapters (the title, nine projects and the end card), each one a full
+   The page is a stack of chapters (the title, eleven projects and the end card), each one a full
    screen high. The scroll position is the film's clock: F = 2.5 means half way between the third
    and the fourth chapter. From F the film works out which two shapes the particles are between
    and how far along they are, where the camera is, and how far each chapter's text has come in or
-   gone out (GSAP timelines, scrubbed). Play turns the scroll into a timeline that moves by itself.
+   gone out (GSAP timelines, scrubbed). Explore (or Play) turns the scroll into a timeline that moves
+   by itself, in step with the score. Around each project's shape its tech stack orbits in 3D.
 
    Without WebGL2 (or with ?lite in the URL) the chapters stay a plain, readable page. */
 (function () {
@@ -27,18 +28,22 @@
   }
   function mix3(a, b, t, out) { out = out || [0, 0, 0]; for (var i = 0; i < 3; i++) out[i] = a[i] + (b[i] - a[i]) * t; return out; }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function clock(s) { s = Math.max(0, Math.round(s)); return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60); }
+  var TAU = Math.PI * 2;
 
   var sections = [].slice.call(d.querySelectorAll('.ch'));
   var caseDlg = d.getElementById('case-dialog'), indexDlg = d.getElementById('index-dialog');
   var casesBox = d.getElementById('case-studies');
-  var player = d.querySelector('.player'), topbar = d.querySelector('.top');
 
   /* How each chapter is filmed. shape = layer in the engine (see GEN below); style = the
      transition into this chapter (0 swirl, 1 burst, 2 warp, 3 rise); region = where the shape sits,
-     [centre x, centre y, half width, half height] in screen units from -1 to 1 (P = portrait). */
+     [centre x, centre y, half width, half height] in screen units from -1 to 1 (P = portrait);
+     hold = seconds the reel rests on it when it plays by itself (a chapter and its glide make
+     whole bars of the score, so every cut lands on a beat); orbit = [ring width, height / width]
+     for the tech stack's ring. */
   var FILM = {
-    top: { shape: 1, style: 0, sway: 0.06, gain: 0.6, region: [0, 0.08, 0.5, 0.3], regionP: [0, 0.2, 0.84, 0.2], drag: 0.4 },
+    top: { shape: 1, style: 0, sway: 0.06, gain: 0.6, region: [0, 0.14, 0.5, 0.28], regionP: [0, 0.3, 0.84, 0.18], drag: 0.4, hold: 5.2 },
+    xsta: { shape: 12, style: 3, sway: 0.3, pitch: 0.04, fit: [1.0, 1.04], hold: 7.4, orbit: [1.9, 0.24] },
+    jobscanner: { shape: 13, style: 0, spin: 0.05, pitch: 0.62, fit: [1.06, 1.0], hold: 7.4, orbit: [1.1, 0.56] },
     hotelops: { shape: 2, style: 3, spin: 0.16, pitch: 0.16, fit: [1.45, 1] },
     logistics: { shape: 3, style: 0, spin: 0.12, pitch: 0.3, roll: -0.41 },
     fleet: { shape: 4, style: 2, yaw: -0.2, fit: [1.05, 1.7], gain: 0.85, drag: 0.5 },
@@ -48,7 +53,7 @@
     turkic: { shape: 8, style: 1, spin: 0.14, pitch: 0.05, fit: [1.12, 1] },
     bricktrack: { shape: 9, style: 3, spin: 0.2, pitch: 0.32, fit: [1.45, 1] },
     kg: { shape: 10, style: 2, spin: 0.1, pitch: 0.15, fit: [1.12, 1.12] },
-    contact: { shape: 11, style: 0, sway: 0.16, gain: 0.42, region: [0, 0.5, 0.2, 0.19], regionP: [0, 0.46, 0.4, 0.17], drag: 0.5 }
+    contact: { shape: 11, style: 0, sway: 0.16, gain: 0.42, region: [0, 0.5, 0.2, 0.19], regionP: [0, 0.46, 0.4, 0.17], drag: 0.5, hold: 6 }
   };
 
   var CH = sections.map(function (s, i) {
@@ -145,11 +150,51 @@
     if (o) { e.preventDefault(); openIndex(); }
   });
 
+  /* ---------- the title's rotating word (both modes) ---------- */
+  // "I build ..." cycles through what I build; each new phrase decodes letter by letter while
+  // the box eases to its width. Runs only while the title is on screen, and not at all for
+  // reduced motion (screen readers get the whole list once, from a hidden sentence).
+  var titleWord = (function () {
+    var el = d.querySelector('.title-word');
+    var api = { measure: noop, on: function (fn) { isOn = fn; } }, isOn = function () { return true; };
+    if (!el || REDUCE) return api;
+    var words = (el.getAttribute('data-words') || el.textContent).split('|'), k = 0, from = '', to = el.textContent, T0 = 0, raf = 0, widths = [];
+    var GL = 'abcdefghijklmnopqrstuvwxyz0123456789<>/#+=*';
+    api.measure = function () {
+      var m = el.cloneNode(false);
+      m.style.cssText = 'position:absolute;visibility:hidden;width:auto;white-space:nowrap';
+      el.parentNode.appendChild(m);
+      widths = words.map(function (w) { m.textContent = w; return m.getBoundingClientRect().width; });
+      m.remove();
+      el.style.width = Math.ceil(widths[k] + 2) + 'px';
+    };
+    function frame(now) {
+      var u = Math.min(1, (now - T0) / 900), L = Math.round(from.length + (to.length - from.length) * Math.min(1, u * 1.7)), str = '';
+      for (var i = 0; i < L; i++) {
+        var p = i / Math.max(1, L);
+        if (u >= 0.32 + 0.62 * p) str += to[i] || '';
+        else if (u >= 0.28 * p) str += (to[i] || from[i]) === ' ' ? ' ' : GL[(Math.random() * GL.length) | 0];
+        else str += from[i] || '';
+      }
+      el.textContent = u >= 1 ? to : str;
+      if (u < 1) raf = requestAnimationFrame(frame);
+    }
+    function step() {
+      setTimeout(step, 2600);
+      if (!isOn()) return;
+      from = el.textContent; k = (k + 1) % words.length; to = words[k];
+      if (widths[k]) el.style.width = Math.ceil(widths[k] + 2) + 'px';
+      T0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    }
+    setTimeout(step, 2600);
+    return api;
+  })();
+
   /* ---------- choose the mode ---------- */
   var E = null, lite = /[?&]lite\b/.test(location.search);
   if (!lite && gsap && W.Engine && W.Shapes) {
     E = W.Engine.create(d.getElementById('stage'), {
-      N: MOBILE ? 49152 : 98304, layers: 12, count: MOBILE ? 32768 : 65536,
+      N: MOBILE ? 49152 : 98304, layers: 14, count: MOBILE ? 32768 : 65536,
       maxDpr: 2, maxPixels: MOBILE ? 1.5e6 : 2.6e6
     });
   }
@@ -171,7 +216,9 @@
     function (N) { return Shapes.tree(N); },
     function (N) { return Shapes.bricks(N); },
     function (N) { return Shapes.graph(N); },
-    function (N) { return Shapes.mark(N, FONT); }
+    function (N) { return Shapes.mark(N, FONT); },
+    function (N) { return Shapes.reel(N); },
+    function (N) { return Shapes.radar(N); }
   ];
   var ready = [], boxes = [], namePortrait = PORTRAIT;
   function ensure(i) {
@@ -179,7 +226,7 @@
     var s = GEN[i](E.N);
     boxes[i] = s.box; E.setShape(i, s); ready[i] = true;
     if (i === 1) namePortrait = PORTRAIT;
-    CH.forEach(function (c) { if (c.film.shape === i) { c.expo = null; shapeVars(c); } });
+    CH.forEach(function (c) { if (c.film.shape === i) { c.expo = null; shapeVars(c); measureOrbit(c); } });
   }
   E.onRestore = function () { ready = []; };
   // Build the rest in the background, one per frame, nearest chapter first.
@@ -194,8 +241,58 @@
   }
   var GALAXY = { i: -1, film: { shape: 0, style: 0, spin: 0.02, pitch: 0.95, gain: 0.85, fixed: 1.1 }, c1: hexLin('#4cc9ff'), c2: hexLin('#a78bfa'), side: 1 };
 
+  /* ---------- the tech stack in orbit (DOM; moved each frame by orbitFrame) ---------- */
+  // Each project's stack list becomes labels on a ring around its shape. The list itself stays
+  // in the page for screen readers; the orbit is decoration (aria-hidden).
+  var SVGNS = 'http://www.w3.org/2000/svg', stage = d.getElementById('stage');
+  var orbitsBox = d.createElement('div');
+  orbitsBox.className = 'orbits'; orbitsBox.setAttribute('aria-hidden', 'true');
+  stage.parentNode.insertBefore(orbitsBox, stage.nextSibling);
+  CH.forEach(function (c) {
+    var items = [].slice.call(c.el.querySelectorAll('.ch-stack li'));
+    if (!items.length) return;
+    var el = d.createElement('div'), svg = d.createElementNS(SVGNS, 'svg'), back = d.createElementNS(SVGNS, 'path'), front = d.createElementNS(SVGNS, 'path');
+    el.className = 'orbit';
+    el.style.setProperty('--c1', c.el.style.getPropertyValue('--c1'));
+    el.style.setProperty('--c2', c.el.style.getPropertyValue('--c2'));
+    svg.setAttribute('class', 'orbit-ring');
+    back.setAttribute('class', 'ring-back'); front.setAttribute('class', 'ring-front');
+    back.setAttribute('pathLength', '1'); front.setAttribute('pathLength', '1');
+    svg.appendChild(back); svg.appendChild(front); el.appendChild(svg);
+    var comet = d.createElement('i'); comet.className = 'orbit-comet'; el.appendChild(comet);
+    var o = { el: el, back: back, front: front, comet: comet, labels: [], t0: -1, on: false, maxW: 0, maxH: 0, edge: 0 };
+    items.forEach(function (li, j) {
+      var lab = d.createElement('span'), b = d.createElement('b'), txt = li.textContent.trim();
+      lab.className = 'orb'; lab.appendChild(d.createElement('i')); b.textContent = txt; lab.appendChild(b); el.appendChild(lab);
+      o.labels.push({ el: lab, b: b, text: txt, th: j / items.length * TAU, shown: txt, landed: false, scrT: 0 });
+    });
+    el.style.display = 'none';
+    orbitsBox.appendChild(el);
+    c.orbit = o;
+  });
+  // The labels' sizes, and where the chapter's text begins (the ring keeps clear of it).
+  function measureOrbit(c, labels) {
+    var o = c.orbit;
+    if (!o) return;
+    if (labels) {
+      // (an orbit that is off has display: none, so show it unseen for a moment to measure it)
+      var shown = o.el.style.display;
+      o.el.style.visibility = 'hidden'; o.el.style.display = '';
+      o.maxW = 0; o.maxH = 0;
+      o.labels.forEach(function (L) {
+        L.b.style.minWidth = ''; L.b.textContent = L.text; L.shown = L.text;
+        o.maxW = Math.max(o.maxW, L.el.offsetWidth); o.maxH = Math.max(o.maxH, L.el.offsetHeight);
+        L.b.style.minWidth = L.b.offsetWidth + 'px';
+      });
+      o.el.style.display = shown; o.el.style.visibility = '';
+    }
+    var fr = c.frame.getBoundingClientRect(), first = c.frame.querySelector('.ch-n') || c.frame.firstElementChild;
+    o.edge = PORTRAIT ? fr.top + (first ? first.offsetTop : 0) : c.side > 0 ? fr.right : fr.left;
+  }
+  function measureOrbits() { CH.forEach(function (c) { measureOrbit(c, true); }); }
+
   /* ---------- layout ---------- */
-  var VW, VH, ASPECT, HH, HW, CW, CHh, tops = [], CAM_D = 6, FOV = 30 * Math.PI / 180, stage = d.getElementById('stage');
+  var VW, VH, ASPECT, HH, HW, CW, CHh, tops = [], CAM_D = 6, FOV = 30 * Math.PI / 180;
   function measure() {
     VW = W.innerWidth; VH = W.innerHeight;
     // the stage can be taller than the visible window on phones (it covers the hidden address bar)
@@ -209,6 +306,8 @@
     tops = sections.map(function (s) { return s.getBoundingClientRect().top + y; });
     if (wasPortrait !== PORTRAIT && ready[1]) { ready[1] = false; ensure(1); }
     CH.forEach(function (c) { c.expo = null; shapeVars(c); });
+    measureOrbits();
+    titleWord.measure();
   }
   // Tell the CSS where a chapter's shape is on screen, so the text can sit around it.
   function shapeVars(c) {
@@ -286,9 +385,10 @@
     TL = CH.map(function (ch) {
       var fr = ch.frame, tl = gsap.timeline({ paused: true });
       var title = fr.querySelector('.ch-title, .end-title'), pitch = fr.querySelector('.ch-pitch, .end-line'), big = fr.querySelector('.ch-big');
-      var others = [].slice.call(fr.children).filter(function (el) { return el !== title && el !== pitch && el !== big && !el.classList.contains('sr-only') && el.tagName !== 'H1'; });
+      var role = fr.querySelector('.ch-role');
+      var others = [].slice.call(fr.children).filter(function (el) { return el !== title && el !== pitch && el !== big && el !== role && !el.classList.contains('sr-only') && el.tagName !== 'H1'; });
       if (REDUCE || !W.SplitText) {
-        var all = others.concat([title, pitch].filter(Boolean));
+        var all = others.concat([title, pitch, role].filter(Boolean));
         tl.fromTo(all, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' }, 0.2);
         tl.to(all, { opacity: 0, duration: 0.2, ease: 'none' }, 0.6);
       } else {
@@ -309,8 +409,22 @@
           tl.fromTo(big, { opacity: 0, x: -ch.side * 80 }, { opacity: 1, x: 0, duration: 0.36, ease: 'power2.out' }, 0.12);
           tl.to(big, { opacity: 0, x: ch.side * 80, duration: 0.3, ease: 'power2.in' }, 0.56);
         }
+        // My role: the accent bar grows, the label slides in, the words come into focus one by one.
+        if (role) {
+          var rk = role.querySelector('.role-k'), rt = role.querySelector('.role-t');
+          var sr = W.SplitText.create(rt, { type: 'words', wordsClass: 'w' }); splits.push(sr);
+          tl.fromTo(role, { opacity: 0, '--bar': 0 }, { opacity: 1, '--bar': 1, duration: 0.2, ease: 'power3.out' }, 0.2);
+          tl.fromTo(rk, { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.14, ease: 'power3.out' }, 0.22);
+          tl.fromTo(sr.words, { opacity: 0, y: 9, filter: 'blur(5px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.11, stagger: { amount: 0.11 }, ease: 'power2.out' }, 0.25);
+          tl.to(role, { opacity: 0, y: -20, duration: 0.13, ease: 'power2.in' }, 0.565);
+        }
+        // the title's lockup: the lines draw out from the middle while the letters close up
+        var idLines = fr.querySelectorAll('.id-line'), idText = fr.querySelector('.id-text');
+        if (idLines.length) tl.fromTo(idLines, { scaleX: 0 }, { scaleX: 1, duration: 0.24, ease: 'power3.out' }, 0.2);
+        if (idText) tl.fromTo(idText, { letterSpacing: '0.75em', opacity: 0 }, { letterSpacing: '0.24em', opacity: 1, duration: 0.26, ease: 'power3.out' }, 0.15);
       }
-      [].forEach.call(fr.querySelectorAll('[data-count]'), function (el, j) { count(el, tl, 0.28 + j * 0.03, 0.18); });
+      // the numbers count up, and land before the chapter comes to rest (progress 0.5)
+      [].forEach.call(fr.querySelectorAll('[data-count]'), function (el, j) { count(el, tl, 0.26 + j * 0.03, 0.16); });
       tl.set({}, {}, 1);
       tl.progress(0);
       ch.p = -1;
@@ -321,7 +435,10 @@
 
   /* ---------- scrolling ---------- */
   var lenis = null, F = 0, Fv = 0, jump = null, playing = false, hold = 0, gliding = false, introOn = false, introTL = null;
-  var HOLD = 5.2, GLIDE = 2.2, scrollTween = null;
+  var GLIDE = 2.2, scrollTween = null, START = [], acc = 0;
+  // How long the reel rests on chapter k when it plays by itself, and when each chapter starts.
+  function holdOf(k) { return CH[clamp(k, 0, n - 1)].film.hold || 5.6; }
+  for (var kk = 0; kk < n; kk++) { START[kk] = acc; acc += holdOf(kk) + GLIDE; }
   if (!TOUCH && !REDUCE && W.Lenis) {
     lenis = new W.Lenis({ lerp: 0.085, wheelMultiplier: 0.85, smoothWheel: true, syncTouch: false, autoRaf: false });
   }
@@ -399,7 +516,7 @@
   var mouse = [9, 9], mouseS = [0, 0], mouseV = [0, 0], hasMouse = false, lastTrail = 0, trailI = 0;
   var drag = null, shocks = [{ x: 0, y: 0, r: 9, s: 0 }, { x: 0, y: 0, r: 9, s: 0 }], shockI = 0;
   function toScreen(e, out) { out[0] = (e.clientX / CW * 2 - 1) * ASPECT; out[1] = 1 - e.clientY / CHh * 2; return out; }
-  function isUI(t) { return !!(t.closest && t.closest('a, button, input, dialog, .player, .top, .frame.live > *')); }
+  function isUI(t) { return !!(t.closest && t.closest('a, button, input, dialog, .top, .frame.live > *')); }
   W.addEventListener('pointermove', function (e) {
     if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
       hasMouse = true; var x0 = mouse[0], y0 = mouse[1]; toScreen(e, mouse);
@@ -423,38 +540,43 @@
   W.addEventListener('pointercancel', function () { drag = null; html.classList.remove('dragging'); });
 
   /* ---------- playing ---------- */
-  var playBtns = [].slice.call(d.querySelectorAll('[data-play]'));
+  var playBtns = [].slice.call(d.querySelectorAll('[data-play]')), playClock = 0;
   function setPlaying(v) {
     if (v === playing) return;
     playing = v;
     html.classList.toggle('playing', v);
-    playBtns.forEach(function (b) {
-      if (b.classList.contains('pl-play')) b.setAttribute('aria-label', v ? 'Pause the reel' : 'Play the reel');
-    });
+    playBtns.forEach(function (b) { b.setAttribute('aria-label', v ? 'Pause the reel' : 'Play the reel'); });
     if (v) {
       if (introOn) skipIntro();
       hold = 0;
       if (Fv > n - 1.02) go(0, { instant: true });
+      playClock = clockNow();
     }
   }
   function stopPlay() { if (playing) setPlaying(false); }
-  playBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      var start = !playing;
-      setPlaying(start);
-      if (start && b.hasAttribute('data-sound-on') && Sound.supported && !Sound.on) toggleSound(true);
-      // From the title: a riser, and the first cut lands on its peak.
-      if (start && Math.round(Fv) === 0 && !b.classList.contains('pl-play')) {
-        hold = HOLD - 1.0;
-        var t0 = performance.now();
-        Sound.ready().then(function () { if (playing && Math.round(Fv) === 0 && performance.now() - t0 < 900) Sound.riser(); });
-      }
-    });
+  playBtns.forEach(function (b) { b.addEventListener('click', function () { setPlaying(!playing); }); });
+  // Explore: the reel starts with sound. A riser builds, and the first cut lands on its peak and
+  // on the score's drop (SCORE_AT below lines the music up with this moment).
+  var exploreBtn = d.querySelector('[data-explore]'), LEAD = 0.58;
+  if (exploreBtn) exploreBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (Sound.supported && !Sound.on) toggleSound(true);
+    if (!playing) setPlaying(true);
+    if (Math.round(Fv) === 0 && !jump && !gliding) {
+      hold = holdOf(0) - LEAD; playClock = clockNow();
+      // if the recording takes a moment to get ready, start it that much further in, so its
+      // peak still lands on the cut
+      var t0 = performance.now();
+      Sound.ready('riser').then(function () {
+        var late = (performance.now() - t0) / 1000;
+        if (playing && Math.round(Fv) === 0 && late < 1.4) Sound.riser({ offset: late });
+      });
+    }
   });
   // Any scrolling by hand takes over from the autoplay (and from a glide in progress).
   ['wheel', 'touchstart'].forEach(function (ev) {
     W.addEventListener(ev, function (e) {
-      if (ev === 'touchstart' && e.target.closest && e.target.closest('.player, .top, button, a, dialog')) return;
+      if (ev === 'touchstart' && e.target.closest && e.target.closest('.top, button, a, dialog')) return;
       if (introOn) skipIntro();
       stopPlay();
       if (gliding) { gliding = false; if (scrollTween) { scrollTween.kill(); scrollTween = null; html.classList.remove('no-snap'); } }
@@ -462,73 +584,51 @@
   });
 
   /* ---------- sound ---------- */
-  var soundBtn = d.querySelector('.pl-sound');
+  var soundBtn = d.querySelector('.top-sound');
   function toggleSound(want) {
     if (!Sound.supported) return;
     want = want == null ? !Sound.on : want;
     Sound.enable(want);
     html.classList.toggle('sound', want);
-    if (soundBtn) { soundBtn.setAttribute('aria-pressed', want ? 'true' : 'false'); soundBtn.setAttribute('aria-label', want ? 'Sound on' : 'Sound off'); }
+    if (soundBtn) soundBtn.setAttribute('aria-pressed', want ? 'true' : 'false');
   }
   if (soundBtn) { if (!Sound.supported) soundBtn.hidden = true; soundBtn.addEventListener('click', function () { toggleSound(); }); }
+  // Fetch the recordings once the intro is over, so Explore can start them without a wait.
+  if (Sound.prefetch && !(navigator.connection && navigator.connection.saveData)) setTimeout(function () { Sound.prefetch(); }, 4500);
 
-  /* ---------- full screen ---------- */
-  var fullBtn = d.querySelector('.pl-full');
-  if (fullBtn) {
-    if (!d.fullscreenEnabled) fullBtn.hidden = true;
-    fullBtn.addEventListener('click', function () {
-      if (d.fullscreenElement) d.exitFullscreen(); else html.requestFullscreen().catch(noop);
-    });
-    d.addEventListener('fullscreenchange', function () { html.classList.toggle('full', !!d.fullscreenElement); fullBtn.setAttribute('aria-label', d.fullscreenElement ? 'Exit full screen' : 'Full screen'); });
+  /* ---------- full screen (F) ---------- */
+  function toggleFull() {
+    if (!d.fullscreenEnabled) return;
+    if (d.fullscreenElement) d.exitFullscreen(); else html.requestFullscreen().catch(noop);
   }
+  d.addEventListener('fullscreenchange', function () { html.classList.toggle('full', !!d.fullscreenElement); });
 
-  /* ---------- the player's chapter track ---------- */
-  var track = d.querySelector('.pl-track'), segs = [], plLabel = d.querySelector('.pl-label'), plTime = d.querySelector('.pl-time');
-  var TOTAL = (n - 1) * (HOLD + GLIDE) + HOLD;
-  if (track) {
-    CH.forEach(function (c) {
-      var li = d.createElement('li'), b = d.createElement('button');
-      b.type = 'button'; b.setAttribute('data-go', c.i);
-      b.setAttribute('aria-label', (c.i && c.i < n - 1 ? pad2(c.i) + ' ' : '') + c.title);
-      b.style.setProperty('--accent', c.el.style.getPropertyValue('--c1'));
-      b.innerHTML = '<i></i>';
-      li.appendChild(b); track.appendChild(li); segs.push(b);
-    });
-    track.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) { stopPlay(); go(+b.getAttribute('data-go')); } });
+  /* ---------- the reel's clock ---------- */
+  // Seconds into the reel as if it had played by itself to this point. The score starts here
+  // when sound is turned on; while the reel plays, the clock simply runs. SCORE_AT puts the first
+  // cut on the score's drop, the downbeat of bar 9 at 19.2 s (100 BPM, bars of 2.4 s from 0).
+  var lastCur = -1, filmTime = 0, SCORE_AT = 12.53;
+  function clockNow() {
+    var k = clamp(Math.floor(Fv + 1e-4), 0, n - 1), f = Fv - k;
+    return START[k] + (f > 0.001 && k < n - 1 ? holdOf(k) + f * GLIDE : Math.min(hold, holdOf(k)));
   }
-  var lastCur = -1, lastLabelP = '', filmTime = 0;
-  Sound.clock = function () { return filmTime; };
-  function updatePlayer() {
-    var k = clamp(Math.floor(Fv + 1e-4), 0, n - 1), f = Fv - k, cur = Math.round(Fv);
-    var t = k * (HOLD + GLIDE) + (f > 0.001 ? HOLD + f * GLIDE : Math.min(hold, HOLD));
-    for (var i = 0; i < segs.length; i++) {
-      var p = i < k ? 1 : i > k ? 0 : (f > 0.001 ? (HOLD + f * GLIDE) : Math.min(hold, HOLD)) / (HOLD + GLIDE);
-      if (i === k + 1 && f > 0.001) p = 0;
-      var v = p.toFixed(3);
-      if (segs[i]._p !== v) { segs[i]._p = v; segs[i].style.setProperty('--p', v); }
-    }
+  Sound.clock = function () { return (playing ? playClock : filmTime) + SCORE_AT; };
+  function updateClock(dt) {
+    var cur = Math.round(Fv);
+    filmTime = clockNow();
+    if (playing) playClock += dt; else playClock = filmTime;
     if (cur !== lastCur) {
       lastCur = cur;
-      segs.forEach(function (s, i) { if (i === cur) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current'); });
-      if (plLabel) {
-        var c = CH[cur];
-        plLabel.innerHTML = '';
-        if (cur > 0 && cur < n - 1) { var b = d.createElement('b'); b.textContent = pad2(cur); plLabel.appendChild(b); plLabel.appendChild(d.createTextNode(' ')); }
-        plLabel.appendChild(d.createTextNode(c.title));
-      }
       CH.forEach(function (c) { c.frame.classList.toggle('live', c.i === cur); });
-      if (player) player.style.setProperty('--c1', CH[cur].el.style.getPropertyValue('--c1'));
     }
-    filmTime = t;
-    var label = clock(t) + ' / ' + clock(TOTAL);
-    if (plTime && label !== lastLabelP) { lastLabelP = label; plTime.textContent = label; }
   }
 
   /* ---------- keyboard ---------- */
   d.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if ((caseDlg && caseDlg.open) || (indexDlg && indexDlg.open)) return;
-    var tag = (e.target.tagName || '').toLowerCase(), onControl = tag === 'button' || tag === 'a' || tag === 'input';
+    // Space on a focused button or link is that control's own (except Explore, which has started the reel)
+    var tag = (e.target.tagName || '').toLowerCase(), onControl = (tag === 'button' || tag === 'a' || tag === 'input') && !e.target.hasAttribute('data-explore');
     var k = Math.round(Fv), key = e.key;
     if (introOn && key !== 'Tab') skipIntro();
     if (key === ' ' && !onControl || key === 'k') { e.preventDefault(); setPlaying(!playing); return; }
@@ -537,7 +637,7 @@
     else if (key === 'Home') { e.preventDefault(); stopPlay(); go(0); }
     else if (key === 'End') { e.preventDefault(); stopPlay(); go(n - 1); }
     else if (key === 'm') toggleSound();
-    else if (key === 'f' && fullBtn && !fullBtn.hidden) fullBtn.click();
+    else if (key === 'f') toggleFull();
     else if (key === 'p' || key === 'c') { e.preventDefault(); openIndex(); }
   });
   // Tabbing into a chapter that is not on screen brings it on screen.
@@ -587,6 +687,7 @@
     if (b) b.focus({ preventScroll: true });
   };
   hooks.indexOpen = function () { stopPlay(); };
+  titleWord.on(function () { return !introOn && !jump && Math.round(Fv) === 0; });
 
   /* ---------- snapping (wheel and trackpad, desktop) ---------- */
   var snapTimer = 0, lastDir = 1;
@@ -603,6 +704,88 @@
     if (Math.abs(e.deltaY) > 0.5) lastDir = e.deltaY > 0 ? 1 : -1;
     clearTimeout(snapTimer); snapTimer = setTimeout(trySnap, 200);
   }, { passive: true });
+
+  /* ---------- the tech stack in orbit: each frame ---------- */
+  // When a project lands, its ring draws itself around the shape and the stack's names launch
+  // from the centre one after another, spiralling out to their places while their letters
+  // decode; each one flares as it lands. Then they orbit with the shape (and turn with it when
+  // it is dragged), dimmer and softer behind it. Leaving the chapter flings them outwards.
+  var oc = [0, 0], oe = [0, 0], op = [0, 0, 0], GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+<>/=';
+  function px(out) { out[0] = (out[0] / ASPECT + 1) * 0.5 * CW; out[1] = (1 - out[1]) * 0.5 * CHh; return out; }
+  function scramble(L, q, now) {
+    if (now - L.scrT < 0.045) return;
+    L.scrT = now;
+    var keep = Math.floor(q * L.text.length), str = L.text.slice(0, keep);
+    for (var i = keep; i < L.text.length; i++) str += L.text[i] === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+    L.b.textContent = str; L.shown = str;
+  }
+  function land(L, j) {
+    L.el.classList.remove('lit'); void L.el.offsetWidth; L.el.classList.add('lit');
+    if (Sound.on && !gliding && !jump) Sound.tick({ gain: 0.12, rate: 0.9 + j * 0.07 });
+  }
+  function orbitFrame(t) {
+    var now = performance.now() / 1000;
+    for (var i = 0; i < n; i++) {
+      var c = CH[i], o = c.orbit;
+      if (!o) continue;
+      // how far the film is from this chapter: 0 when it rests on it
+      var dist = introOn ? 9 : !jump ? Math.abs(Fv - i)
+        : c === jump.b ? (jump.t >= 0.86 ? 0.12 * (1 - jump.t) / 0.14 : 9)
+        : c === jump.a ? 0.06 + jump.t * 1.2 : 9;
+      if (dist > 0.62 || (o.t0 < 0 && !(dist < 0.22 && ready[c.film.shape]))) {
+        if (o.on) { o.on = false; o.el.style.display = 'none'; }
+        if (dist > 0.62) o.t0 = -1;
+        continue;
+      }
+      if (o.t0 < 0) { o.t0 = now; o.labels.forEach(function (L) { L.landed = false; L.el.classList.remove('lit'); }); }
+      if (!o.on) { o.on = true; o.el.style.display = ''; }
+      var f = c.film, r = region(c), s = fitScale(c, r), box = boxes[f.shape] || [1, 1], shape = f.orbit || [1.12, 0.28];
+      var out = clamp((dist - 0.12) / 0.3, 0, 1), age = now - o.t0;
+      // the centre of the shape on screen, and its half width (so the ring follows the camera)
+      op[0] = r[0] * HW; op[1] = r[1] * HH; op[2] = 0; px(E.project(op, oc));
+      op[0] += box[0] * s; px(E.project(op, oe));
+      var cx = oc[0], cy = oc[1], half = Math.abs(oe[0] - cx), lw = o.maxW * 0.5;
+      var rx = Math.max(half * shape[0], Math.min(CW * 0.17, 250)), ry;
+      if (PORTRAIT) {
+        rx = Math.min(rx, CW * 0.5 - lw - 8);
+        ry = Math.min(rx * 0.62, Math.max(24, o.edge - cy - o.maxH - 6));
+      } else {
+        var room = c.side > 0 ? cx - o.edge : o.edge - cx, far = c.side > 0 ? CW - cx : cx;
+        rx = Math.min(rx, room - lw - 22, far - lw - 14);
+        ry = rx * shape[1];
+      }
+      rx = Math.max(rx, 40);
+      var spin = REDUCE ? 0 : t * 0.14 + dragYaw * (f.drag == null ? 1 : f.drag);
+      var draw = REDUCE ? 1 : 1 - Math.pow(1 - clamp(age / 0.9, 0, 1), 3), grow = 1 + out * 0.4;
+      var gx = rx * grow, gy = ry * grow;
+      o.back.setAttribute('d', 'M' + (cx - gx).toFixed(1) + ' ' + cy.toFixed(1) + 'A' + gx.toFixed(1) + ' ' + gy.toFixed(1) + ' 0 0 1 ' + (cx + gx).toFixed(1) + ' ' + cy.toFixed(1));
+      o.front.setAttribute('d', 'M' + (cx + gx).toFixed(1) + ' ' + cy.toFixed(1) + 'A' + gx.toFixed(1) + ' ' + gy.toFixed(1) + ' 0 0 1 ' + (cx - gx).toFixed(1) + ' ' + cy.toFixed(1));
+      o.back.style.strokeDashoffset = o.front.style.strokeDashoffset = (1 - draw).toFixed(3);
+      o.el.style.opacity = (1 - out).toFixed(3);
+      // a spark that runs around the ring
+      var ct = spin * 2.6 + age * 0.9, cd = Math.cos(ct);
+      o.comet.style.transform = 'translate3d(' + (cx + gx * Math.sin(ct)).toFixed(1) + 'px,' + (cy + gy * cd).toFixed(1) + 'px,0)';
+      o.comet.style.opacity = REDUCE ? 0 : (draw * (0.35 + 0.65 * (cd + 1) / 2)).toFixed(3);
+      for (var j = 0; j < o.labels.length; j++) {
+        var L = o.labels[j], la = age - (REDUCE ? 0 : 0.2 + j * 0.11), u = clamp(la / (REDUCE ? 0.5 : 0.8), 0, 1);
+        var e = REDUCE ? 1 : 1 - Math.pow(1 - u, 4);
+        var th = L.th + spin - (1 - e) * 2.4, rad = e * (1 + out * 0.7);
+        var sx = Math.sin(th), depth = Math.cos(th), front = (depth + 1) / 2;
+        var x = cx + rx * rad * sx, y = cy + ry * rad * depth;
+        var sc = (0.8 + 0.2 * front) * (0.55 + 0.45 * e);
+        var a = (0.34 + 0.66 * front) * clamp(u * 5, 0, 1) * (1 - out);
+        L.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) translate(-50%,-50%) scale(' + sc.toFixed(3) + ')';
+        L.el.style.opacity = a.toFixed(3);
+        L.el.style.zIndex = depth > 0 ? 3 : 1;
+        L.el.style.filter = depth < -0.2 && !REDUCE ? 'blur(' + ((-depth - 0.2) * 1.4).toFixed(2) + 'px)' : '';
+        if (REDUCE) continue;
+        var q = clamp((la - 0.2) / 0.5, 0, 1);
+        if (q < 1) scramble(L, q, now);
+        else if (L.shown !== L.text) { L.b.textContent = L.text; L.shown = L.text; }
+        if (u >= 1 && !L.landed) { L.landed = true; if (out < 0.5) land(L, j); }
+      }
+    }
+  }
 
   /* ---------- the frame loop ---------- */
   var lastM = 0, lastPair = '', lastT = -1, hashTimer = 0, hashK = -1, restK = -1, gov = { t: 0, n: 0, slow: 0, fast: 0 };
@@ -735,7 +918,7 @@
     // autoplay: hold, then glide to the next chapter
     if (playing && !jump && !gliding && !introOn) {
       hold += dt;
-      if (hold >= HOLD) {
+      if (hold >= holdOf(Math.round(Fv))) {
         var nk = Math.round(Fv) + 1;
         if (nk > n - 1) setPlaying(false);
         else { gliding = true; scrollToY(tops[nk], GLIDE, function () { gliding = false; hold = 0; }); }
@@ -743,7 +926,8 @@
     }
     if (!playing && !gliding && Math.abs(Fv - Math.round(Fv)) < 0.01) { /* resting */ }
 
-    updatePlayer();
+    updateClock(dt);
+    orbitFrame(t, dt);
 
     // remember where we are in the address bar once the film rests on a chapter
     var rk = Math.round(Fv);
@@ -842,6 +1026,6 @@
     } else sections.forEach(function (s) { s.classList.add('in'); });
     var h = (location.hash || '').slice(1);
     if (/^p-/.test(h)) setTimeout(function () { openCase(h); }, 300);
-    if (player) player.hidden = true;
+    titleWord.on(function () { var r = CH[0].el.getBoundingClientRect(); return r.bottom > 80 && r.top < W.innerHeight - 80; });
   }
 })();
