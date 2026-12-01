@@ -34,7 +34,7 @@ The page is a stack of chapters: the title, twelve projects (each followed by it
 ## Adding a project
 1. Copy one project `<section class="ch">` and the case study `<section class="ch ch-case">` after it in `index.html`, give them new ids (`name` and `name-case`), colours and text (including the project's `.ch-role` and its `.ch-stack` list, which becomes the orbit and the spotlight), and add a matching `<article class="case" id="p-...">` in `#case-studies`. Renumber the chapters (`01 / 12`).
 2. Add the `id` to the `FILM` table in `assets/js/film.js`. Reuse a shape, or write a new generator in `shapes.js`, add it to `GEN`, and raise `layers` in `Engine.create` (one texture layer per shape; there are 15 now).
-3. A project lasts 9 + (names in its stack) + `caseBeats` beats from its cut to the next one. The score is 224 seconds and its sections are lined up with this reel (the two breaks end exactly 160 and 320 beats after the first cut), so a new project means re-arranging the score, or the music will drift off its sections (it loops at the end).
+3. A project lasts 10 + (names in its stack) + `caseBeats` beats from its cut to the next one. The score is 224 seconds and its sections are lined up with this reel (the two breaks end exactly 160 and 320 beats after the first cut), so a new project means re-arranging the score, or the music will drift off its sections (it loops at the end).
 
 ## Fallbacks
 - With "reduce motion" switched on there is no intro, the shapes dissolve into each other instead of flying, and nothing shakes or flashes.
