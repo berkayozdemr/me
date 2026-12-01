@@ -3,610 +3,470 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Berkay Özdemir · Founding Software Engineer</title>
-  <meta name="description" content="Berkay Özdemir, Founding Software Engineer with 7+ years of AI-enabled software engineering experience: .NET full-stack, distributed systems, observability and AI automation. Based in Hof, Germany, with a German residence permit (no visa sponsorship needed).">
+  <title>Berkay Özdemir · Projects</title>
+  <meta name="description" content="Nine projects by Berkay Özdemir as a short interactive film: a hotel operations platform, an AI logistics platform, fleet reporting that got 98% faster, AI assistants, Site Visit Copilot, Icontact, turkic-git, BrickTrack and a knowledge graph for AI research.">
   <link rel="canonical" href="https://berkayozdemr.github.io/me/">
-  <meta property="og:type" content="profile">
+  <meta property="og:type" content="website">
   <meta property="og:url" content="https://berkayozdemr.github.io/me/">
-  <meta property="og:title" content="Berkay Özdemir · Founding Software Engineer">
-  <meta property="og:description" content="7+ years of AI-enabled software engineering: .NET full-stack, distributed systems, observability and AI automation. CV, project case studies and contact.">
+  <meta property="og:title" content="Berkay Özdemir · Projects">
+  <meta property="og:description" content="Nine projects, one reel. Particles, light and the facts behind each build.">
+  <meta property="og:image" content="https://berkayozdemr.github.io/me/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#05060a">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2305060a'/><text x='50' y='66' font-size='44' text-anchor='middle' fill='%234cc9ff' font-family='Segoe UI,system-ui,Arial,sans-serif' font-weight='800'>BÖ</text></svg>">
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/style.css">
   <script>
     (function (d) {
       d.classList.add('js');
-      // Hide the hero until the opening trailer starts; never longer than 7 s, whatever happens.
-      if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        d.classList.add('intro');
-        setTimeout(function () { if (!d.classList.contains('intro-done')) { d.classList.remove('intro', 'intro-1', 'intro-2'); d.classList.add('intro-done'); } }, 7000);
-      }
+      // If the film never starts (a script failed to load), fall back to the plain page.
+      setTimeout(function () { if (!/\b(film|lite)\b/.test(d.className)) d.classList.add('lite'); }, 5000);
     })(document.documentElement);
   </script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Person","name":"Berkay Özdemir","jobTitle":"Founding Software Engineer",
-   "url":"https://berkayozdemr.github.io/me/",
-   "address":{"@type":"PostalAddress","addressLocality":"Hof","addressCountry":"DE"},
-   "sameAs":["https://www.linkedin.com/in/berkayyozdemirr/","https://github.com/berkayozdemr","https://leetcode.com/u/berkayoz/"]}
+  {"@context":"https://schema.org","@type":"CollectionPage","name":"Berkay Özdemir · Projects","url":"https://berkayozdemr.github.io/me/",
+   "author":{"@type":"Person","name":"Berkay Özdemir","url":"https://berkayozdemr.github.io/me/","sameAs":["https://github.com/berkayozdemr","https://www.linkedin.com/in/berkayyozdemirr/"]},
+   "hasPart":[
+    {"@type":"CreativeWork","name":"HotelOps","url":"https://berkayozdemr.github.io/me/#p-hotelops"},
+    {"@type":"CreativeWork","name":"AI logistics intelligence platform","url":"https://berkayozdemr.github.io/me/#p-logistics"},
+    {"@type":"CreativeWork","name":"Fleet reporting platform","url":"https://berkayozdemr.github.io/me/#p-fleet"},
+    {"@type":"CreativeWork","name":"AI assistants","url":"https://berkayozdemr.github.io/me/#p-assistants"},
+    {"@type":"SoftwareSourceCode","name":"Site Visit Copilot","url":"https://berkayozdemr.github.io/me/#p-sitevisit","codeRepository":"https://github.com/berkayozdemr/onSiteAssist"},
+    {"@type":"SoftwareSourceCode","name":"Icontact","url":"https://berkayozdemr.github.io/me/#p-icontact","codeRepository":"https://github.com/berkayozdemr/icontact"},
+    {"@type":"CreativeWork","name":"turkic-git","url":"https://berkayozdemr.github.io/me/#p-turkic"},
+    {"@type":"CreativeWork","name":"BrickTrack","url":"https://berkayozdemr.github.io/me/#p-bricktrack"},
+    {"@type":"CreativeWork","name":"Multi-Perspective Knowledge Graph for AI Research","url":"https://berkayozdemr.github.io/me/#p-kg"}]}
   </script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#hotelops">Skip to the projects</a>
   <canvas id="stage" aria-hidden="true"></canvas>
-  <div class="vignette" aria-hidden="true"></div>
-  <div class="letterbox" aria-hidden="true"><span></span><span></span></div>
-  <button class="skip-intro" type="button">Skip intro <span aria-hidden="true">⏭</span></button>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="letterbox" aria-hidden="true"><i></i><i></i></div>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#top"><span class="mark">BÖ</span><span class="brand-name" lang="tr">Berkay Özdemir</span></a>
-      <nav class="topnav" aria-label="Sections">
-        <a href="#work">Work</a>
-        <a href="#experience">Experience</a>
-        <a href="#skills">Skills</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <a class="btn btn-sm primary" href="assets/cv.pdf" download="Berkay_Ozdemir_CV.pdf">CV<span class="hide-sm">&nbsp;(PDF)</span></a>
-    </div>
+  <header class="top">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">BÖ</span><span class="brand-name" lang="tr">Berkay Özdemir</span></a>
+    <nav class="top-nav" aria-label="Site">
+      <a class="chip" href="#hotelops" data-open="index">Projects</a>
+      <a class="chip" href="#contact">Contact</a>
+    </nav>
   </header>
 
-  <div class="hud" aria-hidden="true">
-    <span class="hud-label">Project</span>
-    <span class="hud-n">01</span><span class="hud-sep">/</span><span class="hud-total">09</span>
-    <span class="hud-bar"><i></i></span>
-    <span class="hud-t"></span>
-  </div>
-
-  <main id="main">
-    <!-- Scene 1: the trailer. The particles draw the name; the h1 is the same text for readers and search. -->
-    <section class="scene hero" id="top" data-shape="text:BERKAY ÖZDEMİR" data-place="top" data-c1="#4cc9ff" data-c2="#a78bfa">
-      <div class="hero-inner">
-        <p class="eyebrow hero-a"><span class="dot" aria-hidden="true"></span>Open to new opportunities · Hof, Germany</p>
-        <h1 lang="tr" class="hero-name">Berkay Özdemir</h1>
-        <p class="role hero-b">Founding Software Engineer <span class="role-sep">·</span> .NET, TypeScript &amp; AI</p>
-        <p class="pitch hero-c"><span data-type>I turn slow, fragile systems into fast, reliable ones.</span><span class="caret" aria-hidden="true"></span></p>
-        <p class="permit hero-d"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>German residence permit · eligible for EU Blue Card · no visa sponsorship or relocation needed</span></p>
-        <div class="cta hero-d">
-          <a class="btn primary" href="assets/cv.pdf" download="Berkay_Ozdemir_CV.pdf">
-            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Download CV
-          </a>
-          <a class="btn" href="#work">▶&nbsp; Watch the projects</a>
-          <a class="btn ghost" href="mailto:berkayozdemir764@gmail.com">Email me</a>
+  <main id="film">
+    <!-- The title. In the film the particles draw the name; the h1 is the same words for readers and search. -->
+    <section class="ch ch-open" id="top" data-title="Berkay Özdemir" style="--c1:#4cc9ff;--c2:#a78bfa" aria-labelledby="t-top">
+      <div class="frame">
+        <p class="ch-kicker">Selected projects · 2023 – 2026</p>
+        <h1 class="title-name" id="t-top" lang="tr">Berkay Özdemir</h1>
+        <div class="title-below">
+          <p class="title-line">Nine projects, one reel.</p>
+          <div class="title-cta">
+            <button class="btn btn-primary" type="button" data-play data-sound-on>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+              Play with sound
+            </button>
+            <a class="btn" href="#hotelops">Scroll to explore</a>
+          </div>
         </div>
-        <p class="links-line hero-d">
-          <a href="https://www.linkedin.com/in/berkayyozdemirr/" rel="noopener">LinkedIn</a>
-          <a href="https://github.com/berkayozdemr" rel="noopener">GitHub</a>
-          <a href="https://leetcode.com/u/berkayoz/" rel="noopener">LeetCode</a>
-          <a href="mailto:berkayozdemir764@gmail.com">berkayozdemir764@gmail.com</a>
-        </p>
-      </div>
-      <a class="scroll-cue hero-d" href="#numbers" aria-label="Scroll to the numbers"><span></span></a>
-    </section>
-
-    <!-- Scene 2: the numbers, and the facts a recruiter checks first -->
-    <section class="scene numbers" id="numbers" data-shape="ring" data-place="center" data-c1="#22d3ee" data-c2="#6366f1" data-dim="0.5">
-      <div class="wrap">
-        <p class="kicker reveal">By the numbers</p>
-        <ul class="big-stats">
-          <li class="reveal"><strong data-count="7" data-suffix="+ yrs">7+ yrs</strong><span>AI-enabled software engineering</span></li>
-          <li class="reveal"><strong data-count="98" data-suffix="%">98%</strong><span>faster fleet reporting at Sompo</span></li>
-          <li class="reveal"><strong data-count="1000" data-suffix="+">1,000+</strong><span>users on an internal AI assistant</span></li>
-          <li class="reveal"><strong data-count="2000" data-suffix="+">2,000+</strong><span>automated tests on HotelOps</span></li>
-        </ul>
-        <div class="facts glass reveal" aria-labelledby="facts-title">
-          <h2 id="facts-title">At a glance</h2>
-          <dl>
-            <div><dt>Looking for</dt><dd>Software engineering roles, Germany or remote</dd></div>
-            <div><dt>Experience</dt><dd>7+ years, insurance &amp; startups</dd></div>
-            <div><dt>Work permit</dt><dd>German residence permit, Blue Card eligible</dd></div>
-            <div><dt>Location</dt><dd>Hof, Germany</dd></div>
-            <div><dt>Languages</dt><dd>English C1 · German B2 · Turkish native</dd></div>
-            <div><dt>Education</dt><dd>M.Sc. Computer Science, Hochschule Hof (ongoing)</dd></div>
-          </dl>
-          <ul class="tags" aria-label="Focus areas"><li>.NET Fullstack</li><li>Distributed Systems</li><li>Observability</li><li>AI Automation</li><li>Insurance Domain</li><li>RAG pipelines</li><li>MCP integrations</li><li>LLM applications</li><li>Machine learning</li><li>Python</li><li>Claude Code</li><li>Agentic workflows</li></ul>
-        </div>
+        <p class="title-hint">Scroll or swipe to move through it · drag to turn things · click for a shockwave</p>
       </div>
     </section>
 
-    <!-- Scene 3: the project reel -->
-    <section class="scene reel-intro" id="work" data-shape="text:SELECTED WORK" data-place="top" data-c1="#a78bfa" data-c2="#4cc9ff">
-      <div class="wrap">
-        <p class="kicker reveal">The reel · 9 projects</p>
-        <h2 class="display reveal">Built, shipped, measured.</h2>
-        <p class="sub reveal">Scroll on and each project takes the screen. In a hurry? Open any case study directly:</p>
-        <ul class="jump reveal">
-          <li><a href="#p-hotelops">HotelOps</a></li>
-          <li><a href="#p-logistics">AI logistics platform</a></li>
-          <li><a href="#p-fleet">Fleet reporting</a></li>
-          <li><a href="#p-assistants">AI assistants</a></li>
-          <li><a href="#p-sitevisit">Site Visit Copilot</a></li>
-          <li><a href="#p-icontact">Icontact</a></li>
-          <li><a href="#p-turkic">turkic-git</a></li>
-          <li><a href="#p-bricktrack">BrickTrack</a></li>
-          <li><a href="#p-kg">Knowledge graph</a></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="scene spot" id="spot-hotelops" data-shape="hotel" data-place="side" data-c1="#fbbf24" data-c2="#fb7185" style="--accent:#fbbf24">
-      <div class="spot-inner">
-        <p class="chapter reveal"><b>01</b> German Cyber-Systems · 2026 · Sole developer</p>
-        <h3 class="reveal">HotelOps</h3>
-        <p class="spot-pitch reveal">A hotel operations platform for a 196-room pilot in Riyadh. It turns PMS, building and security signals into incidents and housekeeping tasks. Built solo, end to end.</p>
-        <ul class="spot-kpis reveal">
+    <section class="ch" id="hotelops" data-title="HotelOps" style="--c1:#fbbf24;--c2:#fb7185" aria-labelledby="t-hotelops">
+      <div class="frame">
+        <span class="ch-big" aria-hidden="true">01</span>
+        <p class="ch-n"><span>01</span> / 09</p>
+        <p class="ch-ctx">Hotel operations · 2026 · Sole developer</p>
+        <h2 class="ch-title" id="t-hotelops">HotelOps</h2>
+        <p class="ch-pitch">A hotel operations platform for a 196-room pilot in Riyadh. It turns PMS, building and security signals into incidents and housekeeping tasks. Built solo, end to end.</p>
+        <ul class="ch-kpis">
           <li><strong data-count="2000" data-suffix="+">2,000+</strong><span>automated tests</span></li>
           <li><strong data-count="39">39</strong><span>security findings fixed</span></li>
           <li><strong data-count="196">196</strong><span>rooms simulated at 60× speed</span></li>
         </ul>
-        <p class="spot-stack reveal">TypeScript · NestJS · React · PostgreSQL · Prisma · Docker · Playwright</p>
-        <div class="spot-cta reveal"><a class="btn primary" href="#p-hotelops">Open case study</a></div>
+        <p class="ch-stack">TypeScript · NestJS · React · PostgreSQL · Prisma · Docker · Playwright</p>
+        <div class="ch-cta"><a class="btn btn-primary" href="#p-hotelops" data-case="p-hotelops">Open case study</a></div>
       </div>
     </section>
 
-    <section class="scene spot" id="spot-logistics" data-shape="globe" data-place="side" data-c1="#22d3ee" data-c2="#3b82f6" style="--accent:#22d3ee">
-      <div class="spot-inner">
-        <p class="chapter reveal"><b>02</b> Stealth startup, Hamburg · 2026 · Founding engineer</p>
-        <h3 class="reveal">AI logistics intelligence platform</h3>
-        <p class="spot-pitch reveal">Ingestion pipelines and carrier adapters that unify Evergreen, Hapag-Lloyd and ShipsGo tracking data into one shipment model, the foundation for AI-driven delay detection and alerts.</p>
-        <ul class="spot-kpis reveal">
+    <section class="ch" id="logistics" data-title="AI logistics platform" style="--c1:#22d3ee;--c2:#3b82f6" aria-labelledby="t-logistics">
+      <div class="frame">
+        <span class="ch-big" aria-hidden="true">02</span>
+        <p class="ch-n"><span>02</span> / 09</p>
+        <p class="ch-ctx">Logistics AI · Stealth startup, Hamburg · 2026</p>
+        <h2 class="ch-title" id="t-logistics">AI logistics platform</h2>
+        <p class="ch-pitch">Ingestion pipelines and carrier adapters that unify Evergreen, Hapag-Lloyd and ShipsGo tracking data into one shipment model, the foundation for AI-driven delay detection and alerts.</p>
+        <ul class="ch-kpis">
           <li><strong data-count="3">3</strong><span>carrier and tracking APIs unified</span></li>
           <li><strong>Full stack</strong><span>pipelines, dashboards, alerts</span></li>
         </ul>
-        <p class="spot-stack reveal">TypeScript · Node.js · React · PostgreSQL · Redis · Docker · LLM integration</p>
-        <div class="spot-cta reveal"><a class="btn primary" href="#p-logistics">Open case study</a><span class="note">Under NDA</span></div>
+        <p class="ch-stack">TypeScript · Node.js · React · PostgreSQL · Redis · Docker · LLM integration</p>
+        <div class="ch-cta"><a class="btn btn-primary" href="#p-logistics" data-case="p-logistics">Open case study</a><span class="note">Under NDA</span></div>
       </div>
     </section>
 
-    <section class="scene spot" id="spot-fleet" data-shape="text:98%" data-place="side" data-c1="#34d399" data-c2="#22d3ee" style="--accent:#34d399">
-      <div class="spot-inner">
-        <p class="chapter reveal"><b>03</b> Sompo · 2023 – 2026 · Led end to end</p>
-        <h3 class="reveal">Fleet reporting platform</h3>
-        <p class="spot-pitch reveal">Sales-critical reporting ran for hours and crashed every week. I rebuilt it as a web platform with adaptive concurrency control. Hours became minutes.</p>
-        <ul class="spot-kpis reveal">
+    <section class="ch" id="fleet" data-title="Fleet reporting" style="--c1:#34d399;--c2:#22d3ee" aria-labelledby="t-fleet">
+      <div class="frame">
+        <span class="ch-big" aria-hidden="true">03</span>
+        <p class="ch-n"><span>03</span> / 09</p>
+        <p class="ch-ctx">Insurance · Sompo · 2023 – 2026</p>
+        <h2 class="ch-title" id="t-fleet">Fleet reporting</h2>
+        <p class="ch-pitch">Sales-critical reporting ran for hours and crashed every week. I rebuilt it as a web platform with adaptive concurrency control. Hours became minutes.</p>
+        <ul class="ch-kpis">
           <li><strong data-count="98" data-suffix="%">98%</strong><span>faster report generation</span></li>
           <li><strong data-count="99" data-prefix="~" data-suffix="%">~99%</strong><span>fewer emergency interventions</span></li>
           <li><strong data-count="50" data-prefix="+" data-suffix="%">+50%</strong><span>fleet-insurance revenue it contributed to</span></li>
         </ul>
-        <p class="spot-stack reveal">C# · .NET · SQL Server · Redis · Azure DevOps · Dynatrace · Grafana</p>
-        <div class="spot-cta reveal"><a class="btn primary" href="#p-fleet">Open case study</a></div>
+        <p class="ch-stack">C# · .NET · SQL Server · Redis · Azure DevOps · Dynatrace · Grafana</p>
+        <div class="ch-cta"><a class="btn btn-primary" href="#p-fleet" data-case="p-fleet">Open case study</a></div>
       </div>
     </section>
 
-    <section class="scene spot" id="spot-assistants" data-shape="network" data-place="side" data-c1="#c084fc" data-c2="#f472b6" style="--accent:#c084fc">
-      <div class="spot-inner">
-        <p class="chapter reveal"><b>04</b> Sompo · 2023 – 2026 · LLM backend &amp; RAG</p>
-        <h3 class="reveal">AI assistants</h3>
-        <p class="spot-pitch reveal">The backend of a privacy-aware internal AI assistant, plus a RAG assistant that investigates customer-support emails against database records and source code.</p>
-        <ul class="spot-kpis reveal">
+    <section class="ch" id="assistants" data-title="AI assistants" style="--c1:#c084fc;--c2:#f472b6" aria-labelledby="t-assistants">
+      <div class="frame">
+        <span class="ch-big" aria-hidden="true">04</span>
+        <p class="ch-n"><span>04</span> / 09</p>
+        <p class="ch-ctx">Insurance · Sompo · 2023 – 2026</p>
+        <h2 class="ch-title" id="t-assistants">AI assistants</h2>
+        <p class="ch-pitch">The backend of a privacy-aware internal AI assistant, plus a RAG assistant that investigates customer-support emails against database records and source code.</p>
+        <ul class="ch-kpis">
           <li><strong data-count="1000" data-suffix="+">1,000+</strong><span>users</span></li>
           <li><strong data-count="30" data-prefix="~" data-suffix="%">~30%</strong><span>faster onboarding</span></li>
         </ul>
-        <p class="spot-stack reveal">LLM integration · RAG · retrieval over databases &amp; code · Python · .NET</p>
-        <div class="spot-cta reveal"><a class="btn primary" href="#p-assistants">Open case study</a></div>
+        <p class="ch-stack">LLM integration · RAG · retrieval over databases &amp; code · Python · .NET</p>
+        <div class="ch-cta"><a class="btn btn-primary" href="#p-assistants" data-case="p-assistants">Open case study</a></div>
       </div>
     </section>
 
-    <section class="scene spot" id="spot-sitevisit" data-shape="house" data-place="side" data-c1="#facc15" data-c2="#34d399" style="--accent:#facc15">
-      <div class="spot-inner">
-        <p class="chapter reveal"><b>05</b> Big Berlin Hack · Nov 2026 · Reonic track</p>
-        <h3 class="reveal">Site Visit Copilot</h3>
-        <p class="spot-pitch reveal">A phone and tablet app for energy consultants. Unsorted site-visit photos and a conversation transcript go in; a filled checklist comes out, with the evidence behind every answer.</p>
-        <ul class="spot-kpis reveal">
+    <section class="ch" id="sitevisit" data-title="Site Visit Copilot" style="--c1:#facc15;--c2:#34d399" aria-labelledby="t-sitevisit">
+      <div class="frame">
+        <span class="ch-big" aria-hidden="true">05</span>
+        <p class="ch-n"><span>05</span> / 09</p>
+        <p class="ch-ctx">Big Berlin Hack · Reonic track · Nov 2026</p>
+        <h2 class="ch-title" id="t-sitevisit">Site Visit Copilot</h2>
+        <p class="ch-pitch">A phone and tablet app for energy consultants. Unsorted site-visit photos and a conversation transcript go in; a filled checklist comes out, with the evidence behind every answer.</p>
+        <ul class="ch-kpis">
           <li><strong data-count="490">490</strong><span>unit tests, CI on every PR</span></li>
           <li><strong data-count="8">8</strong><span>step evidence pipeline</span></li>
           <li><strong>Cloud Run</strong><span>deployed, autoscaling</span></li>
         </ul>
-        <p class="spot-stack reveal">TypeScript · Hono · React 19 · Gemini · ClickHouse · Google Cloud Run · Vonage</p>
-        <div class="spot-cta reveal">
-          <a class="btn primary" href="#p-sitevisit">Open case study</a>
+        <p class="ch-stack">TypeScript · Hono · React 19 · Gemini · ClickHouse · Google Cloud Run · Vonage</p>
+        <div class="ch-cta">
+          <a class="btn btn-primary" href="#p-sitevisit" data-case="p-sitevisit">Open case study</a>
           <a class="btn" href="https://site-visit-copilot-xb7tutvdia-ey.a.run.app" rel="noopener">Live demo</a>
-          <a class="btn ghost" href="https://github.com/berkayozdemr/onSiteAssist" rel="noopener">Code</a>
+          <a class="btn btn-ghost" href="https://github.com/berkayozdemr/onSiteAssist" rel="noopener">Code</a>
         </div>
       </div>
     </section>
 
-    <section class="scene spot" id="spot-icontact" data-shape="eye" data-place="side" data-c1="#60a5fa" data-c2="#e0f2fe" style="--accent:#60a5fa">
-      <div class="spot-inner">
-        <p class="chapter reveal"><b>06</b> Open source · Nov 2026</p>
-        <h3 class="reveal">Icontact</h3>
-        <p class="spot-pitch reveal">Eye-contact correction for your webcam on macOS and Windows. You look at your screen; the people you talk to see you looking at them. Runs on the CPU alone, with no networking code at all.</p>
-        <ul class="spot-kpis reveal">
+    <section class="ch" id="icontact" data-title="Icontact" style="--c1:#60a5fa;--c2:#e0f2fe" aria-labelledby="t-icontact">
+      <div class="frame">
+        <span class="ch-big" aria-hidden="true">06</span>
+        <p class="ch-n"><span>06</span> / 09</p>
+        <p class="ch-ctx">Open source · Nov 2026</p>
+        <h2 class="ch-title" id="t-icontact">Icontact</h2>
+        <p class="ch-pitch">Eye-contact correction for your webcam on macOS and Windows. You look at your screen; the people you talk to see you looking at them. Runs on the CPU alone, with no networking code at all.</p>
+        <ul class="ch-kpis">
           <li><strong>Rust</strong><span>with ONNX vision models</span></li>
           <li><strong data-count="2">2</strong><span>platforms, seen working in Teams</span></li>
         </ul>
-        <p class="spot-stack reveal">Rust · ONNX Runtime · MediaPipe face models · macOS &amp; Windows camera APIs</p>
-        <div class="spot-cta reveal"><a class="btn primary" href="#p-icontact">Open case study</a><a class="btn ghost" href="https://github.com/berkayozdemr/icontact" rel="noopener">Code</a></div>
+        <p class="ch-stack">Rust · ONNX Runtime · MediaPipe face models · macOS &amp; Windows camera APIs</p>
+        <div class="ch-cta"><a class="btn btn-primary" href="#p-icontact" data-case="p-icontact">Open case study</a><a class="btn btn-ghost" href="https://github.com/berkayozdemr/icontact" rel="noopener">Code</a></div>
       </div>
     </section>
 
-    <section class="scene spot" id="spot-turkic" data-shape="tree" data-place="side" data-c1="#f87171" data-c2="#fbbf24" style="--accent:#f87171">
-      <div class="spot-inner">
-        <p class="chapter reveal"><b>07</b> Side project · 2026</p>
-        <h3 class="reveal">turkic-git</h3>
-        <p class="spot-pitch reveal">The history of the Turkic peoples told as a git repository: peoples are branches, mixed origins are merge commits, and an interactive graph shows the whole family.</p>
-        <ul class="spot-kpis reveal">
+    <section class="ch" id="turkic" data-title="turkic-git" style="--c1:#f87171;--c2:#fbbf24" aria-labelledby="t-turkic">
+      <div class="frame">
+        <span class="ch-big" aria-hidden="true">07</span>
+        <p class="ch-n"><span>07</span> / 09</p>
+        <p class="ch-ctx">Side project · 2026</p>
+        <h2 class="ch-title" id="t-turkic">turkic-git</h2>
+        <p class="ch-pitch">The history of the Turkic peoples told as a git repository: peoples are branches, mixed origins are merge commits, and an interactive graph shows the whole family.</p>
+        <ul class="ch-kpis">
           <li><strong data-count="28">28</strong><span>history branches</span></li>
           <li><strong>Live</strong><span>interactive graph</span></li>
         </ul>
-        <p class="spot-stack reveal">Git as a data model · GitHub Pages</p>
-        <div class="spot-cta reveal"><a class="btn primary" href="#p-turkic">Open case study</a><a class="btn" href="https://berkayozdemr.github.io/turkic/" rel="noopener">Open the graph</a></div>
+        <p class="ch-stack">Git as a data model · GitHub Pages</p>
+        <div class="ch-cta"><a class="btn btn-primary" href="#p-turkic" data-case="p-turkic">Open case study</a><a class="btn" href="https://berkayozdemr.github.io/turkic/" rel="noopener">Open the graph</a></div>
       </div>
     </section>
 
-    <section class="scene spot" id="spot-bricktrack" data-shape="brick" data-place="side" data-c1="#ef4444" data-c2="#facc15" style="--accent:#fb923c">
-      <div class="spot-inner">
-        <p class="chapter reveal"><b>08</b> Hochschule Hof · 2026 – present</p>
-        <h3 class="reveal">BrickTrack</h3>
-        <p class="spot-pitch reveal">Recognising LEGO assembly progress from photos: find the current instruction step and suggest the next pieces.</p>
-        <p class="spot-stack reveal">Python · OpenCV · pretrained vision models (evaluating PyTorch)</p>
-        <div class="spot-cta reveal"><a class="btn primary" href="#p-bricktrack">Open case study</a><span class="note">In progress</span></div>
+    <section class="ch" id="bricktrack" data-title="BrickTrack" style="--c1:#ef4444;--c2:#facc15" aria-labelledby="t-bricktrack">
+      <div class="frame">
+        <span class="ch-big" aria-hidden="true">08</span>
+        <p class="ch-n"><span>08</span> / 09</p>
+        <p class="ch-ctx">University project · Hochschule Hof · 2026</p>
+        <h2 class="ch-title" id="t-bricktrack">BrickTrack</h2>
+        <p class="ch-pitch">Recognising LEGO assembly progress from photos: find the current instruction step and suggest the next pieces.</p>
+        <p class="ch-stack">Python · OpenCV · pretrained vision models (evaluating PyTorch)</p>
+        <div class="ch-cta"><a class="btn btn-primary" href="#p-bricktrack" data-case="p-bricktrack">Open case study</a><span class="note">In progress</span></div>
       </div>
     </section>
 
-    <section class="scene spot" id="spot-kg" data-shape="graph" data-place="side" data-c1="#a78bfa" data-c2="#38bdf8" style="--accent:#a78bfa">
-      <div class="spot-inner">
-        <p class="chapter reveal"><b>09</b> Hochschule Hof · 2026 – present</p>
-        <h3 class="reveal">Knowledge graph for AI research</h3>
-        <p class="spot-pitch reveal">Exploring a decade of arXiv AI papers through time-, content- and citation-based knowledge graphs, with RAG-assisted search and natural-language Q&amp;A.</p>
-        <p class="spot-stack reveal">Python · Neo4j · vector search · RAG · Electron · React</p>
-        <div class="spot-cta reveal"><a class="btn primary" href="#p-kg">Open case study</a><span class="note">In progress</span></div>
+    <section class="ch" id="kg" data-title="Knowledge graph" style="--c1:#a78bfa;--c2:#38bdf8" aria-labelledby="t-kg">
+      <div class="frame">
+        <span class="ch-big" aria-hidden="true">09</span>
+        <p class="ch-n"><span>09</span> / 09</p>
+        <p class="ch-ctx">University project · Hochschule Hof · 2026</p>
+        <h2 class="ch-title" id="t-kg">Knowledge graph for AI research</h2>
+        <p class="ch-pitch">Exploring a decade of arXiv AI papers through time-, content- and citation-based knowledge graphs, with RAG-assisted search and natural-language Q&amp;A.</p>
+        <p class="ch-stack">Python · Neo4j · vector search · RAG · Electron · React</p>
+        <div class="ch-cta"><a class="btn btn-primary" href="#p-kg" data-case="p-kg">Open case study</a><span class="note">In progress</span></div>
       </div>
     </section>
 
-
-    <section class="scene section reading" id="experience" data-shape="galaxy" data-place="center" data-c1="#6366f1" data-c2="#22d3ee" data-dim="0.35">
-      <div class="wrap glass-page">
-      <h2>Professional experience</h2>
-
-      <article class="entry" id="exp-gcs">
-        <div class="entry-head">
-          <h3>German Cyber-Systems<span class="sep">|</span>Germany<span class="sep">|</span>Founding Software Engineer</h3>
-          <p class="dates">June 2026 – Present · 12-month contract</p>
-        </div>
-        <p class="org-desc"><a href="https://germancyber-systems.de" rel="noopener">German Cyber-Systems</a> is a Germany-based cybersecurity and technology company delivering secure software and IoT solutions, particularly for clients in the Middle East.</p>
-        <ul>
-          <li>Built HotelOps as the sole developer for a Riyadh hotel pilot and led it end to end: requirements, architecture, full-stack implementation, and staging and self-hosted production deployment.</li>
-          <li>Used ports-and-adapters interfaces to integrate the PMS and devices, combining Oracle OPERA reservation/occupancy context with building and security signals; enforced mock-adapter isolation in CI.</li>
-          <li>Built a rules engine with grace periods and duplicate suppression that generates incidents and housekeeping tasks, enforces the incident lifecycle, and keeps a full audit trail.</li>
-          <li>Built RBAC for four roles, time-limited emergency access, and PDPL-focused data minimization (no guest identities or camera footage stored); fixed 39 security findings and shipped EN/TR/AR interfaces with RTL support.</li>
-          <li>Built reproducible 60×-speed simulations covering 196 rooms and ~1,200 devices, wrote 2,000+ automated tests, and set up CI/CD with production-image boot checks and end-to-end testing.</li>
-        </ul>
-        <p class="stack"><b>Stack:</b> TypeScript, Node.js, NestJS, React, PostgreSQL, Prisma, REST/OpenAPI, Docker, GitHub Actions, Vitest, Playwright, Tailwind</p>
-        <p class="case-links"><a href="#p-hotelops">HotelOps case study <span aria-hidden="true">→</span></a></p>
-      </article>
-
-      <article class="entry" id="exp-logistics">
-        <div class="entry-head">
-          <h3>Stealth Startup (AI Logistics Platform)<span class="sep">|</span>Germany<span class="sep">|</span>Founding Software Engineer</h3>
-          <p class="dates">June 2026 – Present · part-time Werkstudent</p>
-        </div>
-        <ul>
-          <li>Built an AI-powered logistics intelligence platform for a Hamburg-based stealth startup (under NDA) that consolidates shipment and container-tracking data into one operational and analytical system.</li>
-          <li>Built data-ingestion pipelines that pull shipment data from Evergreen, Hapag-Lloyd, and ShipsGo and convert inconsistent provider responses into a standardized shipment model.</li>
-          <li>Created the structured data foundation for the platform's AI features: normalized shipment milestones, container movements, estimated arrival dates, delays, and status changes for automated analysis and operational decision support.</li>
-          <li>Designed carrier adapters that isolate provider-specific integration logic, which cut system complexity and made it simpler to add new shipping lines and tracking providers.</li>
-          <li>Set up scheduled synchronization, background processing, API error handling, retries, and data reconciliation to keep data reliable when third-party services are inconsistent or temporarily unavailable.</li>
-          <li>Built operational dashboards and notification workflows that show logistics teams delayed shipments, tracking anomalies, and operational exceptions.</li>
-          <li>Worked across the full stack: backend services, external API integrations, data processing, frontend interfaces, database design, caching, containerization, and deployment workflows.</li>
-        </ul>
-        <p class="stack"><b>Stack:</b> TypeScript, Node.js, React, REST APIs, AI/LLM Integration, PostgreSQL, Docker, Redis, Evergreen, Hapag-Lloyd, ShipsGo</p>
-        <p class="case-links"><a href="#p-logistics">Platform case study <span aria-hidden="true">→</span></a></p>
-      </article>
-
-      <article class="entry" id="exp-sompo">
-        <div class="entry-head">
-          <h3>Sompo<span class="sep">|</span>Turkey<span class="sep">|</span>Software Engineer</h3>
-          <p class="dates">July 2023 – September 2026 · 3 years 2 months</p>
-        </div>
-        <p class="org-desc"><a href="https://www.sompoteknoloji.com.tr/" rel="noopener">Sompo</a> is one of the largest insurance companies in Turkey, with thousands of employees and millions of policyholders.</p>
-        <ul>
-          <li>Led the end-to-end redesign of sales-critical fleet reporting affected by multi-hour runtimes, recurring failures, and manual engineering intervention. Rebuilt reporting as a scalable web platform with adaptive concurrency control that throttled or increased parallel workloads based on available capacity.</li>
-          <li>Cut report generation from hours to minutes (98% faster) and eliminated 3–4 weekly crashes through resilient workload management, failure handling, and monitoring.</li>
-          <li>Enabled 80% sales-team growth without proportional engineering support, reduced emergency interventions by ~99%, and contributed to 50% fleet-insurance revenue growth; recognized by senior stakeholders.</li>
-          <li>Worked on AI-powered Excel analysis to surface patterns, anomalies, and actionable insights for sales teams.</li>
-          <li>Built the backend of a privacy-aware internal AI assistant serving 1,000+ users, reducing repetitive support questions and cutting onboarding ramp-up time by ~30%.</li>
-          <li>Built a RAG-powered support investigation assistant that analyzes forwarded customer-support emails, retrieves matching database records and relevant source code, and suggests likely causes and debugging steps, reducing repetitive manual investigations for engineers.</li>
-          <li>Built a Selenium health-check automation framework to detect downtime proactively and reduce manual testing effort by ~90%.</li>
-        </ul>
-        <p class="stack"><b>Stack:</b> C#, .NET Framework, .NET Core, ASP.NET MVC, ASPX, (legacy) SOAP services, REST APIs, SQL Server, CI/CD Azure DevOps, Sentry, Dynatrace, JavaScript, React, Blazor, Razor Pages, Redis, IIS, Grafana, C++, Python, Kibana, Elasticsearch</p>
-        <p class="case-links"><a href="#p-fleet">Fleet reporting case study <span aria-hidden="true">→</span></a> <a href="#p-assistants">AI assistants case study <span aria-hidden="true">→</span></a></p>
-      </article>
-
-      <article class="entry" id="exp-sfs">
-        <div class="entry-head">
-          <h3>SFS<span class="sep">|</span>Turkey<span class="sep">|</span>Software Engineer</h3>
-          <p class="dates">June 2022 – July 2023 · 1 year 1 month</p>
-        </div>
-        <p class="org-desc"><a href="https://sfs.com.tr/" rel="noopener">SFS</a> is one of the largest insurance software providers in Turkey, delivering end-to-end platforms used by 15+ insurance companies.</p>
-        <ul>
-          <li>Contributed as a backend engineer for multiple insurers, including <a href="https://www.somposigorta.com.tr/en" rel="noopener">Sompo</a> and <a href="https://www.turknippon.com/en" rel="noopener">Türk Nippon</a>, contributing to core insurance platform modules.</li>
-          <li>Led the full SFS platform integration for <a href="https://acnturk.com.tr/" rel="noopener">ACN Türk</a>, handling backend setup, data flows, and production readiness.</li>
-          <li>Contributed to the development and client integration of a policy document template designer, enabling insurers to configure policy printout layouts without code changes; reduced operational effort by ~70%.</li>
-          <li>Translated insurer requirements into technical solutions and delivered production changes under tight timelines while maintaining system stability.</li>
-        </ul>
-        <p class="stack"><b>Stack:</b> C#, .NET, SQL, SOAP services, ASP.NET MVC, SFS proprietary frameworks, custom scripting language, internal tooling</p>
-      </article>
-
-      <article class="entry" id="exp-indie">
-        <div class="entry-head">
-          <h3>Independent<span class="sep">|</span>Indie Game Developer</h3>
-          <p class="dates">January 2020 – June 2022 · 2 years 6 months</p>
-        </div>
-        <ul>
-          <li>Built independent game prototypes in Unity and Unreal Engine, programming gameplay systems, player interactions, and reusable mechanics in C#, plus C++ gameplay classes, actor components, and interactive features.</li>
-          <li>Resolved complex gameplay bugs through systematic reproduction, testing, and root cause analysis; designed creative solutions to gameplay and technical challenges and refined features through iteration.</li>
-          <li>Created 3D models and visual assets in Blender and integrated them into game scenes, taking ideas into playable iterations.</li>
-        </ul>
-        <p class="stack"><b>Stack:</b> Unity, C#, Unreal Engine, C++, Blender</p>
-      </article>
-      </div>
-    </section>
-
-    <section class="scene section reading" id="education" data-shape="galaxy" data-place="center" data-c1="#22d3ee" data-c2="#a78bfa" data-dim="0.35">
-      <div class="wrap glass-page">
-      <h2>Education</h2>
-      <ul class="edu">
-        <li>
-          <div class="entry-head">
-            <h3>Master of Science in Computer Science (Informatik, German)<span class="sep">|</span><a href="https://www.hof-university.de/" rel="noopener">Hochschule Hof</a></h3>
-            <p class="dates">October 2026 – Present · Hof, Germany</p>
-          </div>
-        </li>
-        <li>
-          <div class="entry-head">
-            <h3>Bachelor of Software Engineering<span class="sep">|</span><a href="https://bau.edu.tr/" rel="noopener">Bahçeşehir University</a></h3>
-            <p class="dates">2022 – 2025 · Istanbul, Turkey</p>
-          </div>
-        </li>
-        <li>
-          <div class="entry-head">
-            <h3>Associate's Degree in Computer Programming<span class="sep">|</span><a href="https://www.marmara.edu.tr/en" rel="noopener">Marmara University</a></h3>
-            <p class="dates">2020 – 2022 · Istanbul, Turkey</p>
-          </div>
-        </li>
-      </ul>
-      </div>
-    </section>
-
-    <section class="scene section reading" id="skills" data-shape="graph" data-place="center" data-c1="#a78bfa" data-c2="#4cc9ff" data-dim="0.3">
-      <div class="wrap glass-page">
-      <h2>Programming skills</h2>
-      <dl class="kv">
-        <dt>Languages &amp; frameworks</dt>
-        <dd>C#, .NET Framework, .NET Core, ASP.NET Core, ASP.NET MVC, ASPX, Blazor, Razor Pages, Go, Node.js, TypeScript, JavaScript, React, Python, C++</dd>
-        <dt>Architecture</dt>
-        <dd>REST APIs, Microservices, Background Services</dd>
-        <dt>AI</dt>
-        <dd>AI/LLM Integration, AI-Powered Data Processing, Prompt Engineering, RAG, MCP</dd>
-        <dt>Data</dt>
-        <dd>SQL Server, PostgreSQL, Redis, Kafka, Elasticsearch, Graph Databases</dd>
-        <dt>DevOps &amp; observability</dt>
-        <dd>Docker, Git, Azure DevOps, CI/CD, Dynatrace, Grafana, Sentry, Kibana</dd>
-      </dl>
-      <h2 class="sub">Languages</h2>
-      <p class="langs"><span class="nw">English (C1, TOEFL iBT)</span> <span class="dotsep" aria-hidden="true">•</span> <span class="nw">German (B2, Goethe)</span> <span class="dotsep" aria-hidden="true">•</span> <span class="nw">Turkish (native)</span></p>
-      </div>
-    </section>
-
-    <section class="section cases wrap glass-page" id="case-studies" aria-labelledby="cases-title">
-      <h2 id="cases-title">Project case studies</h2>
-
-      <article class="case" id="p-hotelops">
-        <header class="case-head">
-          <p class="ctx">German Cyber-Systems · June 2026 – present · Founding Software Engineer</p>
-          <h3>HotelOps</h3>
-          <p class="case-sum">A hotel operations platform for a 196-room hotel pilot in Riyadh. It combines Oracle OPERA reservation and occupancy context with building and security signals, and turns them into incidents and housekeeping tasks. I built it as the sole developer and led it end to end: requirements, architecture, full-stack implementation, and staging and self-hosted production deployment.</p>
-        </header>
-        <ul class="kpis">
-          <li><strong>2,000+</strong><span>automated tests</span></li>
-          <li><strong>39</strong><span>security findings fixed</span></li>
-          <li><strong>196 rooms</strong><span>~1,200 devices simulated at 60× speed</span></li>
-          <li><strong>3</strong><span>languages (EN/TR/AR, with RTL)</span></li>
-        </ul>
-        <h4>What I built</h4>
-        <ul>
-          <li>Ports-and-adapters interfaces to integrate the PMS and devices, with mock-adapter isolation enforced in CI.</li>
-          <li>A rules engine with grace periods and duplicate suppression that generates incidents and housekeeping tasks, enforces the incident lifecycle, and keeps a full audit trail.</li>
-          <li>RBAC for four roles, time-limited emergency access, and PDPL-focused data minimization: no guest identities or camera footage stored.</li>
-          <li>Reproducible simulations of the whole hotel, and CI/CD with production-image boot checks and end-to-end testing.</li>
-        </ul>
-        <p class="stack"><b>Stack:</b> TypeScript, Node.js, NestJS, React, PostgreSQL, Prisma, REST/OpenAPI, Docker, GitHub Actions, Vitest, Playwright, Tailwind</p>
-        <p class="case-note">Client project: the code is private. Happy to walk through the architecture in an interview.</p>
-      </article>
-
-      <article class="case" id="p-logistics">
-        <header class="case-head">
-          <p class="ctx">Stealth startup, Hamburg · June 2026 – present · Founding Software Engineer (part-time Werkstudent)</p>
-          <h3>AI logistics intelligence platform</h3>
-          <p class="case-sum">An AI-powered platform that consolidates shipment and container-tracking data from several carriers into one operational and analytical system, so logistics teams see delays and anomalies early.</p>
-        </header>
-        <h4>What I built</h4>
-        <ul>
-          <li>Data-ingestion pipelines that pull shipment data from Evergreen, Hapag-Lloyd and ShipsGo and convert inconsistent provider responses into one standardized shipment model.</li>
-          <li>Carrier adapters that isolate provider-specific logic, so new shipping lines and tracking providers are simpler to add.</li>
-          <li>The structured data foundation for the AI features: normalized milestones, container movements, estimated arrivals, delays and status changes.</li>
-          <li>Scheduled synchronization, background processing, retries and data reconciliation for when third-party services are inconsistent or down.</li>
-          <li>Operational dashboards and notification workflows for delayed shipments, tracking anomalies and exceptions.</li>
-        </ul>
-        <p class="stack"><b>Stack:</b> TypeScript, Node.js, React, REST APIs, AI/LLM Integration, PostgreSQL, Docker, Redis</p>
-        <p class="case-note">Under NDA: no code or company name can be shared.</p>
-      </article>
-
-      <article class="case" id="p-fleet">
-        <header class="case-head">
-          <p class="ctx">Sompo · 2023 – 2026 · Software Engineer</p>
-          <h3>Fleet reporting platform</h3>
-          <p class="case-sum">Sales-critical fleet-insurance reporting ran for hours, failed regularly and needed manual engineering intervention. I led the end-to-end redesign and rebuilt it as a scalable web platform with adaptive concurrency control that throttles or increases parallel workloads based on available capacity.</p>
-        </header>
-        <ul class="kpis">
-          <li><strong>98%</strong><span>faster: hours to minutes</span></li>
-          <li><strong>3–4 / week</strong><span>crashes eliminated</span></li>
-          <li><strong>~99%</strong><span>fewer emergency interventions</span></li>
-          <li><strong>+50%</strong><span>fleet-insurance revenue it contributed to</span></li>
-        </ul>
-        <h4>Why it mattered</h4>
-        <ul>
-          <li>Resilient workload management, failure handling and monitoring replaced the weekly crashes.</li>
-          <li>The sales team could grow by 80% without proportional engineering support.</li>
-          <li>Recognized by senior stakeholders.</li>
-        </ul>
-        <p class="stack"><b>Team stack at Sompo:</b> C#, .NET Framework, .NET Core, ASP.NET MVC, SQL Server, REST APIs, Redis, IIS, Azure DevOps CI/CD, Sentry, Dynatrace, Grafana, Kibana</p>
-        <p class="case-note">Internal system: the code is private.</p>
-      </article>
-
-      <article class="case" id="p-assistants">
-        <header class="case-head">
-          <p class="ctx">Sompo · 2023 – 2026 · Software Engineer</p>
-          <h3>AI assistants</h3>
-          <p class="case-sum">Two AI tools for an insurer with thousands of employees: an internal assistant for everyday questions, and an assistant that helps engineers investigate customer-support cases.</p>
-        </header>
-        <ul class="kpis">
-          <li><strong>1,000+</strong><span>users on the internal assistant</span></li>
-          <li><strong>~30%</strong><span>faster onboarding ramp-up</span></li>
-        </ul>
-        <h4>What I built</h4>
-        <ul>
-          <li>The backend of a privacy-aware internal AI assistant, which reduced repetitive support questions.</li>
-          <li>A RAG-powered support investigation assistant: it analyzes forwarded customer-support emails, retrieves matching database records and relevant source code, and suggests likely causes and debugging steps.</li>
-          <li>AI-powered Excel analysis that surfaces patterns, anomalies and actionable insights for sales teams.</li>
-        </ul>
-        <p class="stack"><b>Areas:</b> LLM integration, RAG, retrieval over databases and source code, Python, .NET</p>
-        <p class="case-note">Internal systems: the code is private.</p>
-      </article>
-
-      <article class="case" id="p-sitevisit">
-        <header class="case-head">
-          <p class="ctx">Big Berlin Hack, Reonic track · November 2026</p>
-          <h3>Site Visit Copilot</h3>
-          <p class="case-sum">Energy consultants fill a checklist of about 64 items after each site visit, at a desk and from memory, so gaps are found when closing them needs a second trip. Site Visit Copilot is a phone and tablet web app that fills the checklist on site from unsorted photos and the conversation transcript, shows where every answer came from, and closes gaps before the consultant leaves.</p>
-        </header>
-        <div class="links">
-          <a class="btn primary" href="https://site-visit-copilot-xb7tutvdia-ey.a.run.app" rel="noopener">Open live demo</a>
-          <a class="btn" href="https://github.com/berkayozdemr/onSiteAssist" rel="noopener">Source code on GitHub</a>
-        </div>
-        <ul class="kpis">
-          <li><strong>98.3%</strong><span>of 2,353 checks on our own 20-visit test set</span></li>
-          <li><strong>80 / 80</strong><span>hard photos handled right</span></li>
-          <li><strong>490</strong><span>unit tests, CI on every PR</span></li>
-          <li><strong>1–5</strong><span>autoscaling Cloud Run copies</span></li>
-        </ul>
-        <figure class="shots">
-          <img src="https://raw.githubusercontent.com/berkayozdemr/onSiteAssist/main/docs/screenshots/tour/visit-list.jpg" alt="The visit list" loading="lazy" width="240">
-          <img src="https://raw.githubusercontent.com/berkayozdemr/onSiteAssist/main/docs/screenshots/tour/evidence.jpg" alt="The evidence drawer showing a photo and the quote an answer came from" loading="lazy" width="240">
-          <img src="https://raw.githubusercontent.com/berkayozdemr/onSiteAssist/main/docs/screenshots/tour/verdict.jpg" alt="The feasibility verdict: meter cabinet upgrade, heat pump placement and PV size" loading="lazy" width="240">
-          <figcaption>Screenshots from the project's README.</figcaption>
-        </figure>
-        <h4>What it does</h4>
-        <ul>
-          <li>An eight-step pipeline turns photos and transcript into small facts with one source each, then fills the checklist only from those facts. Only four steps call a model.</li>
-          <li>Code, not the model, decides each answer's status, nine risk flags and the feasibility verdict. Every model reply is checked against a Zod schema and every quote against the transcript.</li>
-          <li>A guided camera, voice notes, offline mode, and a WhatsApp/SMS chatbot that asks the homeowner for what only they can give.</li>
-          <li>A CRM integration API with signed webhooks, roles and SMS sign-in, plus ops and accuracy pages with cost per visit.</li>
-        </ul>
-        <p class="stack"><b>Stack:</b> TypeScript, Node 22, Hono, React 19, Vite, Tailwind, Zod, Gemini, ClickHouse, Google Cloud Run &amp; Cloud Storage, Vonage, Vitest, PWA</p>
-        <p class="case-note">The eval numbers come from one run on test visits the team wrote, with generated photos: a regression set, not a benchmark. The live demo runs on the hackathon's cloud account and may go offline later.</p>
-      </article>
-
-      <article class="case" id="p-icontact">
-        <header class="case-head">
-          <p class="ctx">Open source · November 2026</p>
-          <h3>Icontact</h3>
-          <p class="case-sum">Open-source eye-contact correction for your webcam, on macOS and Windows. You look at your screen; the people you talk to see you looking at them. It runs on the processor alone, keeps everything on your machine, and is set up with one command.</p>
-        </header>
-        <div class="links">
-          <a class="btn primary" href="https://github.com/berkayozdemr/icontact" rel="noopener">Source code on GitHub</a>
-        </div>
-        <h4>How it works</h4>
-        <ul>
-          <li>Each camera frame goes through four steps: find the face, find the eyes and where they look, ask a small model how to shift the pixels of each eye, and lay the corrected eyes back into the frame. The rest of the picture passes through untouched.</li>
-          <li>Shows up as a camera in meeting apps: through OBS's virtual camera on macOS, and with its own camera on Windows 11. Seen working in Microsoft Teams on both.</li>
-          <li>No networking code at all: no telemetry, no update check, no account.</li>
-          <li>A CLI with measuring tools to time the camera and each pipeline stage.</li>
-        </ul>
-        <p class="stack"><b>Stack:</b> Rust, ONNX Runtime, Google MediaPipe face models, macOS and Windows camera APIs, GitHub Actions</p>
-        <p class="case-note">Early stage: tested by one person on one Mac and one Windows 11 PC so far.</p>
-      </article>
-
-      <article class="case" id="p-turkic">
-        <header class="case-head">
-          <p class="ctx">Side project · 2026</p>
-          <h3>turkic-git</h3>
-          <p class="case-sum">The history of the Turkic peoples, told as a git repository. <code>main</code> is the common trunk; peoples are branches that follow the linguistic grouping (Oghur, Oghuz, Kipchak, Karluk, Siberian); merge commits mark peoples that formed from more than one line, and an octopus merge stands for the Organization of Turkic States.</p>
-        </header>
-        <div class="links">
-          <a class="btn primary" href="https://berkayozdemr.github.io/turkic/" rel="noopener">Open the interactive graph</a>
-          <a class="btn" href="https://github.com/berkayozdemr/turkic" rel="noopener">Repository</a>
-        </div>
-        <h4>Details</h4>
-        <ul>
-          <li>Every branch has its own README with a short summary of that people and links to sources.</li>
-          <li>Git cannot store dates before 1970, so each commit's historical year is in its subject and a <code>Historical-Date:</code> trailer, while the git timestamps are a scaled stand-in that keeps the order right.</li>
-        </ul>
-        <p class="case-note">A teaching metaphor: peoples don't split as cleanly as branches.</p>
-      </article>
-
-      <article class="case" id="p-bricktrack">
-        <header class="case-head">
-          <p class="ctx">Hochschule Hof · 2026 – present · University project</p>
-          <h3>BrickTrack: LEGO Assembly Progress Recognition</h3>
-          <p class="case-sum">Developing an approach to identify LEGO assembly progress from photos, determine the current instruction step, and suggest the next pieces.</p>
-        </header>
-        <ul>
-          <li>Planning instruction-image extraction, OpenCV-based preprocessing, and evaluation of pretrained vision models for comparing build photos with instructions.</li>
-          <li>Will evaluate step-recognition accuracy on labeled build photos under varied viewing conditions.</li>
-        </ul>
-        <p class="stack"><b>Stack:</b> Python, OpenCV, and pretrained vision models (evaluating PyTorch) for image segmentation, feature extraction, and comparison against instruction steps.</p>
-      </article>
-
-      <article class="case" id="p-kg">
-        <header class="case-head">
-          <p class="ctx">Hochschule Hof · 2026 – present · University project</p>
-          <h3>Multi-Perspective Knowledge Graph for AI Research</h3>
-          <p class="case-sum">Designing a research-exploration system for arXiv AI publications from the past decade, combining time-based, content-based, and citation-based knowledge graphs.</p>
-        </header>
-        <ul>
-          <li>Defining RAG-assisted search, semantic and full-text retrieval, citation navigation, and natural-language Q&amp;A; currently gathering functional and non-functional requirements.</li>
-          <li>Will evaluate an LLM-based RAG layer with hybrid search and measure retrieval relevance and response latency.</li>
-        </ul>
-        <p class="stack"><b>Stack:</b> Python for arXiv data ingestion and text processing, embedding-based vector search and a graph database (Neo4j) for temporal, topical and citation relationships; Electron and React for the desktop interface.</p>
-      </article>
-    </section>
-
-    <section class="scene contact" id="contact" data-shape="text:LET'S TALK" data-place="top" data-c1="#4cc9ff" data-c2="#f472b6">
-      <div class="wrap">
-        <h2 class="display reveal">Let's build something fast and reliable.</h2>
-        <p class="sub reveal">I'm open to software engineering roles in Germany and remote. I hold a German residence permit and am eligible for the EU Blue Card, so no visa sponsorship or relocation is needed. The fastest way to reach me is email or LinkedIn.</p>
-        <div class="cta center reveal">
-          <a class="btn primary big" href="mailto:berkayozdemir764@gmail.com">berkayozdemir764@gmail.com</a>
-          <button class="btn copy-email" type="button" data-email="berkayozdemir764@gmail.com" hidden>Copy email</button>
+    <section class="ch ch-end" id="contact" data-title="Contact" style="--c1:#4cc9ff;--c2:#f472b6" aria-labelledby="t-contact">
+      <div class="frame">
+        <p class="ch-kicker">That's the reel</p>
+        <h2 class="end-title" id="t-contact">Let's build the next one.</h2>
+        <p class="end-line">Questions about one of these projects, or an idea of your own? Write to me.</p>
+        <div class="end-cta">
+          <a class="btn btn-primary" href="mailto:berkayozdemir764@gmail.com">berkayozdemir764@gmail.com</a>
+          <a class="btn" href="https://github.com/berkayozdemr" rel="noopener">GitHub</a>
           <a class="btn" href="https://www.linkedin.com/in/berkayyozdemirr/" rel="noopener">LinkedIn</a>
-          <a class="btn" href="assets/cv.pdf" download="Berkay_Ozdemir_CV.pdf">Download CV (PDF)</a>
+          <a class="btn btn-ghost end-again" href="#top">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4.5H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Watch again</a>
         </div>
+        <p class="credits">A film by Berkay Özdemir&nbsp;· particles drawn live in your browser with WebGL2&nbsp;· type: Archivo&nbsp;· motion: GSAP&nbsp;· scroll: Lenis&nbsp;· music and sound effects made for this reel with ElevenLabs</p>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <p>© <span id="year">2026</span> Berkay Özdemir · Particles drawn live in your browser with WebGL, no libraries.</p>
-  </footer>
+  <!-- The full case studies. Without JavaScript they are part of the page; in the film they open in a dialog. -->
+  <section class="cases" id="case-studies" aria-labelledby="cases-title">
+    <h2 id="cases-title">Case studies</h2>
 
-  <dialog class="case-dialog" id="case-dialog" aria-labelledby="case-dialog-title">
-    <div class="dialog-bar">
-      <span class="dialog-count" aria-live="polite"></span>
-      <button type="button" class="icon-btn" data-step="-1" aria-label="Previous project">←</button>
-      <button type="button" class="icon-btn" data-step="1" aria-label="Next project">→</button>
-      <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+    <article class="case" id="p-hotelops">
+      <header class="case-head">
+        <p class="ctx">Client project for German Cyber-Systems · 2026 · Sole developer</p>
+        <h3>HotelOps</h3>
+        <p class="case-sum">A hotel operations platform for a 196-room hotel pilot in Riyadh. It combines Oracle OPERA reservation and occupancy context with building and security signals, and turns them into incidents and housekeeping tasks. I built it as the sole developer and led it end to end: requirements, architecture, full-stack implementation, and staging and self-hosted production deployment.</p>
+      </header>
+      <ul class="kpis">
+        <li><strong>2,000+</strong><span>automated tests</span></li>
+        <li><strong>39</strong><span>security findings fixed</span></li>
+        <li><strong>196 rooms</strong><span>~1,200 devices simulated at 60× speed</span></li>
+        <li><strong>3</strong><span>languages (EN/TR/AR, with RTL)</span></li>
+      </ul>
+      <h4>What I built</h4>
+      <ul>
+        <li>Ports-and-adapters interfaces to integrate the PMS and devices, with mock-adapter isolation enforced in CI.</li>
+        <li>A rules engine with grace periods and duplicate suppression that generates incidents and housekeeping tasks, enforces the incident lifecycle, and keeps a full audit trail.</li>
+        <li>RBAC for four roles, time-limited emergency access, and PDPL-focused data minimization: no guest identities or camera footage stored.</li>
+        <li>Reproducible simulations of the whole hotel, and CI/CD with production-image boot checks and end-to-end testing.</li>
+      </ul>
+      <p class="stack"><b>Stack:</b> TypeScript, Node.js, NestJS, React, PostgreSQL, Prisma, REST/OpenAPI, Docker, GitHub Actions, Vitest, Playwright, Tailwind</p>
+      <p class="case-note">Client project: the code is private, but I'm happy to walk through the architecture.</p>
+    </article>
+
+    <article class="case" id="p-logistics">
+      <header class="case-head">
+        <p class="ctx">Stealth startup, Hamburg · 2026 · Founding engineer</p>
+        <h3>AI logistics intelligence platform</h3>
+        <p class="case-sum">An AI-powered platform that consolidates shipment and container-tracking data from several carriers into one operational and analytical system, so logistics teams see delays and anomalies early.</p>
+      </header>
+      <h4>What I built</h4>
+      <ul>
+        <li>Data-ingestion pipelines that pull shipment data from Evergreen, Hapag-Lloyd and ShipsGo and convert inconsistent provider responses into one standardized shipment model.</li>
+        <li>Carrier adapters that isolate provider-specific logic, so new shipping lines and tracking providers are simpler to add.</li>
+        <li>The structured data foundation for the AI features: normalized milestones, container movements, estimated arrivals, delays and status changes.</li>
+        <li>Scheduled synchronization, background processing, retries and data reconciliation for when third-party services are inconsistent or down.</li>
+        <li>Operational dashboards and notification workflows for delayed shipments, tracking anomalies and exceptions.</li>
+      </ul>
+      <p class="stack"><b>Stack:</b> TypeScript, Node.js, React, REST APIs, AI/LLM Integration, PostgreSQL, Docker, Redis</p>
+      <p class="case-note">Under NDA: no code or company name can be shared.</p>
+    </article>
+
+    <article class="case" id="p-fleet">
+      <header class="case-head">
+        <p class="ctx">Sompo, insurance · 2023 – 2026 · Led the redesign end to end</p>
+        <h3>Fleet reporting platform</h3>
+        <p class="case-sum">Sales-critical fleet-insurance reporting ran for hours, failed regularly and needed manual engineering intervention. I led the end-to-end redesign and rebuilt it as a scalable web platform with adaptive concurrency control that throttles or increases parallel workloads based on available capacity.</p>
+      </header>
+      <ul class="kpis">
+        <li><strong>98%</strong><span>faster: hours to minutes</span></li>
+        <li><strong>3–4 / week</strong><span>crashes eliminated</span></li>
+        <li><strong>~99%</strong><span>fewer emergency interventions</span></li>
+        <li><strong>+50%</strong><span>fleet-insurance revenue it contributed to</span></li>
+      </ul>
+      <h4>Why it mattered</h4>
+      <ul>
+        <li>Resilient workload management, failure handling and monitoring replaced the weekly crashes.</li>
+        <li>The sales team could grow by 80% without proportional engineering support.</li>
+        <li>Recognized by senior stakeholders.</li>
+      </ul>
+      <p class="stack"><b>Stack:</b> C#, .NET Framework, .NET Core, ASP.NET MVC, SQL Server, REST APIs, Redis, IIS, Azure DevOps CI/CD, Sentry, Dynatrace, Grafana, Kibana</p>
+      <p class="case-note">Internal system: the code is private.</p>
+    </article>
+
+    <article class="case" id="p-assistants">
+      <header class="case-head">
+        <p class="ctx">Sompo, insurance · 2023 – 2026 · LLM backend and RAG</p>
+        <h3>AI assistants</h3>
+        <p class="case-sum">Two AI tools for an insurer with thousands of employees: an internal assistant for everyday questions, and an assistant that helps engineers investigate customer-support cases.</p>
+      </header>
+      <ul class="kpis">
+        <li><strong>1,000+</strong><span>users on the internal assistant</span></li>
+        <li><strong>~30%</strong><span>faster onboarding ramp-up</span></li>
+      </ul>
+      <h4>What I built</h4>
+      <ul>
+        <li>The backend of a privacy-aware internal AI assistant, which reduced repetitive support questions.</li>
+        <li>A RAG-powered support investigation assistant: it analyzes forwarded customer-support emails, retrieves matching database records and relevant source code, and suggests likely causes and debugging steps.</li>
+        <li>AI-powered Excel analysis that surfaces patterns, anomalies and actionable insights for sales teams.</li>
+      </ul>
+      <p class="stack"><b>Areas:</b> LLM integration, RAG, retrieval over databases and source code, Python, .NET</p>
+      <p class="case-note">Internal systems: the code is private.</p>
+    </article>
+
+    <article class="case" id="p-sitevisit">
+      <header class="case-head">
+        <p class="ctx">Big Berlin Hack, Reonic track · November 2026</p>
+        <h3>Site Visit Copilot</h3>
+        <p class="case-sum">Energy consultants fill a checklist of about 64 items after each site visit, at a desk and from memory, so gaps are found when closing them needs a second trip. Site Visit Copilot is a phone and tablet web app that fills the checklist on site from unsorted photos and the conversation transcript, shows where every answer came from, and closes gaps before the consultant leaves.</p>
+      </header>
+      <div class="links">
+        <a class="btn btn-primary" href="https://site-visit-copilot-xb7tutvdia-ey.a.run.app" rel="noopener">Open live demo</a>
+        <a class="btn" href="https://github.com/berkayozdemr/onSiteAssist" rel="noopener">Source code on GitHub</a>
+      </div>
+      <ul class="kpis">
+        <li><strong>98.3%</strong><span>of 2,353 checks on our own 20-visit test set</span></li>
+        <li><strong>80 / 80</strong><span>hard photos handled right</span></li>
+        <li><strong>490</strong><span>unit tests, CI on every PR</span></li>
+        <li><strong>1–5</strong><span>autoscaling Cloud Run copies</span></li>
+      </ul>
+      <figure class="shots">
+        <img src="https://raw.githubusercontent.com/berkayozdemr/onSiteAssist/main/docs/screenshots/tour/visit-list.jpg" alt="The visit list" loading="lazy" width="240">
+        <img src="https://raw.githubusercontent.com/berkayozdemr/onSiteAssist/main/docs/screenshots/tour/evidence.jpg" alt="The evidence drawer showing a photo and the quote an answer came from" loading="lazy" width="240">
+        <img src="https://raw.githubusercontent.com/berkayozdemr/onSiteAssist/main/docs/screenshots/tour/verdict.jpg" alt="The feasibility verdict: meter cabinet upgrade, heat pump placement and PV size" loading="lazy" width="240">
+        <figcaption>Screenshots from the project's README.</figcaption>
+      </figure>
+      <h4>What it does</h4>
+      <ul>
+        <li>An eight-step pipeline turns photos and transcript into small facts with one source each, then fills the checklist only from those facts. Only four steps call a model.</li>
+        <li>Code, not the model, decides each answer's status, nine risk flags and the feasibility verdict. Every model reply is checked against a Zod schema and every quote against the transcript.</li>
+        <li>A guided camera, voice notes, offline mode, and a WhatsApp/SMS chatbot that asks the homeowner for what only they can give.</li>
+        <li>A CRM integration API with signed webhooks, roles and SMS sign-in, plus ops and accuracy pages with cost per visit.</li>
+      </ul>
+      <p class="stack"><b>Stack:</b> TypeScript, Node 22, Hono, React 19, Vite, Tailwind, Zod, Gemini, ClickHouse, Google Cloud Run &amp; Cloud Storage, Vonage, Vitest, PWA</p>
+      <p class="case-note">The eval numbers come from one run on test visits the team wrote, with generated photos: a regression set, not a benchmark. The live demo runs on the hackathon's cloud account and may go offline later.</p>
+    </article>
+
+    <article class="case" id="p-icontact">
+      <header class="case-head">
+        <p class="ctx">Open source · November 2026</p>
+        <h3>Icontact</h3>
+        <p class="case-sum">Open-source eye-contact correction for your webcam, on macOS and Windows. You look at your screen; the people you talk to see you looking at them. It runs on the processor alone, keeps everything on your machine, and is set up with one command.</p>
+      </header>
+      <div class="links">
+        <a class="btn btn-primary" href="https://github.com/berkayozdemr/icontact" rel="noopener">Source code on GitHub</a>
+      </div>
+      <h4>How it works</h4>
+      <ul>
+        <li>Each camera frame goes through four steps: find the face, find the eyes and where they look, ask a small model how to shift the pixels of each eye, and lay the corrected eyes back into the frame. The rest of the picture passes through untouched.</li>
+        <li>Shows up as a camera in meeting apps: through OBS's virtual camera on macOS, and with its own camera on Windows 11. Seen working in Microsoft Teams on both.</li>
+        <li>No networking code at all: no telemetry, no update check, no account.</li>
+        <li>A CLI with measuring tools to time the camera and each pipeline stage.</li>
+      </ul>
+      <p class="stack"><b>Stack:</b> Rust, ONNX Runtime, Google MediaPipe face models, macOS and Windows camera APIs, GitHub Actions</p>
+      <p class="case-note">Early stage: tested by one person on one Mac and one Windows 11 PC so far.</p>
+    </article>
+
+    <article class="case" id="p-turkic">
+      <header class="case-head">
+        <p class="ctx">Side project · 2026</p>
+        <h3>turkic-git</h3>
+        <p class="case-sum">The history of the Turkic peoples, told as a git repository. <code>main</code> is the common trunk; peoples are branches that follow the linguistic grouping (Oghur, Oghuz, Kipchak, Karluk, Siberian); merge commits mark peoples that formed from more than one line, and an octopus merge stands for the Organization of Turkic States.</p>
+      </header>
+      <div class="links">
+        <a class="btn btn-primary" href="https://berkayozdemr.github.io/turkic/" rel="noopener">Open the interactive graph</a>
+        <a class="btn" href="https://github.com/berkayozdemr/turkic" rel="noopener">Repository</a>
+      </div>
+      <h4>Details</h4>
+      <ul>
+        <li>Every branch has its own README with a short summary of that people and links to sources.</li>
+        <li>Git cannot store dates before 1970, so each commit's historical year is in its subject and a <code>Historical-Date:</code> trailer, while the git timestamps are a scaled stand-in that keeps the order right.</li>
+      </ul>
+      <p class="case-note">A teaching metaphor: peoples don't split as cleanly as branches.</p>
+    </article>
+
+    <article class="case" id="p-bricktrack">
+      <header class="case-head">
+        <p class="ctx">University project, Hochschule Hof · 2026 – ongoing</p>
+        <h3>BrickTrack: LEGO Assembly Progress Recognition</h3>
+        <p class="case-sum">Developing an approach to identify LEGO assembly progress from photos, determine the current instruction step, and suggest the next pieces.</p>
+      </header>
+      <ul>
+        <li>Planning instruction-image extraction, OpenCV-based preprocessing, and evaluation of pretrained vision models for comparing build photos with instructions.</li>
+        <li>Will evaluate step-recognition accuracy on labeled build photos under varied viewing conditions.</li>
+      </ul>
+      <p class="stack"><b>Stack:</b> Python, OpenCV, and pretrained vision models (evaluating PyTorch) for image segmentation, feature extraction, and comparison against instruction steps.</p>
+    </article>
+
+    <article class="case" id="p-kg">
+      <header class="case-head">
+        <p class="ctx">University project, Hochschule Hof · 2026 – ongoing</p>
+        <h3>Multi-Perspective Knowledge Graph for AI Research</h3>
+        <p class="case-sum">Designing a research-exploration system for arXiv AI publications from the past decade, combining time-based, content-based, and citation-based knowledge graphs.</p>
+      </header>
+      <ul>
+        <li>Defining RAG-assisted search, semantic and full-text retrieval, citation navigation, and natural-language Q&amp;A; currently gathering functional and non-functional requirements.</li>
+        <li>Will evaluate an LLM-based RAG layer with hybrid search and measure retrieval relevance and response latency.</li>
+      </ul>
+      <p class="stack"><b>Stack:</b> Python for arXiv data ingestion and text processing, embedding-based vector search and a graph database (Neo4j) for temporal, topical and citation relationships; Electron and React for the desktop interface.</p>
+    </article>
+  </section>
+
+  <div class="player" role="group" aria-label="Film controls">
+    <button class="pl-btn pl-play" type="button" data-play aria-label="Play the reel">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></g></svg>
+    </button>
+    <div class="pl-mid">
+      <span class="pl-label" aria-hidden="true"></span>
+      <ol class="pl-track" aria-label="Chapters"></ol>
     </div>
-    <div class="dialog-body"></div>
-    <div class="dialog-foot">
-      <a class="btn primary dialog-mail" href="mailto:berkayozdemir764@gmail.com">Ask me about this project</a>
-      <a class="btn" href="assets/cv.pdf" download="Berkay_Ozdemir_CV.pdf">Download CV (PDF)</a>
+    <span class="pl-time" aria-hidden="true">00:00</span>
+    <button class="pl-btn pl-sound" type="button" aria-pressed="false" aria-label="Sound off">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><g class="i-on" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.8 7.8 0 0 1 0 11"/></g><g class="i-off" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg>
+    </button>
+    <button class="pl-btn pl-full" type="button" aria-label="Full screen">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <dialog class="dlg dlg-case" id="case-dialog" aria-labelledby="case-dialog-title">
+    <div class="dlg-bar">
+      <span class="dlg-count" aria-live="polite"></span>
+      <button type="button" class="icon-btn" data-step="-1" aria-label="Previous project"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="icon-btn" data-step="1" aria-label="Next project"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="icon-btn dlg-close" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="dlg-body" data-lenis-prevent></div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-primary" data-step="1">Next: <span data-next-title></span></button>
+      <a class="btn" href="mailto:berkayozdemir764@gmail.com">Ask me about it</a>
     </div>
   </dialog>
 
-  <script src="assets/cinema.js" defer></script>
-  <script src="assets/site.js" defer></script>
+  <dialog class="dlg dlg-index" id="index-dialog" aria-labelledby="index-title">
+    <div class="dlg-bar">
+      <h2 id="index-title">The reel</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <ol class="index-list" data-lenis-prevent></ol>
+    <p class="index-keys">Keys: <kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> chapters · <kbd>M</kbd> sound · <kbd>F</kbd> full screen</p>
+  </dialog>
+
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/SplitText.min.js" defer></script>
+  <script src="assets/vendor/lenis.min.js" defer></script>
+  <script src="assets/js/shapes.js" defer></script>
+  <script src="assets/js/engine.js" defer></script>
+  <script src="assets/js/audio.js" defer></script>
+  <script src="assets/js/film.js" defer></script>
 </body>
 </html>

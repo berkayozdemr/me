@@ -1,0 +1,255 @@
+/* Sound for the film. Off until the viewer turns it on (browsers only allow sound after a
+   click anyway). The score and the effects are recordings made for this site with ElevenLabs
+   (listed in window.REEL_AUDIO). The score starts at the film's current time, so the end card
+   always gets the outro. If a file cannot be loaded, the same parts are synthesised here with
+   the Web Audio API: a slow pad in D minor, a pulsing bass, a soft kick and a shimmering
+   arpeggio that come in as the film moves into the projects, plus whooshes, impacts and ticks. */
+(function () {
+  'use strict';
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ctx = null, master, comp, verb, musicIn, musicFilter, mSend, padBus, sfxBus, delay, noiseBuf, lfo;
+  var on = false, level = 0.3, target = 0.3, timer = 0, nextT = 0, step = 0, files = null, score = null, scoreNode = null, scoreGain = null, ducked = false;
+  var loading = null;
+  var BPM = 84, SIX = 60 / BPM / 4;
+  var CHORDS = [[50, 53, 57, 64], [46, 50, 53, 57], [41, 48, 53, 57], [48, 52, 55, 62]];
+  var ARP = [[62, 65, 69, 74], [62, 65, 70, 74], [60, 65, 69, 72], [60, 64, 67, 74]];
+  var PATTERN = [0, 1, 2, 3, 2, 1, 3, 2];
+
+  function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  function impulse(sec, decay) {
+    var n = Math.round(ctx.sampleRate * sec), b = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (var c = 0; c < 2; c++) {
+      var d = b.getChannelData(c);
+      for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay);
+    }
+    return b;
+  }
+
+  function build() {
+    ctx = new AC();
+    comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.008; comp.release.value = 0.3;
+    master = ctx.createGain(); master.gain.value = 0;
+    master.connect(comp); comp.connect(ctx.destination);
+    verb = ctx.createConvolver(); verb.buffer = impulse(3.4, 2.4);
+    var verbOut = ctx.createGain(); verbOut.gain.value = 0.32; verb.connect(verbOut); verbOut.connect(master);
+
+    musicIn = ctx.createGain(); musicIn.gain.value = 0.9;
+    musicFilter = ctx.createBiquadFilter(); musicFilter.type = 'lowpass'; musicFilter.frequency.value = 800; musicFilter.Q.value = 0.6;
+    musicIn.connect(musicFilter); musicFilter.connect(master);
+    mSend = ctx.createGain(); mSend.gain.value = 0.45; musicFilter.connect(mSend); mSend.connect(verb);
+    padBus = ctx.createBiquadFilter(); padBus.type = 'lowpass'; padBus.frequency.value = 900; padBus.Q.value = 0.8;
+    padBus.connect(musicIn);
+    lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
+    var lfoAmt = ctx.createGain(); lfoAmt.gain.value = 260; lfo.connect(lfoAmt); lfoAmt.connect(padBus.frequency); lfo.start();
+
+    delay = ctx.createDelay(1.5); delay.delayTime.value = SIX * 3;
+    var fb = ctx.createGain(); fb.gain.value = 0.36; delay.connect(fb); fb.connect(delay);
+    var dWet = ctx.createGain(); dWet.gain.value = 0.5; delay.connect(dWet); dWet.connect(musicIn);
+
+    sfxBus = ctx.createGain(); sfxBus.gain.value = 0.8; sfxBus.connect(master);
+    var sSend = ctx.createGain(); sSend.gain.value = 0.35; sfxBus.connect(sSend); sSend.connect(verb);
+
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    var nd = noiseBuf.getChannelData(0);
+    for (var i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  }
+
+  /* ---------- the synthesised score ---------- */
+  function pad(notes, t, dur) {
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 1.8);
+    g.gain.setValueAtTime(0.05, t + dur - 0.3); g.gain.linearRampToValueAtTime(0, t + dur + 2.2);
+    g.connect(padBus);
+    notes.forEach(function (m) {
+      [-8, 7].forEach(function (det) {
+        var o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = det + (Math.random() - 0.5) * 5;
+        o.connect(g); o.start(t); o.stop(t + dur + 2.4);
+      });
+    });
+    var s = ctx.createOscillator(), sg = ctx.createGain(); s.type = 'sine'; s.frequency.value = mtof(notes[0] - 12); sg.gain.value = 1.6;
+    s.connect(sg); sg.connect(g); s.start(t); s.stop(t + dur + 2.4);
+  }
+  function bass(m, t, v) {
+    var o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.value = mtof(m); f.type = 'lowpass'; f.frequency.setValueAtTime(380 + level * 500, t); f.frequency.exponentialRampToValueAtTime(120, t + 0.22);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2 * v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+    o.connect(f); f.connect(g); g.connect(musicIn); o.start(t); o.stop(t + 0.3);
+  }
+  function kick(t, v) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.22);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55 * v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.45);
+  }
+  function pluck(m, t, v) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.value = mtof(m);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05 * v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+    o.connect(g); g.connect(musicIn); g.connect(delay); o.start(t); o.stop(t + 0.35);
+  }
+  function hat(t, v) {
+    var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = 7000;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05 * v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    s.connect(f); f.connect(g); g.connect(musicIn); s.start(t, Math.random()); s.stop(t + 0.08);
+  }
+
+  function schedule() {
+    level += (target - level) * 0.08;
+    var t0 = ctx.currentTime;
+    if (nextT < t0) nextT = t0 + 0.05;
+    while (nextT < t0 + 0.15) {
+      var bar = Math.floor(step / 16), ch = Math.floor(bar / 2) % 4, s = step % 32;
+      if (s === 0) pad(CHORDS[ch], nextT, SIX * 32);
+      if (level > 0.38 && step % 2 === 0) bass(CHORDS[ch][0] - 12, nextT, step % 4 === 0 ? 1 : 0.6);
+      if (level > 0.5 && step % 8 === 0) kick(nextT, step % 16 === 0 ? 1 : 0.75);
+      if (level > 0.62) pluck(ARP[ch][PATTERN[step % 8]] + (step % 16 > 11 ? 12 : 0), nextT, 0.6 + 0.4 * Math.random());
+      if (level > 0.78 && step % 4 === 2) hat(nextT, 1);
+      nextT += SIX; step++;
+    }
+    musicFilter.frequency.setTargetAtTime(500 + level * 2600, t0, 0.4);
+  }
+
+  /* ---------- effects ---------- */
+  function play(buf, opts) {
+    if (!buf) return false;
+    var s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = buf; s.playbackRate.value = opts.rate || 1; g.gain.value = opts.gain == null ? 1 : opts.gain;
+    s.connect(g); g.connect(sfxBus); s.start(ctx.currentTime + (opts.delay || 0));
+    return true;
+  }
+  function noiseSweep(f0, f1, dur, gain, pan0, pan1) {
+    var t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    s.buffer = noiseBuf; s.loop = true;
+    f.type = 'bandpass'; f.Q.value = 0.9; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + dur * 0.65); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g);
+    if (p) { p.pan.setValueAtTime(pan0, t); p.pan.linearRampToValueAtTime(pan1, t + dur); g.connect(p); p.connect(sfxBus); } else g.connect(sfxBus);
+    s.start(t); s.stop(t + dur + 0.05);
+  }
+
+  var API = {
+    supported: !!AC,
+    get on() { return on; },
+    // Turn sound on or off. Must be called from a click or key press the first time.
+    enable: function (want) {
+      if (!AC) return Promise.resolve(false);
+      if (!ctx) build();
+      on = !!want;
+      var t = ctx.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(master.gain.value, t);
+      if (on) {
+        var p = ctx.resume();
+        master.gain.linearRampToValueAtTime(0.9, t + 0.8);
+        loadFiles().then(function () {
+          if (!on) return;
+          if (score) { if (!scoreNode) startScore(); }
+          else if (!timer) { nextT = ctx.currentTime + 0.1; timer = setInterval(schedule, 30); }
+        });
+        return p.then(function () { return true; });
+      }
+      master.gain.linearRampToValueAtTime(0, t + 0.5);
+      setTimeout(function () {
+        if (on || !ctx) return;
+        clearInterval(timer); timer = 0;
+        if (scoreNode) { try { scoreNode.stop(); } catch (e) { /* already stopped */ } scoreNode = null; }
+        ctx.suspend();
+      }, 600);
+      return Promise.resolve(false);
+    },
+    // How much is going on in the film, 0 to 1: opens the filter and brings in the layers.
+    intensity: function (x) {
+      x = Math.max(0, Math.min(1, x));
+      if (Math.abs(x - target) < 0.01) return;
+      target = x;
+      if (scoreNode && !ducked) musicFilter.frequency.setTargetAtTime(2400 + target * 17000, ctx.currentTime, 0.5);
+    },
+    whoosh: function (dir, k) {
+      if (!on) return; k = k == null ? 1 : k;
+      if (files && play(files.whoosh, { gain: 0.8 * k, rate: (dir < 0 ? 0.82 : 1) * (0.96 + Math.random() * 0.08) })) return;
+      if (dir < 0) noiseSweep(2600, 300, 0.9, 0.32 * k, 0.6, -0.6); else noiseSweep(300, 2800, 1.0, 0.36 * k, -0.6, 0.6);
+    },
+    impact: function (k) {
+      if (!on) return; k = k == null ? 1 : k;
+      if (files && play(files.impact, { gain: 0.9 * k, rate: 0.97 + Math.random() * 0.06 })) return;
+      var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(78, t); o.frequency.exponentialRampToValueAtTime(34, t + 0.8);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.7 * k, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+      o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 1.2);
+      noiseSweep(1800, 200, 0.35, 0.25 * k, 0, 0);
+      [74, 81].forEach(function (m, i) {
+        var s = ctx.createOscillator(), sg = ctx.createGain(); s.type = 'sine'; s.frequency.value = mtof(m);
+        sg.gain.setValueAtTime(0.0001, t); sg.gain.exponentialRampToValueAtTime(0.05 * k, t + 0.02 + i * 0.04); sg.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+        s.connect(sg); sg.connect(verb); s.start(t); s.stop(t + 2.3);
+      });
+    },
+    riser: function () {
+      if (!on) return;
+      if (files && play(files.riser, { gain: 0.8 })) return;
+      noiseSweep(200, 5000, 2.4, 0.22, -0.3, 0.3);
+    },
+    tick: function () {
+      if (!on) return;
+      if (files && play(files.tick, { gain: 0.5, rate: 0.95 + Math.random() * 0.1 })) return;
+      var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 2200; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.06);
+    },
+    shock: function () {
+      if (!on) return;
+      var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.35);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.55);
+      noiseSweep(3000, 600, 0.3, 0.12, 0, 0);
+    },
+    // Quieter and muffled while a case study is open.
+    duck: function (d) {
+      ducked = !!d;
+      if (!ctx) return;
+      musicIn.gain.setTargetAtTime(d ? 0.4 : 0.9, ctx.currentTime, 0.3);
+      if (scoreNode) musicFilter.frequency.setTargetAtTime(d ? 1100 : 2400 + target * 17000, ctx.currentTime, 0.35);
+    },
+    // Resolves when the recordings are loaded (or given up on).
+    ready: function () { return loading || Promise.resolve(); },
+    // Where the film is, in seconds of the reel; set by film.js so the score can start in step.
+    clock: null
+  };
+
+  // Load the recordings once. Resolves when the score is ready, or after 5 s, or on failure
+  // (the effects that did load are still used; anything missing is synthesised).
+  function loadFiles() {
+    var list = window.REEL_AUDIO;
+    if (loading) return loading;
+    if (!list) return (loading = Promise.resolve());
+    files = {};
+    var jobs = Object.keys(list).map(function (k) {
+      return fetch(list[k]).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(function (b) { return new Promise(function (res, rej) { ctx.decodeAudioData(b, res, rej); }); })
+        .then(function (buf) { files[k] = buf; if (k === 'score') score = buf; })
+        .catch(function () { /* keep the synthesised version */ });
+    });
+    loading = Promise.race([Promise.all(jobs), new Promise(function (r) { setTimeout(r, 5000); })]);
+    return loading;
+  }
+  function startScore() {
+    var at = 0;
+    if (typeof API.clock === 'function') at = Math.max(0, API.clock() || 0) % score.duration;
+    scoreNode = ctx.createBufferSource(); scoreNode.buffer = score; scoreNode.loop = true;
+    scoreGain = ctx.createGain();
+    scoreGain.gain.setValueAtTime(0, ctx.currentTime); scoreGain.gain.linearRampToValueAtTime(1, ctx.currentTime + (at > 1 ? 1.5 : 0.2));
+    musicFilter.frequency.setValueAtTime(2400 + target * 17000, ctx.currentTime);
+    mSend.gain.setValueAtTime(0.06, ctx.currentTime);
+    scoreNode.connect(scoreGain); scoreGain.connect(musicIn); scoreNode.start(ctx.currentTime + 0.02, at);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!ctx || !on) return;
+    if (document.hidden) ctx.suspend(); else ctx.resume();
+  });
+
+  window.Sound = API;
+})();
