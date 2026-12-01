@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Berkay Özdemir · AI Engineer · Projects</title>
-  <meta name="description" content="Berkay Özdemir, AI engineer with 7+ years of experience. Eleven projects as a short interactive film: xsta, an AI studio for Instagram Reels; JobScanner, AI job search; a hotel operations platform, an AI logistics platform, fleet reporting that got 98% faster, AI assistants, Site Visit Copilot, Icontact, turkic-git, BrickTrack and a knowledge graph for AI research.">
+  <meta name="description" content="Berkay Özdemir, AI engineer with 7+ years of experience. Twelve projects as a short interactive film: xsta, an AI studio for Instagram Reels; JobScanner, AI job search; a hotel operations platform, an AI logistics platform, a support copilot for B2B emails, fleet reporting that got 98% faster, AI assistants, Site Visit Copilot, Icontact, turkic-git, BrickTrack and a knowledge graph for AI research.">
   <link rel="canonical" href="https://berkayozdemr.github.io/me/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://berkayozdemr.github.io/me/">
   <meta property="og:title" content="Berkay Özdemir · AI Engineer">
-  <meta property="og:description" content="7+ years building with AI. Eleven projects, one reel: particles, light and what I built in each.">
+  <meta property="og:description" content="7+ years building with AI. Twelve projects, one reel: particles, light and what I built in each.">
   <meta property="og:image" content="https://berkayozdemr.github.io/me/assets/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -89,7 +89,7 @@
     <section class="ch ch-feature" id="xsta" data-title="xsta" style="--c1:#f472b6;--c2:#fb923c" aria-labelledby="t-xsta">
       <div class="frame">
         <span class="ch-big" aria-hidden="true">01</span>
-        <p class="ch-n"><span>01</span> / 11 <b class="ch-flag">Now building</b></p>
+        <p class="ch-n"><span>01</span> / 12 <b class="ch-flag">Now building</b></p>
         <p class="ch-ctx">AI video studio · 2026</p>
         <h2 class="ch-title" id="t-xsta">xsta</h2>
         <p class="ch-pitch">Turns the funniest posts on X into voiced, captioned Instagram Reels. Claude picks the posts and writes the scripts, a voice model on my own GPU reads them, and nothing goes out until I press Publish in Telegram.</p>
@@ -104,10 +104,25 @@
       </div>
     </section>
 
+    <section class="ch ch-case" id="xsta-case" data-title="xsta · How it works" style="--c1:#f472b6;--c2:#fb923c" aria-labelledby="t-xsta-case">
+      <div class="frame">
+        <p class="cs-k"><span>How it works</span> · xsta</p>
+        <h3 class="cs-title" id="t-xsta-case"><span class="sr-only">xsta, how it works: </span>An AI studio for Instagram Reels, with me in the loop.</h3>
+        <ol class="cs-steps">
+          <li><b>Pick</b><span>Claude picks the posts, checks the pictures and writes the script.</span></li>
+          <li><b>Voice</b><span>A Chatterbox voice model reads it on my own GPU.</span></li>
+          <li><b>Render</b><span>Remotion builds the Reel: the post, the best replies, captions and music.</span></li>
+          <li><b>Review</b><span>In Telegram I press Publish, Redo or Skip. It posts at peak hours.</span></li>
+        </ol>
+        <ul class="cs-kpis"><li><strong>3</strong><span>kinds of video: text, voiced and acted</span></li></ul>
+        <div class="cs-cta"><a class="cs-more" href="#p-xsta" data-case="p-xsta">Full case study<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="note">Private repo</span></div>
+      </div>
+    </section>
+
     <section class="ch ch-feature" id="jobscanner" data-title="JobScanner" style="--c1:#2dd4bf;--c2:#fde047" aria-labelledby="t-jobscanner">
       <div class="frame">
         <span class="ch-big" aria-hidden="true">02</span>
-        <p class="ch-n"><span>02</span> / 11 <b class="ch-flag">Now building</b></p>
+        <p class="ch-n"><span>02</span> / 12 <b class="ch-flag">Now building</b></p>
         <p class="ch-ctx">AI job search · 2026</p>
         <h2 class="ch-title" id="t-jobscanner">JobScanner</h2>
         <p class="ch-pitch">An AI job-search platform. It gathers openings from job boards and company career sites, checks the visa and language rules, ranks them with an LLM, and tailors the CV and cover letter for each one. A person always presses submit.</p>
@@ -122,10 +137,25 @@
       </div>
     </section>
 
+    <section class="ch ch-case" id="jobscanner-case" data-title="JobScanner · How it works" style="--c1:#2dd4bf;--c2:#fde047" aria-labelledby="t-jobscanner-case">
+      <div class="frame">
+        <p class="cs-k"><span>How it works</span> · JobScanner</p>
+        <h3 class="cs-title" id="t-jobscanner-case"><span class="sr-only">JobScanner, how it works: </span>AI job search with a person in the loop.</h3>
+        <ol class="cs-steps">
+          <li><b>Gather</b><span>Adapters for 15 job boards and hiring systems feed one job model.</span></li>
+          <li><b>Filter</b><span>Embeddings remove duplicates, and a visa gate checks the rules for 11 countries.</span></li>
+          <li><b>Rank</b><span>Claude ranks the shortlist with reasons. Every reply is checked against a schema.</span></li>
+          <li><b>Tailor</b><span>A tailored CV, cover letter and form answers for each job. A person submits.</span></li>
+        </ol>
+        <ul class="cs-kpis"><li><strong>Multi-user</strong><span>one shared corpus, a queue per person</span></li></ul>
+        <div class="cs-cta"><a class="cs-more" href="#p-jobscanner" data-case="p-jobscanner">Full case study<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="note">Private repo</span></div>
+      </div>
+    </section>
+
     <section class="ch" id="hotelops" data-title="HotelOps" style="--c1:#fbbf24;--c2:#fb7185" aria-labelledby="t-hotelops">
       <div class="frame">
         <span class="ch-big" aria-hidden="true">03</span>
-        <p class="ch-n"><span>03</span> / 11</p>
+        <p class="ch-n"><span>03</span> / 12</p>
         <p class="ch-ctx">Hotel operations · 2026</p>
         <h2 class="ch-title" id="t-hotelops">HotelOps</h2>
         <p class="ch-pitch">A hotel operations platform for a 196-room pilot in Riyadh. It turns PMS, building and security signals into incidents and housekeeping tasks.</p>
@@ -140,10 +170,25 @@
       </div>
     </section>
 
+    <section class="ch ch-case" id="hotelops-case" data-title="HotelOps · How it works" style="--c1:#fbbf24;--c2:#fb7185" aria-labelledby="t-hotelops-case">
+      <div class="frame">
+        <p class="cs-k"><span>How it works</span> · HotelOps</p>
+        <h3 class="cs-title" id="t-hotelops-case"><span class="sr-only">HotelOps, how it works: </span>From requirements to production, for a 196-room hotel in Riyadh.</h3>
+        <ol class="cs-steps">
+          <li><b>Integrate</b><span>Ports and adapters connect Oracle OPERA and the building's devices.</span></li>
+          <li><b>Decide</b><span>A rules engine turns signals into incidents and tasks, with a full audit trail.</span></li>
+          <li><b>Protect</b><span>Four roles, time-limited emergency access, and no guest identities or footage stored.</span></li>
+          <li><b>Prove</b><span>Whole-hotel simulations, and CI/CD with image boot checks and end-to-end tests.</span></li>
+        </ol>
+        <ul class="cs-kpis"><li><strong>~1,200</strong><span>devices simulated at 60× speed</span></li><li><strong>3</strong><span>languages: English, Turkish, Arabic</span></li></ul>
+        <div class="cs-cta"><a class="cs-more" href="#p-hotelops" data-case="p-hotelops">Full case study<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="note">Client project</span></div>
+      </div>
+    </section>
+
     <section class="ch" id="logistics" data-title="AI logistics platform" style="--c1:#22d3ee;--c2:#3b82f6" aria-labelledby="t-logistics">
       <div class="frame">
         <span class="ch-big" aria-hidden="true">04</span>
-        <p class="ch-n"><span>04</span> / 11</p>
+        <p class="ch-n"><span>04</span> / 12</p>
         <p class="ch-ctx">Logistics AI · Stealth startup, Hamburg · 2026</p>
         <h2 class="ch-title" id="t-logistics">AI logistics platform</h2>
         <p class="ch-pitch">One shipment model for Evergreen, Hapag-Lloyd and ShipsGo tracking data, so logistics teams see delays and anomalies early, and the AI features have clean data to work on.</p>
@@ -157,10 +202,56 @@
       </div>
     </section>
 
-    <section class="ch" id="fleet" data-title="Fleet reporting" style="--c1:#34d399;--c2:#22d3ee" aria-labelledby="t-fleet">
+    <section class="ch ch-case" id="logistics-case" data-title="AI logistics platform · How it works" style="--c1:#22d3ee;--c2:#3b82f6" aria-labelledby="t-logistics-case">
+      <div class="frame">
+        <p class="cs-k"><span>How it works</span> · AI logistics platform</p>
+        <h3 class="cs-title" id="t-logistics-case"><span class="sr-only">AI logistics platform, how it works: </span>Shipments from several carriers in one view, so delays show early.</h3>
+        <ol class="cs-steps">
+          <li><b>Ingest</b><span>Pipelines pull Evergreen, Hapag-Lloyd and ShipsGo data into one shipment model.</span></li>
+          <li><b>Adapt</b><span>Carrier adapters keep each provider's quirks apart, so new lines are easy to add.</span></li>
+          <li><b>Sync</b><span>Scheduled syncs, retries and reconciliation for when a provider is slow or down.</span></li>
+          <li><b>Alert</b><span>Dashboards and alerts for delays and anomalies. Clean milestones feed the AI.</span></li>
+        </ol>
+        <div class="cs-cta"><a class="cs-more" href="#p-logistics" data-case="p-logistics">Full case study<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="note">Under NDA</span></div>
+      </div>
+    </section>
+
+    <section class="ch" id="support" data-title="Support copilot" style="--c1:#fb923c;--c2:#a5b4fc" aria-labelledby="t-support">
       <div class="frame">
         <span class="ch-big" aria-hidden="true">05</span>
-        <p class="ch-n"><span>05</span> / 11</p>
+        <p class="ch-n"><span>05</span> / 12</p>
+        <p class="ch-ctx">Insurance · Sompo · 2023 – 2026</p>
+        <h2 class="ch-title" id="t-support">Support copilot</h2>
+        <p class="ch-pitch">Reads the B2B support emails, debugs each one against our data and code, and suggests the engineer a fix and a reply in corporate language. A board like Jira gives every email an owner and a reminder, so none is missed and no one works on the same email twice.</p>
+        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>I built it end to end:</b> the React app, the .NET backend, the Python mail sync and the AI, on the company's own Ollama server.</p></div>
+        <ul class="ch-kpis">
+          <li><strong>On-prem</strong><span>no email or code leaves the company</span></li>
+          <li><strong data-count="10" data-suffix=" min">10 min</strong><span>mail sync: new emails in, replies out</span></li>
+        </ul>
+        <ul class="ch-stack" aria-label="Stack"><li>React</li><li>.NET</li><li>Python</li><li>Ollama</li><li>RAG</li></ul>
+        <div class="ch-cta"><a class="btn btn-primary" href="#p-support" data-case="p-support">Open case study</a></div>
+      </div>
+    </section>
+
+    <section class="ch ch-case" id="support-case" data-title="Support copilot · How it works" style="--c1:#fb923c;--c2:#a5b4fc" aria-labelledby="t-support-case">
+      <div class="frame">
+        <p class="cs-k"><span>How it works</span> · Support copilot</p>
+        <h3 class="cs-title" id="t-support-case"><span class="sr-only">Support copilot, how it works: </span>Every support email debugged, answered and tracked, by an AI that stays inside the company.</h3>
+        <ol class="cs-steps">
+          <li><b>Sync</b><span>Every 10 minutes a Python job reads the inbox and outbox and checks the mail server.</span></li>
+          <li><b>Debug</b><span>The AI matches each email to our database records and source code, and suggests a fix.</span></li>
+          <li><b>Answer</b><span>It helps the engineer reply faster and rewrites the reply in corporate language.</span></li>
+          <li><b>Track</b><span>A board like Jira: an owner for every email, reminders, no double work.</span></li>
+        </ol>
+        <ul class="cs-kpis"><li><strong>0</strong><span>emails or code sent outside the company</span></li></ul>
+        <div class="cs-cta"><a class="cs-more" href="#p-support" data-case="p-support">Full case study<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="note">Internal system</span></div>
+      </div>
+    </section>
+
+    <section class="ch" id="fleet" data-title="Fleet reporting" style="--c1:#34d399;--c2:#22d3ee" aria-labelledby="t-fleet">
+      <div class="frame">
+        <span class="ch-big" aria-hidden="true">06</span>
+        <p class="ch-n"><span>06</span> / 12</p>
         <p class="ch-ctx">Insurance · Sompo · 2023 – 2026</p>
         <h2 class="ch-title" id="t-fleet">Fleet reporting</h2>
         <p class="ch-pitch">Sales-critical reporting ran for hours and crashed every week. Now it takes minutes, and the weekly crashes are gone.</p>
@@ -175,31 +266,60 @@
       </div>
     </section>
 
+    <section class="ch ch-case" id="fleet-case" data-title="Fleet reporting · How it works" style="--c1:#34d399;--c2:#22d3ee" aria-labelledby="t-fleet-case">
+      <div class="frame">
+        <p class="cs-k"><span>How it works</span> · Fleet reporting</p>
+        <h3 class="cs-title" id="t-fleet-case"><span class="sr-only">Fleet reporting, how it works: </span>Reporting that took hours and crashed every week, rebuilt to run in minutes.</h3>
+        <ol class="cs-steps">
+          <li><b>Redesign</b><span>I led the redesign and rebuilt it as a scalable web platform.</span></li>
+          <li><b>Throttle</b><span>Adaptive concurrency adds or holds back parallel work by available capacity.</span></li>
+          <li><b>Watch</b><span>Failure handling and monitoring in Sentry, Dynatrace and Grafana.</span></li>
+          <li><b>Scale</b><span>The sales team could grow by 80% without more engineering support.</span></li>
+        </ol>
+        <ul class="cs-kpis"><li><strong>3–4 / week</strong><span>crashes eliminated</span></li></ul>
+        <div class="cs-cta"><a class="cs-more" href="#p-fleet" data-case="p-fleet">Full case study<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="note">Internal system</span></div>
+      </div>
+    </section>
+
     <section class="ch" id="assistants" data-title="AI assistants" style="--c1:#c084fc;--c2:#f472b6" aria-labelledby="t-assistants">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">06</span>
-        <p class="ch-n"><span>06</span> / 11</p>
+        <span class="ch-big" aria-hidden="true">07</span>
+        <p class="ch-n"><span>07</span> / 12</p>
         <p class="ch-ctx">Insurance · Sompo · 2023 – 2026</p>
         <h2 class="ch-title" id="t-assistants">AI assistants</h2>
-        <p class="ch-pitch">Two AI tools for an insurer with thousands of employees: a privacy-aware assistant for everyday questions, and one that checks customer-support emails against database records and source code.</p>
-        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>Backend and RAG.</b> I built the internal assistant's backend and the RAG assistant that investigates support cases.</p></div>
+        <p class="ch-pitch">Two AI tools for an insurer with thousands of employees: a privacy-aware assistant for everyday questions, and AI analysis that shows sales teams the patterns and anomalies in their Excel files.</p>
+        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>Backend and AI.</b> I built the internal assistant's backend and the AI analysis of Excel files for the sales teams.</p></div>
         <ul class="ch-kpis">
           <li><strong data-count="1000" data-suffix="+">1,000+</strong><span>users</span></li>
           <li><strong data-count="30" data-prefix="~" data-suffix="%">~30%</strong><span>faster onboarding</span></li>
         </ul>
-        <ul class="ch-stack" aria-label="Stack"><li>LLM integration</li><li>RAG</li><li>Database retrieval</li><li>Code retrieval</li><li>Python</li><li>.NET</li></ul>
+        <ul class="ch-stack" aria-label="Stack"><li>LLM integration</li><li>Python</li><li>.NET</li><li>Excel analysis</li></ul>
         <div class="ch-cta"><a class="btn btn-primary" href="#p-assistants" data-case="p-assistants">Open case study</a></div>
+      </div>
+    </section>
+
+    <section class="ch ch-case" id="assistants-case" data-title="AI assistants · How it works" style="--c1:#c084fc;--c2:#f472b6" aria-labelledby="t-assistants-case">
+      <div class="frame">
+        <p class="cs-k"><span>How it works</span> · AI assistants</p>
+        <h3 class="cs-title" id="t-assistants-case"><span class="sr-only">AI assistants, how it works: </span>Two AI tools for an insurer with thousands of employees.</h3>
+        <ol class="cs-steps">
+          <li><b>Assist</b><span>The backend of a privacy-aware assistant for everyday questions.</span></li>
+          <li><b>Relieve</b><span>Fewer repetitive questions reach the support teams.</span></li>
+          <li><b>Onboard</b><span>New colleagues ramp up about 30% faster.</span></li>
+          <li><b>Analyze</b><span>AI analysis of Excel files shows sales teams patterns and anomalies.</span></li>
+        </ol>
+        <div class="cs-cta"><a class="cs-more" href="#p-assistants" data-case="p-assistants">Full case study<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="note">Internal systems</span></div>
       </div>
     </section>
 
     <section class="ch" id="sitevisit" data-title="Site Visit Copilot" style="--c1:#facc15;--c2:#34d399" aria-labelledby="t-sitevisit">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">07</span>
-        <p class="ch-n"><span>07</span> / 11</p>
+        <span class="ch-big" aria-hidden="true">08</span>
+        <p class="ch-n"><span>08</span> / 12</p>
         <p class="ch-ctx">Big Berlin Hack · Reonic track · Nov 2026</p>
         <h2 class="ch-title" id="t-sitevisit">Site Visit Copilot</h2>
         <p class="ch-pitch">A phone and tablet app for energy consultants. Unsorted site-visit photos and a conversation transcript go in; a filled checklist comes out, with the evidence behind every answer.</p>
-        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>Hackathon team build.</b> We built it at the Big Berlin Hack; the code, the docs and the evaluation are in my GitHub.</p></div>
+        <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>Solo build.</b> I built all of it alone at the Big Berlin Hack: the app, the evidence pipeline, the evaluation and the deployment.</p></div>
         <ul class="ch-kpis">
           <li><strong data-count="490">490</strong><span>unit tests, CI on every PR</span></li>
           <li><strong data-count="8">8</strong><span>step evidence pipeline</span></li>
@@ -214,10 +334,25 @@
       </div>
     </section>
 
+    <section class="ch ch-case" id="sitevisit-case" data-title="Site Visit Copilot · How it works" style="--c1:#facc15;--c2:#34d399" aria-labelledby="t-sitevisit-case">
+      <div class="frame">
+        <p class="cs-k"><span>How it works</span> · Site Visit Copilot</p>
+        <h3 class="cs-title" id="t-sitevisit-case"><span class="sr-only">Site Visit Copilot, how it works: </span>The checklist filled on site, with the evidence behind every answer.</h3>
+        <ol class="cs-steps">
+          <li><b>Extract</b><span>Eight steps turn photos and the transcript into facts with one source each.</span></li>
+          <li><b>Decide</b><span>Code, not the model, sets each answer, nine risk flags and the verdict.</span></li>
+          <li><b>Check</b><span>Every model reply is checked against a schema, every quote against the transcript.</span></li>
+          <li><b>Capture</b><span>A guided camera, voice notes, offline mode and a WhatsApp/SMS homeowner chat.</span></li>
+        </ol>
+        <ul class="cs-kpis"><li><strong>98.3%</strong><span>of 2,353 checks on my own test set</span></li><li><strong>80 / 80</strong><span>hard photos handled right</span></li></ul>
+        <div class="cs-cta"><a class="btn" href="https://site-visit-copilot-xb7tutvdia-ey.a.run.app" rel="noopener">Live demo</a><a class="btn" href="https://github.com/berkayozdemr/onSiteAssist" rel="noopener">Code</a><a class="cs-more" href="#p-sitevisit" data-case="p-sitevisit">Full case study<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+      </div>
+    </section>
+
     <section class="ch" id="icontact" data-title="Icontact" style="--c1:#60a5fa;--c2:#e0f2fe" aria-labelledby="t-icontact">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">08</span>
-        <p class="ch-n"><span>08</span> / 11</p>
+        <span class="ch-big" aria-hidden="true">09</span>
+        <p class="ch-n"><span>09</span> / 12</p>
         <p class="ch-ctx">Open source · Nov 2026</p>
         <h2 class="ch-title" id="t-icontact">Icontact</h2>
         <p class="ch-pitch">Eye-contact correction for your webcam on macOS and Windows. You look at your screen; the people you talk to see you looking at them. Runs on the CPU alone, with no networking code at all.</p>
@@ -231,10 +366,24 @@
       </div>
     </section>
 
+    <section class="ch ch-case" id="icontact-case" data-title="Icontact · How it works" style="--c1:#60a5fa;--c2:#e0f2fe" aria-labelledby="t-icontact-case">
+      <div class="frame">
+        <p class="cs-k"><span>How it works</span> · Icontact</p>
+        <h3 class="cs-title" id="t-icontact-case"><span class="sr-only">Icontact, how it works: </span>Eye contact on video calls, worked out on your own processor.</h3>
+        <ol class="cs-steps">
+          <li><b>Find</b><span>Each frame: find the face, the eyes and where they look.</span></li>
+          <li><b>Shift</b><span>A small model shifts each eye's pixels. The rest passes through untouched.</span></li>
+          <li><b>Appear</b><span>Shows up as a camera in meeting apps on macOS and Windows 11.</span></li>
+          <li><b>Stay local</b><span>No networking code: no telemetry, no update check, no account.</span></li>
+        </ol>
+        <div class="cs-cta"><a class="btn" href="https://github.com/berkayozdemr/icontact" rel="noopener">Code</a><a class="cs-more" href="#p-icontact" data-case="p-icontact">Full case study<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="note">Early stage</span></div>
+      </div>
+    </section>
+
     <section class="ch" id="turkic" data-title="turkic-git" style="--c1:#f87171;--c2:#fbbf24" aria-labelledby="t-turkic">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">09</span>
-        <p class="ch-n"><span>09</span> / 11</p>
+        <span class="ch-big" aria-hidden="true">10</span>
+        <p class="ch-n"><span>10</span> / 12</p>
         <p class="ch-ctx">Side project · 2026</p>
         <h2 class="ch-title" id="t-turkic">turkic-git</h2>
         <p class="ch-pitch">The history of the Turkic peoples told as a git repository: peoples are branches, mixed origins are merge commits, and an interactive graph shows the whole family.</p>
@@ -248,10 +397,24 @@
       </div>
     </section>
 
+    <section class="ch ch-case" id="turkic-case" data-title="turkic-git · How it works" style="--c1:#f87171;--c2:#fbbf24" aria-labelledby="t-turkic-case">
+      <div class="frame">
+        <p class="cs-k"><span>How it works</span> · turkic-git</p>
+        <h3 class="cs-title" id="t-turkic-case"><span class="sr-only">turkic-git, how it works: </span>The history of the Turkic peoples, told as a git repository.</h3>
+        <ol class="cs-steps">
+          <li><b>Trunk</b><span>main is the common trunk, and peoples branch off by language group.</span></li>
+          <li><b>Merge</b><span>Merge commits mark peoples that formed from more than one line.</span></li>
+          <li><b>Octopus</b><span>An octopus merge stands for the Organization of Turkic States.</span></li>
+          <li><b>Date</b><span>Years live in commit subjects and a Historical-Date trailer, since git starts at 1970.</span></li>
+        </ol>
+        <div class="cs-cta"><a class="btn" href="https://berkayozdemr.github.io/turkic/" rel="noopener">Open the graph</a><a class="btn" href="https://github.com/berkayozdemr/turkic" rel="noopener">Repository</a><a class="cs-more" href="#p-turkic" data-case="p-turkic">Full case study<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+      </div>
+    </section>
+
     <section class="ch" id="bricktrack" data-title="BrickTrack" style="--c1:#ef4444;--c2:#facc15" aria-labelledby="t-bricktrack">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">10</span>
-        <p class="ch-n"><span>10</span> / 11</p>
+        <span class="ch-big" aria-hidden="true">11</span>
+        <p class="ch-n"><span>11</span> / 12</p>
         <p class="ch-ctx">University project · Hochschule Hof · 2026</p>
         <h2 class="ch-title" id="t-bricktrack">BrickTrack</h2>
         <p class="ch-pitch">Recognising LEGO assembly progress from photos: find the current instruction step and suggest the next pieces.</p>
@@ -261,16 +424,44 @@
       </div>
     </section>
 
+    <section class="ch ch-case" id="bricktrack-case" data-title="BrickTrack · How it works" style="--c1:#ef4444;--c2:#facc15" aria-labelledby="t-bricktrack-case">
+      <div class="frame">
+        <p class="cs-k"><span>How it works</span> · BrickTrack</p>
+        <h3 class="cs-title" id="t-bricktrack-case"><span class="sr-only">BrickTrack, how it works: </span>Which instruction step a LEGO build is on, from one photo.</h3>
+        <ol class="cs-steps">
+          <li><b>Extract</b><span>Pull the step images out of the instructions and clean them up with OpenCV.</span></li>
+          <li><b>Match</b><span>Compare build photos with each step using pretrained vision models.</span></li>
+          <li><b>Suggest</b><span>Name the current step and suggest the next pieces.</span></li>
+          <li><b>Measure</b><span>Test step recognition on labeled photos from varied angles and light.</span></li>
+        </ol>
+        <div class="cs-cta"><a class="cs-more" href="#p-bricktrack" data-case="p-bricktrack">Full case study<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="note">In progress</span></div>
+      </div>
+    </section>
+
     <section class="ch" id="kg" data-title="Knowledge graph" style="--c1:#a78bfa;--c2:#38bdf8" aria-labelledby="t-kg">
       <div class="frame">
-        <span class="ch-big" aria-hidden="true">11</span>
-        <p class="ch-n"><span>11</span> / 11</p>
+        <span class="ch-big" aria-hidden="true">12</span>
+        <p class="ch-n"><span>12</span> / 12</p>
         <p class="ch-ctx">University project · Hochschule Hof · 2026</p>
         <h2 class="ch-title" id="t-kg">Knowledge graph for AI research</h2>
         <p class="ch-pitch">Exploring a decade of arXiv AI papers through time-, content- and citation-based knowledge graphs, with RAG-assisted search and natural-language Q&amp;A.</p>
         <div class="ch-role"><span class="role-k">My role</span><p class="role-t"><b>University project.</b> I'm designing the system and its retrieval, and gathering the requirements before the build.</p></div>
         <ul class="ch-stack" aria-label="Stack"><li>Python</li><li>Neo4j</li><li>Vector search</li><li>RAG</li><li>Electron</li><li>React</li></ul>
         <div class="ch-cta"><a class="btn btn-primary" href="#p-kg" data-case="p-kg">Open case study</a><span class="note">In progress</span></div>
+      </div>
+    </section>
+
+    <section class="ch ch-case" id="kg-case" data-title="Knowledge graph · How it works" style="--c1:#a78bfa;--c2:#38bdf8" aria-labelledby="t-kg-case">
+      <div class="frame">
+        <p class="cs-k"><span>How it works</span> · Knowledge graph</p>
+        <h3 class="cs-title" id="t-kg-case"><span class="sr-only">Knowledge graph, how it works: </span>A research explorer for ten years of AI papers on arXiv.</h3>
+        <ol class="cs-steps">
+          <li><b>Connect</b><span>Time, topic and citation graphs over the same papers, in Neo4j.</span></li>
+          <li><b>Search</b><span>Semantic and full-text search, with citation navigation.</span></li>
+          <li><b>Ask</b><span>Questions in plain language, answered by a RAG layer with hybrid search.</span></li>
+          <li><b>Measure</b><span>Retrieval relevance and response latency, to be measured.</span></li>
+        </ol>
+        <div class="cs-cta"><a class="cs-more" href="#p-kg" data-case="p-kg">Full case study<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="note">In progress</span></div>
       </div>
     </section>
 
@@ -386,6 +577,27 @@
       <p class="case-note">Under NDA: no code or company name can be shared.</p>
     </article>
 
+    <article class="case" id="p-support">
+      <header class="case-head">
+        <p class="ctx">Sompo, insurance · 2023 – 2026 · Built end to end</p>
+        <h3>Support copilot</h3>
+        <p class="case-sum">B2B customers write to support by email, and each email can mean digging through data and code. The support copilot reads every email, investigates it against database records and source code, suggests the engineer a solution and helps them answer faster, in corporate language. A board like Jira makes sure no email is missed and no two people work on the same one. The model runs on the company's own Ollama server, so no email and no code leaves the company.</p>
+      </header>
+      <ul class="kpis">
+        <li><strong>On-prem</strong><span>the LLM runs on the company's Ollama: no email or code leaves the company</span></li>
+        <li><strong>10 min</strong><span>mail sync: new emails in, replies out</span></li>
+      </ul>
+      <h4>What I built</h4>
+      <ul>
+        <li>A React app and a .NET backend for the support engineers.</li>
+        <li>A Python job that runs every 10 minutes: it reads the inbox and outbox tables and checks the mail server for new emails and for replies waiting to be sent.</li>
+        <li>The investigation: for each email the AI retrieves the matching database records and the relevant source code (RAG) and suggests likely causes, debugging steps and a solution.</li>
+        <li>Help with the answer: the reply is rewritten in corporate language before it goes out.</li>
+        <li>A board like Jira: every email has an owner and a status, reminders make sure none is missed, and everyone sees who is working on what, so no email is handled twice.</li>
+      </ul>
+      <p class="stack"><b>Stack:</b> React, .NET, Python, Ollama (hosted by the company), RAG over database records and source code</p>
+      <p class="case-note">Internal system: the code is private.</p>
+    </article>
     <article class="case" id="p-fleet">
       <header class="case-head">
         <p class="ctx">Sompo, insurance · 2023 – 2026 · Led the redesign end to end</p>
@@ -410,9 +622,9 @@
 
     <article class="case" id="p-assistants">
       <header class="case-head">
-        <p class="ctx">Sompo, insurance · 2023 – 2026 · LLM backend and RAG</p>
+        <p class="ctx">Sompo, insurance · 2023 – 2026 · LLM backend</p>
         <h3>AI assistants</h3>
-        <p class="case-sum">Two AI tools for an insurer with thousands of employees: an internal assistant for everyday questions, and an assistant that helps engineers investigate customer-support cases.</p>
+        <p class="case-sum">Two AI tools for an insurer with thousands of employees: an internal assistant for everyday questions, and AI analysis of Excel files for the sales teams.</p>
       </header>
       <ul class="kpis">
         <li><strong>1,000+</strong><span>users on the internal assistant</span></li>
@@ -421,16 +633,15 @@
       <h4>What I built</h4>
       <ul>
         <li>The backend of a privacy-aware internal AI assistant, which reduced repetitive support questions.</li>
-        <li>A RAG-powered support investigation assistant: it analyzes forwarded customer-support emails, retrieves matching database records and relevant source code, and suggests likely causes and debugging steps.</li>
         <li>AI-powered Excel analysis that surfaces patterns, anomalies and actionable insights for sales teams.</li>
       </ul>
-      <p class="stack"><b>Areas:</b> LLM integration, RAG, retrieval over databases and source code, Python, .NET</p>
+      <p class="stack"><b>Areas:</b> LLM integration, Python, .NET</p>
       <p class="case-note">Internal systems: the code is private.</p>
     </article>
 
     <article class="case" id="p-sitevisit">
       <header class="case-head">
-        <p class="ctx">Big Berlin Hack, Reonic track · November 2026</p>
+        <p class="ctx">Big Berlin Hack, Reonic track · November 2026 · Solo build</p>
         <h3>Site Visit Copilot</h3>
         <p class="case-sum">Energy consultants fill a checklist of about 64 items after each site visit, at a desk and from memory, so gaps are found when closing them needs a second trip. Site Visit Copilot is a phone and tablet web app that fills the checklist on site from unsorted photos and the conversation transcript, shows where every answer came from, and closes gaps before the consultant leaves.</p>
       </header>
@@ -439,7 +650,7 @@
         <a class="btn" href="https://github.com/berkayozdemr/onSiteAssist" rel="noopener">Source code on GitHub</a>
       </div>
       <ul class="kpis">
-        <li><strong>98.3%</strong><span>of 2,353 checks on our own 20-visit test set</span></li>
+        <li><strong>98.3%</strong><span>of 2,353 checks on my own 20-visit test set</span></li>
         <li><strong>80 / 80</strong><span>hard photos handled right</span></li>
         <li><strong>490</strong><span>unit tests, CI on every PR</span></li>
         <li><strong>1–5</strong><span>autoscaling Cloud Run copies</span></li>
@@ -458,7 +669,7 @@
         <li>A CRM integration API with signed webhooks, roles and SMS sign-in, plus ops and accuracy pages with cost per visit.</li>
       </ul>
       <p class="stack"><b>Stack:</b> TypeScript, Node 22, Hono, React 19, Vite, Tailwind, Zod, Gemini, ClickHouse, Google Cloud Run &amp; Cloud Storage, Vonage, Vitest, PWA</p>
-      <p class="case-note">The eval numbers come from one run on test visits the team wrote, with generated photos: a regression set, not a benchmark. The live demo runs on the hackathon's cloud account and may go offline later.</p>
+      <p class="case-note">The eval numbers come from one run on test visits I wrote, with generated photos: a regression set, not a benchmark. The live demo runs on the hackathon's cloud account and may go offline later.</p>
     </article>
 
     <article class="case" id="p-icontact">

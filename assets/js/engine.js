@@ -185,6 +185,33 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
       float pulse = a < 0.1 ? pow(0.5 + 0.5 * sin(t * 4.0), 6.0) : 0.0;
       col = mix(vec3(0.9), c1, a < 0.1 ? 0.8 : 0.1); br = 0.6 + pulse * 0.9;
     } else { col = c1 * 0.7; br = 0.08 + 0.06 * (p.y + 1.0) * 0.5; }
+  } else if (f == 14) {               // support copilot: an email crosses the board while the AI works on it
+    float cyc = fract(t * 0.1);
+    float land = exp(-pow((cyc - 0.79) * 22.0, 2.0));
+    if (k == 3) {
+      // the travelling email: in from the top left, read by the AI in the inbox, taken by an
+      // owner (in progress), answered, done. a = across the card, b = part (0 outline,
+      // 0.25 envelope, 0.5 text, 0.75 owner, 1 check)
+      float inn = smoothstep(0.0, 0.12, cyc), m1 = smoothstep(0.35, 0.45, cyc), m2 = smoothstep(0.68, 0.78, cyc);
+      vec3 off = vec3(0.68, -0.52, 0.0) * m1 + vec3(0.68, -0.26, 0.0) * m2 + vec3(-0.62, 0.42, 0.4) * (1.0 - inn);
+      off.z += 0.14 * (sin(3.14159265 * clamp((cyc - 0.35) / 0.1, 0.0, 1.0)) + sin(3.14159265 * clamp((cyc - 0.68) / 0.1, 0.0, 1.0)));
+      p += off;
+      float scan = cyc > 0.13 && cyc < 0.35 ? exp(-pow((a - fract((cyc - 0.13) / 0.11) * 1.3 + 0.15) * 9.0, 2.0)) : 0.0;
+      float write = cyc > 0.47 && cyc < 0.68 ? exp(-pow((a - fract((cyc - 0.47) / 0.105) * 1.3 + 0.15) * 9.0, 2.0)) : 0.0;
+      float vis = inn * (1.0 - smoothstep(0.93, 1.0, cyc));
+      if (b > 0.9) vis *= smoothstep(0.76, 0.8, cyc);
+      else if (b > 0.7) vis *= smoothstep(0.43, 0.47, cyc);
+      col = mix(mix(c1, c2, m1), vec3(1.0), 0.3 + (scan + write) * 0.6 + land * 0.5);
+      br = (b < 0.1 ? 1.1 : 0.85) * (1.0 + (scan + write) * 2.2 + land * 1.6) * vis;
+    } else if (k == 1) { col = mix(c1, c2, a); br = 0.7; }
+    else if (k == 2) {
+      float g = a > 0.4 && a < 0.6 ? sweep(b, 0.1) : 0.0;
+      col = mix(vec3(0.85, 0.88, 1.0), c1, 0.25 + g * 0.3); br = 0.42 + g * 1.2;
+    } else if (k == 4) { col = mix(c2, vec3(1.0), 0.35 + land * 0.5); br = 0.95 + land * 1.8; }
+    else if (k == 5) { col = mix(c1, vec3(1.0), 0.3); br = 0.8 + 0.4 * sin(t * 2.0 + a * 6.0); }
+    else if (k == 6) { col = mix(c1, vec3(1.0, 0.4, 0.3), 0.5); br = 0.3 + 2.4 * pow(max(0.0, sin(t * 3.1 + a * 4.0)), 10.0); }
+    else if (k == 7) { col = mix(c1, c2, a) * 0.6; br = 0.07; }
+    else { col = mix(c2, c1, a) * 0.8 + 0.08; br = b > 0.5 ? 0.75 : 0.3; }
   } else {                            // JobScanner: a radar sweeps for openings; the matches light up
     float sw = t * 1.3;
     if (k == 1) {
@@ -229,7 +256,9 @@ void main() {
     if (uMorph >= 1.0) { P = WB; col = cB; br = bB * uGB; }
     else {
       vec3 WA = P;
-      float sp = 0.5, t = clamp((uMorph - mix(h1, pb.w, 0.7) * sp) / (1.0 - sp), 0.0, 1.0);
+      // (the glide to a case study keeps the shape together: a short stagger, in random order)
+      float sp = uStyle == 5 ? 0.22 : 0.5, ord = uStyle == 5 ? h1 : mix(h1, pb.w, 0.7);
+      float t = clamp((uMorph - ord * sp) / (1.0 - sp), 0.0, 1.0);
       float e = t * t * t * (t * (t * 6.0 - 15.0) + 10.0), arc = sin(3.14159265 * t), fade = 1.0;
       if (uStyle == 4) {              // dissolve, for reduced motion: no flight at all
         P = t < 0.5 ? WA : WB; fade = abs(1.0 - 2.0 * t); e = step(0.5, t); arc = 0.0;
@@ -238,9 +267,10 @@ void main() {
         if (uStyle == 0) { q2.xz = rot(arc * (1.8 + h2 * 2.2)) * q2.xz; q2 *= 1.0 + arc * 0.22; q2.y += arc * (h0 - 0.5) * 0.7; }
         else if (uStyle == 1) { q2 += normalize(q2 + (vec3(h0, h1, h2) - 0.5) * 1.2 + 1e-4) * arc * (0.7 + h2 * 1.9); }
         else if (uStyle == 2) { q2.z += arc * (0.9 + h2 * 2.6); q2.xy *= 1.0 + arc * 0.3; }
+        else if (uStyle == 5) { q2.z += arc * (0.1 + h2 * 0.36); q2.y += arc * (h0 - 0.5) * 0.16; }
         else { q2.y += arc * (0.6 + h2 * 1.6); q2.x += arc * (h0 - 0.5) * 1.2; }
         P = uMid + q2;
-        P += flow(P * 1.2 + h0, uTime * 0.7) * arc * (0.1 + h1 * 0.22) * (1.0 + uChaos);
+        P += flow(P * 1.2 + h0, uTime * 0.7) * arc * (0.1 + h1 * 0.22) * (1.0 + uChaos) * (uStyle == 5 ? 0.35 : 1.0);
       }
       col = mix(cA, cB, e);
       br = mix(bA * uGA, bB * uGB, e) * (1.0 + arc * 0.7) * fade;
