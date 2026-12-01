@@ -97,7 +97,7 @@
     Sound.tick();
     openCase(c.caseId);
   }
-  var hooks = {};
+  var hooks = {}, quietFocus = false;
   function setHash(id) {
     try { history.replaceState(null, '', id && id !== 'top' ? '#' + id : location.pathname + location.search); } catch (e) { /* file:// */ }
   }
@@ -131,7 +131,12 @@
     indexDlg.addEventListener('click', function (e) {
       if (e.target === indexDlg || e.target.closest('[data-close]')) { indexDlg.close(); return; }
       var b = e.target.closest('[data-go]');
-      if (b) { indexDlg.close(); if (hooks.go) hooks.go(+b.getAttribute('data-go')); else CH[+b.getAttribute('data-go')].el.scrollIntoView(); }
+      if (!b) return;
+      var k = +b.getAttribute('data-go'), f = CH[k].frame.querySelector('a[href], button');
+      indexDlg.close();
+      if (hooks.go) hooks.go(k); else CH[k].el.scrollIntoView();
+      // carry the focus to the chapter picked, so the next Tab continues from there
+      if (f) { quietFocus = true; f.focus({ preventScroll: true }); quietFocus = false; }
     });
   }
   function openIndex() { if (indexDlg && !indexDlg.open) { indexDlg.showModal(); Sound.tick(); if (hooks.indexOpen) hooks.indexOpen(); } }
@@ -537,6 +542,7 @@
   });
   // Tabbing into a chapter that is not on screen brings it on screen.
   d.addEventListener('focusin', function (e) {
+    if (quietFocus) return;
     var sec = e.target.closest && e.target.closest('.ch');
     if (!sec) return;
     var c = byId[sec.id];
