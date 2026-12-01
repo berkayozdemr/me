@@ -10,7 +10,7 @@ The page is a stack of chapters: the title, eleven projects and an end card. The
 - **The title** shows the name in particles, "7+ years · AI Engineer", and "I build ..." with a phrase that decodes into the next one (RAG pipelines, agentic workflows, LLM applications and more).
 - **Now building:** xsta and JobScanner come first, marked "Now building".
 - **Every project** says what it is, what my role was ("My role"), the figures, and its tech stack. In the film the stack orbits the project's shape: a ring draws itself, the names launch from the centre, decode as they fly out and flare as they land, then turn with the shape (dragging turns them too).
-- **Watch:** "Explore" runs the reel by itself with sound, about 100 seconds. A riser builds and the first cut lands on the score's drop; after that every cut falls on a beat (a chapter and its glide are whole bars of the 100 BPM score). The small play and sound buttons in the top bar pause it and mute it.
+- **Watch:** "Explore" runs the reel by itself with sound, about 100 seconds. A riser builds and the first cut lands on the score's drop; after that every cut falls on a beat (a chapter and its glide last a whole number of beats of the 100 BPM score). The small play and sound buttons in the top bar pause it and mute it.
 - **Move:** scroll, swipe, the arrow keys, Page Up/Down, Home/End, or the project index ("Projects").
 - **Play with it:** move the mouse to stir the particles, click or tap for a shockwave, drag sideways to turn the shape. The eye follows the cursor.
 - **Keys:** Space or K play and pause, M sound, F full screen, P the project index.
@@ -25,7 +25,7 @@ The page is a stack of chapters: the title, eleven projects and an end card. The
 - `assets/style.css`: styles, the phone layout, reduced motion and print.
 - `assets/vendor/`: GSAP 3.15.1 and SplitText (GSAP's free standard license), Lenis 1.3.29 (MIT, smooth wheel scrolling on desktop).
 - `assets/fonts/`: Archivo, variable weight and width, subset to Latin and Turkish (SIL Open Font License, `OFL.txt`).
-- `assets/audio/`: the score and sound effects, made for this site with ElevenLabs (Eleven Music and Sound Effects). The score was lengthened for eleven projects by playing its two middle sections twice (cut on a bar line, with a short crossfade). If a file is missing, the site synthesises a stand-in.
+- `assets/audio/`: the score and sound effects, made for this site with ElevenLabs (Eleven Music and Sound Effects). The score was lengthened for eleven projects by playing its two middle sections twice (cut on the bar line into the drop, with a 30 ms crossfade). If a file is missing, the site synthesises a stand-in.
 - `assets/og.jpg`: the preview image for links shared on social media.
 - `assets/cv.pdf`: the old CV. The page no longer links to it, but old links to it still work.
 

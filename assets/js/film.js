@@ -605,8 +605,9 @@
 
   /* ---------- the reel's clock ---------- */
   // Seconds into the reel as if it had played by itself to this point. The score starts here
-  // when sound is turned on; while the reel plays, the clock simply runs.
-  var lastCur = -1, filmTime = 0, SCORE_AT = 13.02;
+  // when sound is turned on; while the reel plays, the clock simply runs. SCORE_AT puts the first
+  // cut on the score's drop, the downbeat of bar 9 at 19.2 s (100 BPM, bars of 2.4 s from 0).
+  var lastCur = -1, filmTime = 0, SCORE_AT = 12.53;
   function clockNow() {
     var k = clamp(Math.floor(Fv + 1e-4), 0, n - 1), f = Fv - k;
     return START[k] + (f > 0.001 && k < n - 1 ? holdOf(k) + f * GLIDE : Math.min(hold, holdOf(k)));
