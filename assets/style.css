@@ -144,6 +144,8 @@ html.sound .top-sound { border-color: rgba(76, 201, 255, 0.55); background: rgba
 .title-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 1.7rem; }
 .title-hint { margin-top: 1.4rem; font-size: 0.8rem; letter-spacing: 0.04em; color: var(--faint); }
 html:not(.film) .title-hint { display: none; }
+.h-touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .h-mouse { display: none; } .h-touch { display: inline; } }
 /* Explore: one button, with sound; a ring of light turns around it */
 @property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .btn-explore {
