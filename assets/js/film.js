@@ -1366,7 +1366,7 @@
     // (the figures keep a little way off the last step's words: as wide as its keyword, once its
     // letters have closed up, or its sentence)
     var last = c.ax[c.cnt - 1], left = last >= CW / 2, half = cw / 2, li = c.lis[c.cnt - 1];
-    var kb = li.querySelector('b'), ks = li.querySelector('span');
+    var kb = li.querySelector(':scope > b'), ks = li.querySelector(':scope > span');
     if (kb && ks && kb.offsetWidth) {
       var cs = getComputedStyle(kb), fs = parseFloat(cs.fontSize) || 0, ls = parseFloat(cs.letterSpacing) || 0;
       gR.selectNodeContents(ks);
