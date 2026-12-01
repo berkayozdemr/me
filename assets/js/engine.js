@@ -6,8 +6,9 @@
    in, along a path that depends on the transition style. Nothing is simulated on the CPU,
    so scrubbing the film backwards is exactly as cheap as playing it forwards.
 
-   Each shape also has a small animation of its own in the shader (lit hotel windows, ships
-   on their routes, a signal running through a network, an eye that follows the cursor).
+   Each shape also has a small animation of its own in the shader (a Reel that plays on a
+   phone, a radar that sweeps, lit hotel windows, ships on their routes, a signal running
+   through a network, an eye that follows the cursor).
 
    The particles are drawn as additive points into a half-float target, then a bloom chain
    (13-tap down, tent up), an anamorphic streak, and a composite with zoom blur, chromatic
@@ -154,10 +155,56 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
       col = c > 0.5 ? mix(c1, vec3(1.0), 0.4) : mix(c2, c1, 0.3);
       br = (c > 0.5 ? 0.34 : 0.24) + g * 1.8;
     }
-  } else {                            // monogram in a ring
+  } else if (f == 11) {               // monogram in a ring
     if (k == 3) { float g = exp(-fract(a - t * 0.1) * 5.0); col = mix(c1, vec3(1.0), g * 0.6); br = 0.45 + g * 2.4; }
     else if (k == 4) { float tw = pow(0.5 + 0.5 * sin(t * (1.5 + b * 3.0) + b * 50.0), 8.0); col = mix(c2, vec3(1.0), 0.5); br = 0.15 + tw * 1.8; }
     else { float g = sweep(b, 0.12); col = mix(mix(c1, c2, b), vec3(1.0), g * 0.55); br = (k == 1 ? 1.2 : 0.72) * (1.0 + g * 1.5); }
+  } else if (f == 12) {               // xsta: a Reel plays on a phone; replies arrive, the voice speaks
+    float cyc = fract(t * 0.14);
+    if (k == 0) { float g = sweep(b, 0.09); col = mix(c1, vec3(1.0), 0.2 + g * 0.6); br = 0.62 + g * 1.5; }
+    else if (k == 1) { col = mix(vec3(0.92, 0.94, 1.0), c1, 0.18); br = a > 0.5 ? 0.9 : 0.62; }
+    else if (k == 2) {
+      float s0 = 0.12 + a * 0.5;
+      float show = smoothstep(s0, s0 + 0.06, cyc) * (1.0 - smoothstep(0.92, 0.99, cyc));
+      float wipe = smoothstep(b - 0.15, b, (cyc - s0) * 9.0);
+      p.x -= (1.0 - show) * 0.06;
+      col = mix(c2, vec3(1.0), 0.4); br = 0.85 * show * wipe;
+    } else if (k == 3) {
+      float w = floor(fract(t * 0.6) * 4.0) / 4.0, on = 1.0 - step(0.1, abs(a - w));
+      col = mix(vec3(1.0), c2, on * 0.8); br = 0.5 + on * 1.4;
+    } else if (k == 4) {
+      float e = 0.14 + 0.86 * pow(abs(sin(t * 3.3 + a * 6.0) * sin(t * 2.1 + a * 15.0 + 1.3)), 0.8) * (0.6 + 0.4 * sin(t * 0.8 + a * 2.0));
+      p.y = -0.64 + (b * 2.0 - 1.0) * 0.11 * e;
+      col = mix(c1, c2, a); br = 0.75 + e * 0.9;
+    } else if (k == 5) {               // likes float up and out of the screen
+      float ph = fract(t * 0.3 + a);
+      p.y += ph * 0.45; p.x += ph * 0.22 + sin(ph * 9.0 + a * 20.0) * 0.03; p.z += ph * 0.35;
+      col = mix(c1, vec3(1.0, 0.25, 0.4), 0.5); br = sin(3.14159265 * ph) * 1.5;
+    } else if (k == 6) { float pr = fract(t * 0.07); col = a < pr ? mix(c1, vec3(1.0), 0.3) : vec3(0.7); br = a < pr ? 1.3 : 0.22; }
+    else if (k == 7) {
+      float pulse = a < 0.1 ? pow(0.5 + 0.5 * sin(t * 4.0), 6.0) : 0.0;
+      col = mix(vec3(0.9), c1, a < 0.1 ? 0.8 : 0.1); br = 0.6 + pulse * 0.9;
+    } else { col = c1 * 0.7; br = 0.08 + 0.06 * (p.y + 1.0) * 0.5; }
+  } else {                            // JobScanner: a radar sweeps for openings; the matches light up
+    float sw = t * 1.3;
+    if (k == 1) {
+      float th = sw - b * 1.1;
+      p.xz = vec2(cos(th), sin(th)) * a; p.y = 0.003;
+      col = mix(c1, vec3(1.0), (1.0 - b) * 0.5); br = pow(1.0 - b, 2.5) * (0.4 + 0.8 * a) * 1.5;
+    } else {
+      float th = k == 4 ? atan(p.z, p.x) : a * 6.2831853;
+      float d = fract((sw - th) / 6.2831853), g = exp(-d * 7.0);
+      if (k == 0) { col = mix(c1, vec3(1.0), g * 0.4); br = (0.18 + c * 0.45) * (1.0 + g * 2.2); }
+      else if (k == 2) { col = mix(c1 * 0.8, vec3(1.0), g * 0.6); br = 0.16 + g * 2.8; }
+      else if (k == 3) {
+        float rise = smoothstep(0.0, 0.05, d) * (1.0 - smoothstep(0.8, 1.0, d));
+        p.y *= rise; col = mix(c2, vec3(1.0), g * 0.5); br = (0.55 + g * 2.0) * (0.25 + 0.75 * rise);
+      } else if (k == 4) {
+        p.xz += vec2(cos(a * 6.2831853), sin(a * 6.2831853)) * (0.03 + d * 0.22);
+        col = c2; br = pow(1.0 - d, 2.0) * 1.6;
+      } else if (k == 5) { col = mix(c1, vec3(1.0), 0.5); br = 0.9; }
+      else { col = c1 * 0.5; br = 0.05 + g * 0.3; }
+    }
   }
   br *= 0.82 + 0.36 * h;
   return p;

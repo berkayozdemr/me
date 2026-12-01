@@ -1,7 +1,7 @@
 /* Sound for the film. Off until the viewer turns it on (browsers only allow sound after a
-   click anyway). The score and the effects are recordings made for this site with ElevenLabs
-   (listed in window.REEL_AUDIO). The score starts at the film's current time, so the end card
-   always gets the outro. If a file cannot be loaded, the same parts are synthesised here with
+   click anyway: Explore does). The score and the effects are recordings made for this site with
+   ElevenLabs (listed in window.REEL_AUDIO). The score starts at the film's current time, so its
+   drop lands on the first project and its last section plays under the end card. If a file cannot be loaded, the same parts are synthesised here with
    the Web Audio API: a slow pad in D minor, a pulsing bass, a soft kick and a shimmering
    arpeggio that come in as the film moves into the projects, plus whooshes, impacts and ticks. */
 (function () {
@@ -9,7 +9,7 @@
   var AC = window.AudioContext || window.webkitAudioContext;
   var ctx = null, master, comp, verb, musicIn, musicFilter, mSend, padBus, sfxBus, delay, noiseBuf, lfo;
   var on = false, level = 0.3, target = 0.3, timer = 0, nextT = 0, step = 0, files = null, score = null, scoreNode = null, scoreGain = null, ducked = false;
-  var loading = null;
+  var loading = null, raw = {}, got = {};
   var BPM = 84, SIX = 60 / BPM / 4;
   var CHORDS = [[50, 53, 57, 64], [46, 50, 53, 57], [41, 48, 53, 57], [48, 52, 55, 62]];
   var ARP = [[62, 65, 69, 74], [62, 65, 70, 74], [60, 65, 69, 72], [60, 64, 67, 74]];
@@ -116,8 +116,9 @@
   function play(buf, opts) {
     if (!buf) return false;
     var s = ctx.createBufferSource(), g = ctx.createGain();
+    if ((opts.offset || 0) >= buf.duration) return true;
     s.buffer = buf; s.playbackRate.value = opts.rate || 1; g.gain.value = opts.gain == null ? 1 : opts.gain;
-    s.connect(g); g.connect(sfxBus); s.start(ctx.currentTime + (opts.delay || 0));
+    s.connect(g); g.connect(sfxBus); s.start(ctx.currentTime + (opts.delay || 0), opts.offset || 0);
     return true;
   }
   function noiseSweep(f0, f1, dur, gain, pan0, pan1) {
@@ -186,16 +187,22 @@
         s.connect(sg); sg.connect(verb); s.start(t); s.stop(t + 2.3);
       });
     },
-    riser: function () {
+    // opts.offset: start this many seconds into it (to keep its peak on a cut that was planned
+    // before the recording was ready)
+    riser: function (opts) {
       if (!on) return;
-      if (files && play(files.riser, { gain: 0.8 })) return;
-      noiseSweep(200, 5000, 2.4, 0.22, -0.3, 0.3);
+      opts = opts || {};
+      if (files && play(files.riser, { gain: 0.8, offset: opts.offset })) return;
+      if ((opts.offset || 0) < 1.6) noiseSweep(200, 5000, 2.4 - (opts.offset || 0), 0.22, -0.3, 0.3);
     },
-    tick: function () {
+    // opts.gain and opts.rate: softer or higher ticks (the tech stack landing in its orbit)
+    tick: function (opts) {
       if (!on) return;
-      if (files && play(files.tick, { gain: 0.5, rate: 0.95 + Math.random() * 0.1 })) return;
+      opts = opts || {};
+      var k = opts.gain == null ? 1 : opts.gain / 0.5, rate = opts.rate || 1;
+      if (files && play(files.tick, { gain: 0.5 * k, rate: rate * (0.95 + Math.random() * 0.1) })) return;
       var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.value = 2200; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      o.frequency.value = 2200 * rate; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06 * k, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
       o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.06);
     },
     shock: function () {
@@ -213,24 +220,38 @@
       musicIn.gain.setTargetAtTime(d ? 0.4 : 0.9, ctx.currentTime, 0.3);
       if (scoreNode) musicFilter.frequency.setTargetAtTime(d ? 1100 : 2400 + target * 17000, ctx.currentTime, 0.35);
     },
-    // Resolves when the recordings are loaded (or given up on).
-    ready: function () { return loading || Promise.resolve(); },
+    // Resolves when the recordings are loaded (or given up on); with a name, when that one is.
+    ready: function (k) { return (k && got[k]) || loading || Promise.resolve(); },
+    // Download the recordings ahead of time (decoding waits until sound is turned on).
+    prefetch: function () {
+      var list = window.REEL_AUDIO;
+      if (!list) return;
+      Object.keys(list).forEach(function (k) {
+        if (!raw[k]) raw[k] = fetch(list[k]).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+        raw[k].catch(function () { raw[k] = null; });
+      });
+    },
     // Where the film is, in seconds of the reel; set by film.js so the score can start in step.
     clock: null
   };
 
-  // Load the recordings once. Resolves when the score is ready, or after 5 s, or on failure
-  // (the effects that did load are still used; anything missing is synthesised).
+  // Load the recordings once (from the prefetched bytes when there are some). The short effects
+  // are decoded first, the riser before all. Resolves when everything is ready, or after 5 s, or
+  // on failure (the effects that did load are still used; anything missing is synthesised).
   function loadFiles() {
     var list = window.REEL_AUDIO;
     if (loading) return loading;
     if (!list) return (loading = Promise.resolve());
     files = {};
-    var jobs = Object.keys(list).map(function (k) {
-      return fetch(list[k]).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    var keys = Object.keys(list).sort(function (a, b) { return (a === 'riser' ? -2 : a === 'score' ? 1 : 0) - (b === 'riser' ? -2 : b === 'score' ? 1 : 0); });
+    var jobs = keys.map(function (k) {
+      var bytes = raw[k] || fetch(list[k]).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+      var job = bytes
         .then(function (b) { return new Promise(function (res, rej) { ctx.decodeAudioData(b, res, rej); }); })
         .then(function (buf) { files[k] = buf; if (k === 'score') score = buf; })
         .catch(function () { /* keep the synthesised version */ });
+      got[k] = Promise.race([job, new Promise(function (r) { setTimeout(r, 5000); })]);
+      return job;
     });
     loading = Promise.race([Promise.all(jobs), new Promise(function (r) { setTimeout(r, 5000); })]);
     return loading;

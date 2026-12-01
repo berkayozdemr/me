@@ -591,6 +591,132 @@
     return b.done();
   };
 
+  // A random point on the outline of a rounded rectangle (centre cx, cy; half sizes hw, hh).
+  function onRoundRect(r, out, cx, cy, hw, hh, rad) {
+    var sw = hw - rad, sh = hh - rad, arc = Math.PI * rad / 2, per = 4 * sw + 4 * sh + 4 * arc, u = r() * per;
+    if (u < 2 * sw) { out[0] = cx - sw + u; out[1] = cy + hh; return; } u -= 2 * sw;
+    if (u < 2 * sh) { out[0] = cx + hw; out[1] = cy + sh - u; return; } u -= 2 * sh;
+    if (u < 2 * sw) { out[0] = cx + sw - u; out[1] = cy - hh; return; } u -= 2 * sw;
+    if (u < 2 * sh) { out[0] = cx - hw; out[1] = cy - sh + u; return; } u -= 2 * sh;
+    var q = (u / arc) | 0, t = (u - q * arc) / rad, ccx = q === 0 || q === 3 ? cx + sw : cx - sw, ccy = q < 2 ? cy + sh : cy - sh;
+    var a0 = [0, Math.PI / 2, Math.PI, Math.PI * 1.5][q];
+    out[0] = ccx + Math.cos(a0 + t) * rad; out[1] = ccy + Math.sin(a0 + t) * rad;
+  }
+
+  // xsta: a voiced Instagram Reel on a phone. Built at its final size (no normalize), so the
+  // shader can move parts by known amounts. Kinds: 0 phone, 1 post card, 2 replies, 3 captions,
+  // 4 the voice's waveform, 5 likes floating up, 6 progress bar, 7 side buttons, 8 screen glow.
+  G.reel = function (N) {
+    var b = new Builder(N, 111), r = b.r, P = [0, 0, 0];
+    var W = 0.5625, H = 1, R = 0.13, D = 0.05, Z = D + 0.006;
+    var replies = [{ y: 0.1, cx: -0.1, hw: 0.34 }, { y: -0.085, cx: -0.14, hw: 0.3 }, { y: -0.27, cx: -0.08, hw: 0.36 }];
+    var words = [], wx = -0.37;
+    for (var w = 0; w < 4; w++) { var ww = 0.12 + ((w * 37) % 5) * 0.025; words.push([wx, wx + ww]); wx += ww + 0.04; }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = Z, k = 0, a = 0, bb = 0, c = 0, o = 0, core = true;
+      if (u < 0.25) {
+        // the phone: front and back outlines, the sides between them, and the screen's edge
+        var v = r();
+        if (v < 0.62) { onRoundRect(r, P, 0, 0, W, H, R); x = P[0]; y = P[1]; z = r() < 0.6 ? D : -D; }
+        else if (v < 0.8) { onRoundRect(r, P, 0, 0, W, H, R); x = P[0]; y = P[1]; z = (r() * 2 - 1) * D; }
+        else { onRoundRect(r, P, 0, 0, W - 0.035, H - 0.035, R - 0.03); x = P[0]; y = P[1]; z = D; }
+        x += gauss(r) * 0.0025; y += gauss(r) * 0.0025;
+        k = 0; bb = (y + 1) / 2; o = 0.04 + (Math.atan2(y, x) / TAU + 0.5) * 0.3;
+      } else if (u < 0.43) {
+        // the post: a card with an avatar, a name, a handle and three lines of text
+        var v2 = r();
+        if (v2 < 0.5) { onRoundRect(r, P, 0, 0.5, 0.47, 0.27, 0.06); x = P[0]; y = P[1]; a = 0; }
+        else if (v2 < 0.6) { var q = r() * TAU; x = -0.36 + Math.cos(q) * 0.055; y = 0.66 + Math.sin(q) * 0.055; a = 1; }
+        else if (v2 < 0.68) { x = -0.27 + r() * 0.3; y = 0.68 + gauss(r) * 0.006; a = 1; }
+        else if (v2 < 0.72) { x = -0.27 + r() * 0.18; y = 0.625 + gauss(r) * 0.004; a = 0.3; }
+        else { var ln = (r() * 3) | 0, ends = [0.38, 0.3, 0.12]; x = -0.4 + r() * (ends[ln] + 0.4); y = 0.5 - ln * 0.08 + gauss(r) * 0.006; a = 0.7; }
+        k = 1; o = 0.3 + (0.78 - y) * 0.3 + r() * 0.04;
+      } else if (u < 0.58) {
+        // three replies, which arrive one after another (the shader shows them in turn)
+        var ri = (r() * 3) | 0, Rp = replies[ri], v3 = r(), left = Rp.cx - Rp.hw;
+        if (v3 < 0.58) { onRoundRect(r, P, Rp.cx, Rp.y, Rp.hw, 0.072, 0.05); x = P[0]; y = P[1]; }
+        else if (v3 < 0.74) { var q3 = r() * TAU, s3 = Math.sqrt(r()) * 0.03; x = left + 0.06 + Math.cos(q3) * s3; y = Rp.y + Math.sin(q3) * s3; }
+        else { x = left + 0.12 + r() * (Rp.hw * 2 - 0.2); y = Rp.y + gauss(r) * 0.006; }
+        k = 2; a = ri / 3; bb = (x - left) / (Rp.hw * 2); o = 0.55 + ri * 0.06 + r() * 0.04;
+      } else if (u < 0.64) {
+        // burned-in captions: four words, lit one at a time as they are spoken
+        var wi = (r() * 4) | 0, Wd = words[wi];
+        x = Wd[0] + r() * (Wd[1] - Wd[0]); y = -0.45 + gauss(r) * 0.016;
+        k = 3; a = wi / 4; o = 0.7 + wi * 0.03;
+      } else if (u < 0.77) {
+        // the voice: 26 bars whose height the shader drives
+        var bi = (r() * 26) | 0, vv = r() * 2 - 1;
+        x = -0.4 + bi * 0.032 + gauss(r) * 0.004; y = -0.64 + vv * 0.11;
+        k = 4; a = bi / 25; bb = (vv + 1) / 2; o = 0.72 + bi / 25 * 0.1;
+      } else if (u < 0.83) {
+        // likes: small hearts that rise from the like button
+        var hi = (r() * 7) | 0, ht = r() * TAU, hs = 0.032;
+        x = 0.43 + 16 * Math.pow(Math.sin(ht), 3) / 16 * hs; y = -0.02 + (13 * Math.cos(ht) - 5 * Math.cos(2 * ht) - 2 * Math.cos(3 * ht) - Math.cos(4 * ht)) / 16 * hs;
+        k = 5; a = hi / 7; o = 0.9 + r() * 0.1; core = false;
+      } else if (u < 0.855) {
+        x = -0.46 + r() * 0.92; y = 0.9 + gauss(r) * 0.004;
+        k = 6; a = (x + 0.46) / 0.92; o = 0.62;
+      } else if (u < 0.9) {
+        var si = (r() * 3) | 0, q4 = r() * TAU, s4 = r() < 0.7 ? 0.035 : Math.sqrt(r()) * 0.035;
+        x = 0.43 + Math.cos(q4) * s4; y = -0.02 - si * 0.15 + Math.sin(q4) * s4;
+        k = 7; a = si / 3; o = 0.82;
+      } else {
+        x = (r() * 2 - 1) * (W - 0.05); y = (r() * 2 - 1) * (H - 0.05); z = D;
+        k = 8; o = r() * 0.4; core = false;
+      }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [W, H];
+    return b.done();
+  };
+
+  // JobScanner: a radar that sweeps for openings; the matches it finds light up. Flat on the
+  // ground (y = 0), radius 1, not normalised. Kinds: 0 rings, spokes and ticks, 1 the beam,
+  // 2 openings, 3 a match and its pillar of light, 4 a match's ping, 5 the mast, 6 the glow.
+  G.radar = function (N) {
+    var b = new Builder(N, 121), r = b.r, rr = rng(29), blips = [], matches = [];
+    for (var i = 0; i < 70; i++) blips.push({ th: rr() * TAU, rad: 0.14 + Math.sqrt(rr()) * 0.82, s: 0.012 + rr() * 0.013 });
+    for (var j = 0; j < 8; j++) matches.push({ th: (j + rr() * 0.6) / 8 * TAU, rad: 0.3 + rr() * 0.6, h: 0.2 + rr() * 0.28 });
+    for (var n = 0; n < N; n++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = 0, bb = 0, c = 0, o = 0, core = true;
+      if (u < 0.33) {
+        var v = r();
+        if (v < 0.72) { var ring = 1 + ((r() * 4) | 0), th = r() * TAU, rad = ring / 4 + gauss(r) * 0.0025; x = Math.cos(th) * rad; z = Math.sin(th) * rad; a = th / TAU; bb = ring / 4; c = ring === 4 ? 1 : 0.35; }
+        else if (v < 0.86) { var sp = ((r() * 12) | 0) / 12 * TAU, rs = 0.05 + r() * 0.95; x = Math.cos(sp) * rs; z = Math.sin(sp) * rs; a = sp / TAU; bb = rs; c = 0.12; }
+        else { var ti = (r() * 72) | 0, tk = ti / 72 * TAU, rt = 1.015 + r() * (ti % 6 === 0 ? 0.06 : 0.028); x = Math.cos(tk) * rt; z = Math.sin(tk) * rt; a = tk / TAU; bb = 1; c = 0.55; }
+        k = 0; o = 0.04 + bb * 0.4 + r() * 0.05;
+      } else if (u < 0.55) {
+        // the beam: a = radius, b = how far behind its leading edge (the shader turns it)
+        var rb = Math.sqrt(r()), behind = Math.pow(r(), 1.7);
+        x = Math.cos(-behind) * rb; z = Math.sin(-behind) * rb;
+        k = 1; a = rb; bb = behind; o = 0.86 + r() * 0.14;
+      } else if (u < 0.79) {
+        var B = blips[(r() * blips.length) | 0], q = r() * TAU, s = Math.sqrt(r()) * B.s;
+        x = Math.cos(B.th) * B.rad + Math.cos(q) * s; z = Math.sin(B.th) * B.rad + Math.sin(q) * s; y = r() * 0.006;
+        k = 2; a = B.th / TAU; o = 0.42 + B.rad * 0.3 + r() * 0.05;
+      } else if (u < 0.9) {
+        var M = matches[(r() * matches.length) | 0], mx = Math.cos(M.th) * M.rad, mz = Math.sin(M.th) * M.rad;
+        if (r() < 0.38) { var q2 = r() * TAU, s2 = Math.sqrt(r()) * 0.03; x = mx + Math.cos(q2) * s2; z = mz + Math.sin(q2) * s2; }
+        else { x = mx + gauss(r) * 0.004; z = mz + gauss(r) * 0.004; y = Math.pow(r(), 0.8) * M.h; }
+        k = 3; a = M.th / TAU; o = 0.7 + r() * 0.1; core = false;
+      } else if (u < 0.95) {
+        // a ping: stored at the match's centre, the shader spreads it into a growing ring
+        var M2 = matches[(r() * matches.length) | 0];
+        x = Math.cos(M2.th) * M2.rad; z = Math.sin(M2.th) * M2.rad; y = 0.002;
+        k = 4; a = r(); o = 0.8; core = false;
+      } else if (u < 0.975) {
+        var hq = r() * TAU, hs = r() < 0.6 ? 0.028 : 0.01; x = Math.cos(hq) * hs; z = Math.sin(hq) * hs; y = r() * 0.09;
+        k = 5; o = 0.02; core = false;
+      } else {
+        var gt = r() * TAU, gr = Math.sqrt(r()); x = Math.cos(gt) * gr; z = Math.sin(gt) * gr;
+        k = 6; a = gt / TAU; bb = gr; o = r() * 0.3; core = false;
+      }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [1.04, 0.62];
+    return b.done();
+  };
+
   // The end card: the BÖ monogram inside a ring. Kinds: 0/1 text, 3 ring, 4 sparkles.
   G.mark = function (N, font) {
     var b = new Builder(N, 101), r = b.r, nText = Math.round(N * 0.6);
