@@ -51,18 +51,18 @@
      their project's entry (see caseFilm). */
   var FILM = {
     top: { shape: 1, style: 0, sway: 0.06, gain: 0.6, region: [0, 0.14, 0.5, 0.28], regionP: [0, 0.3, 0.84, 0.18], drag: 0.4, hold: 5.2 },
-    xsta: { shape: 12, style: 3, sway: 0.3, pitch: 0.04, fit: [1.0, 1.04], caseBeats: 12, orbit: [1.9, 0.24], caseYaw: 0.45 },
-    jobscanner: { shape: 13, style: 0, spin: 0.05, pitch: 0.62, fit: [1.06, 1.0], caseBeats: 12, orbit: [1.1, 0.56] },
-    hotelops: { shape: 2, style: 3, spin: 0.16, pitch: 0.16, fit: [1.45, 1], caseBeats: 11 },
-    logistics: { shape: 3, style: 0, spin: 0.12, pitch: 0.3, roll: -0.41, caseBeats: 10 },
-    support: { shape: 14, style: 1, yaw: -0.22, pitch: 0.24, sway: 0.1, fit: [1.06, 1.06], caseBeats: 11, orbit: [1.08, 0.3], caseYaw: 0.42 },
-    fleet: { shape: 4, style: 2, yaw: -0.2, fit: [1.05, 1.7], gain: 0.85, drag: 0.5, caseBeats: 10, caseYaw: 0.3 },
-    assistants: { shape: 5, style: 1, sway: 0.45, pitch: 0.12, caseBeats: 12 },
-    sitevisit: { shape: 6, style: 3, spin: 0.1, pitch: 0.2, fit: [1.25, 1.1], caseBeats: 12 },
-    icontact: { shape: 7, style: 0, fit: [1.05, 1.05], drag: 0.35, caseBeats: 13, caseYaw: 0.35 },
-    turkic: { shape: 8, style: 1, spin: 0.14, pitch: 0.05, fit: [1.12, 1], caseBeats: 12 },
-    bricktrack: { shape: 9, style: 3, spin: 0.2, pitch: 0.32, fit: [1.45, 1], caseBeats: 12 },
-    kg: { shape: 10, style: 2, spin: 0.1, pitch: 0.15, fit: [1.12, 1.12], caseBeats: 14 },
+    xsta: { shape: 12, style: 3, sway: 0.3, pitch: 0.04, fit: [1.0, 1.04], caseBeats: 11, orbit: [1.9, 0.24], caseYaw: 0.45 },
+    jobscanner: { shape: 13, style: 0, spin: 0.05, pitch: 0.62, fit: [1.06, 1.0], caseBeats: 11, orbit: [1.1, 0.56] },
+    hotelops: { shape: 2, style: 3, spin: 0.16, pitch: 0.16, fit: [1.45, 1], caseBeats: 10 },
+    logistics: { shape: 3, style: 0, spin: 0.12, pitch: 0.3, roll: -0.41, caseBeats: 9 },
+    support: { shape: 14, style: 1, yaw: -0.22, pitch: 0.24, sway: 0.1, fit: [1.06, 1.06], caseBeats: 10, orbit: [1.08, 0.3], caseYaw: 0.42 },
+    fleet: { shape: 4, style: 2, yaw: -0.2, fit: [1.05, 1.7], gain: 0.85, drag: 0.5, caseBeats: 9, caseYaw: 0.3 },
+    assistants: { shape: 5, style: 1, sway: 0.45, pitch: 0.12, caseBeats: 11 },
+    sitevisit: { shape: 6, style: 3, spin: 0.1, pitch: 0.2, fit: [1.25, 1.1], caseBeats: 11 },
+    icontact: { shape: 7, style: 0, fit: [1.05, 1.05], drag: 0.35, caseBeats: 12, caseYaw: 0.35 },
+    turkic: { shape: 8, style: 1, spin: 0.14, pitch: 0.05, fit: [1.12, 1], caseBeats: 11 },
+    bricktrack: { shape: 9, style: 3, spin: 0.2, pitch: 0.32, fit: [1.45, 1], caseBeats: 11 },
+    kg: { shape: 10, style: 2, spin: 0.1, pitch: 0.15, fit: [1.12, 1.12], caseBeats: 13 },
     contact: { shape: 11, style: 0, sway: 0.16, gain: 0.42, region: [0, 0.5, 0.2, 0.19], regionP: [0, 0.46, 0.4, 0.17], drag: 0.5, hold: 6 }
   };
 
@@ -526,12 +526,12 @@
 
   /* ---------- scrolling ---------- */
   var lenis = null, F = 0, Fv = 0, jump = null, playing = false, hold = 0, gliding = false, introOn = false, introTL = null;
-  var GLIDE = 2.2, GLIDE_CASE = 1.2, BEAT = 0.6, SPOT_AT = 7 * BEAT, scrollTween = null, START = [], acc = 0;
+  var GLIDE = 2.2, GLIDE_CASE = 1.8, BEAT = 0.6, SPOT_AT = 7 * BEAT, scrollTween = null, START = [], acc = 0;
   // How long the reel rests on chapter k when it plays by itself, how long it then takes to move
   // on, and when each chapter starts. The score is 100 BPM, a beat is 0.6 s, and the cut into a
   // project lands 1.42 s into the glide (0.78 s before it ends). From that cut: the stack's names
-  // land on beats 7, 8, 9 ... (one per name); the turn to the case study takes two beats; the case
-  // study runs for caseBeats beats, which ends on the next project's cut.
+  // land on beats 7, 8, 9 ... (one per name); the turn to the case study takes three beats; the
+  // case study runs for caseBeats beats, which ends on the next project's cut.
   function holdOf(k) {
     var c = CH[clamp(k, 0, n - 1)];
     if (c.film.hold) return c.film.hold;
@@ -551,17 +551,21 @@
     for (var k = 0; k < n - 1; k++) if (y < tops[k + 1]) return k + (y - tops[k]) / Math.max(1, tops[k + 1] - tops[k]);
     return n - 1;
   }
-  function scrollToY(y, dur, done) {
+  // (soft: an even, gentle ease for the turn to a case study, so the light crosses the screen at
+  // a steady pace instead of in a rush through the middle)
+  function easeCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function easeSine(t) { return (1 - Math.cos(Math.PI * t)) / 2; }
+  function scrollToY(y, dur, done, soft) {
     if (lenis) {
       if (!dur) { lenis.scrollTo(y, { immediate: true, force: true }); if (done) done(); return; }
-      lenis.scrollTo(y, { duration: dur, easing: function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }, force: true, lock: false, onComplete: done });
+      lenis.scrollTo(y, { duration: dur, easing: soft ? easeSine : easeCubic, force: true, lock: false, onComplete: done });
       return;
     }
     html.classList.add('no-snap');
     if (scrollTween) scrollTween.kill();
     if (!dur) { W.scrollTo(0, y); requestAnimationFrame(function () { html.classList.remove('no-snap'); }); if (done) done(); return; }
     var o = { y: W.scrollY };
-    scrollTween = gsap.to(o, { y: y, duration: dur, ease: 'power3.inOut', onUpdate: function () { W.scrollTo(0, o.y); }, onComplete: function () { scrollTween = null; html.classList.remove('no-snap'); if (done) done(); } });
+    scrollTween = gsap.to(o, { y: y, duration: dur, ease: soft ? 'sine.inOut' : 'power3.inOut', onUpdate: function () { W.scrollTo(0, o.y); }, onComplete: function () { scrollTween = null; html.classList.remove('no-snap'); if (done) done(); } });
   }
   // Move to chapter k. Neighbours glide; far chapters cut straight there with a direct morph.
   function go(k, opts) {
@@ -572,7 +576,12 @@
     if (dist < 0.01) return;
     Sound.tick();
     if (REDUCE || opts.instant) { scrollToY(tops[k], 0); Fv = k; return; }
-    if (dist <= 1.05) { gliding = true; scrollToY(tops[k], opts.dur || 1.5, function () { gliding = false; hold = 0; }); return; }
+    if (dist <= 1.05) {
+      // between a project and its case study: the turn, as slow and even as when the reel plays
+      var here = CH[Math.round(Fv)], turn = CH[k].proj === here || here.proj === CH[k];
+      gliding = true; scrollToY(tops[k], opts.dur || (turn ? GLIDE_CASE : 1.5), function () { gliding = false; hold = 0; }, turn);
+      return;
+    }
     startJump(chapterAt(Fv), CH[k], 1.5);
     scrollToY(tops[k], 0);
   }
@@ -1195,7 +1204,7 @@
       if (playClock >= START[hk] + holdOf(hk) - 1e-3) {
         var nk = hk + 1;
         if (nk > n - 1) setPlaying(false);
-        else { gliding = true; scrollToY(tops[nk], glideOf(hk), function () { gliding = false; hold = 0; }); }
+        else { gliding = true; scrollToY(tops[nk], glideOf(hk), function () { gliding = false; hold = 0; }, !!CH[hk].caseCh); }
       }
     }
     if (!playing && !gliding && Math.abs(Fv - Math.round(Fv)) < 0.01) { /* resting */ }
