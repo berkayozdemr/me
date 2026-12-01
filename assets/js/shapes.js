@@ -58,7 +58,7 @@
       this.put(this.pos[j * 4], this.pos[j * 4 + 1], this.pos[j * 4 + 2], this.pos[j * 4 + 3],
         this.aux[j * 4], this.aux[j * 4 + 1], this.aux[j * 4 + 2], this.aux[j * 4 + 3], false);
     }
-    return { pos: this.pos, aux: this.aux, box: this.box || [1, 1] };
+    return { pos: this.pos, aux: this.aux, box: this.box || [1, 1], core: this.core };
   };
 
   // Points along a segment, with a little thickness.
@@ -885,7 +885,7 @@
         var m = 0.16, hw = (fx1 - fx0) / 2 + m, hh = (fy1 - fy0) / 2 + m;
         onRoundRect(r, P, (fx0 + fx1) / 2, (fy0 + fy1) / 2, hw, hh, 0.14);
         x = P[0] + gauss(r) * 0.003; y = P[1] + gauss(r) * 0.003; z = 0;
-        k = 5; a = (Math.atan2(y - (fy0 + fy1) / 2, x - (fx0 + fx1) / 2) / TAU + 1) % 1; bb = spec.fence / 8; o = 0.85; core = false;
+        k = 5; a = (Math.atan2(y - (fy0 + fy1) / 2, x - (fx0 + fx1) / 2) / TAU + 1) % 1; bb = spec.fence / 8; o = 0.85;
       } else {
         var gx = Math.round((r() * 2 - 1) * 11) / 10, gy = Math.round((r() * 2 - 1) * 7) / 10;
         x = gx + gauss(r) * 0.0045; y = gy + gauss(r) * 0.0045; z = -0.1 + gauss(r) * 0.01;
