@@ -41,14 +41,14 @@
     top: { shape: 1, style: 0, sway: 0.06, gain: 0.6, region: [0, 0.08, 0.5, 0.3], regionP: [0, 0.2, 0.84, 0.2], drag: 0.4 },
     hotelops: { shape: 2, style: 3, spin: 0.16, pitch: 0.16, fit: [1.45, 1] },
     logistics: { shape: 3, style: 0, spin: 0.12, pitch: 0.3, roll: -0.41 },
-    fleet: { shape: 4, style: 2, yaw: -0.3, fit: [1.05, 1.7], gain: 0.85, drag: 0.5 },
+    fleet: { shape: 4, style: 2, yaw: -0.2, fit: [1.05, 1.7], gain: 0.85, drag: 0.5 },
     assistants: { shape: 5, style: 1, sway: 0.45, pitch: 0.12 },
     sitevisit: { shape: 6, style: 3, spin: 0.1, pitch: 0.2, fit: [1.25, 1.1] },
     icontact: { shape: 7, style: 0, fit: [1.05, 1.05], drag: 0.35 },
     turkic: { shape: 8, style: 1, spin: 0.14, pitch: 0.05, fit: [1.12, 1] },
     bricktrack: { shape: 9, style: 3, spin: 0.2, pitch: 0.32, fit: [1.45, 1] },
     kg: { shape: 10, style: 2, spin: 0.1, pitch: 0.15, fit: [1.12, 1.12] },
-    contact: { shape: 11, style: 0, sway: 0.16, gain: 0.62, region: [0, 0.5, 0.2, 0.19], regionP: [0, 0.46, 0.4, 0.17], drag: 0.5 }
+    contact: { shape: 11, style: 0, sway: 0.16, gain: 0.42, region: [0, 0.5, 0.2, 0.19], regionP: [0, 0.46, 0.4, 0.17], drag: 0.5 }
   };
 
   var CH = sections.map(function (s, i) {
@@ -654,8 +654,9 @@
       }
     } else for (var j = 0; j < n; j++) setP(j, clamp(Fv - j + 0.5, 0, 1));
 
-    // drag inertia
-    if (!drag || !drag.on) { dragYaw += dragV; dragV *= Math.pow(0.9, dt * 60); }
+    // drag inertia, then a slow return to the shot's own angle (a turn in one chapter
+    // should not leave the next chapters' shapes turned)
+    if (!drag || !drag.on) { dragYaw += dragV; dragV *= Math.pow(0.9, dt * 60); dragYaw *= Math.exp(-dt * 0.45); }
 
     // engine state
     fillT(S.A, A, t); fillT(S.B, B, t);

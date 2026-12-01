@@ -140,7 +140,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; }
 .ch-cta, .end-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 1.5rem; }
 .ch-end { justify-content: center; text-align: center; }
 .ch-end .frame { margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
-.end-title { margin: 0.5rem 0 0.9rem; font: 900 clamp(2.2rem, 5vw, 4.6rem)/0.95 var(--font); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.01em; text-wrap: balance; }
+.end-title { max-width: 12em; margin: 0.5rem 0 0.9rem; font: 900 clamp(2.2rem, 5vw, 4.6rem)/0.95 var(--font); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.01em; text-wrap: balance; }
 .end-line { max-width: 36em; font-size: 1.08rem; color: rgba(232, 236, 255, 0.86); text-wrap: balance; }
 .end-cta { justify-content: center; }
 .end-again { border-color: transparent; color: var(--dim); }
