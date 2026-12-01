@@ -238,8 +238,8 @@ html.film:not(.ready) .frame, html.film .frame.off { opacity: 0; }
 html.film .frame.live > * { pointer-events: auto; }
 html.film .frame.live .ch-big { pointer-events: none; }
 html.film .ch:not(.ch-open):not(.ch-end) .frame { top: 50%; width: min(40vw, 610px); transform: translateY(-48%); }
-html.film .ch[data-text="left"] .frame { left: max(5.2vw, 30px); }
-html.film .ch[data-text="right"] .frame { right: max(5.2vw, 30px); }
+html.film .ch:not(.ch-open):not(.ch-end)[data-text="left"] .frame { left: max(5.2vw, 30px); }
+html.film .ch:not(.ch-open):not(.ch-end)[data-text="right"] .frame { right: max(5.2vw, 30px); }
 html.film .ch[data-text="right"] .ch-big { left: auto; right: -0.08em; }
 html.film .ch-big { top: -0.3em; text-shadow: none; -webkit-text-stroke-color: rgba(255, 255, 255, 0.085); }
 

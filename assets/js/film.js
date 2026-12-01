@@ -48,7 +48,7 @@
     turkic: { shape: 8, style: 1, spin: 0.14, pitch: 0.05, fit: [1.12, 1] },
     bricktrack: { shape: 9, style: 3, spin: 0.2, pitch: 0.32, fit: [1.45, 1] },
     kg: { shape: 10, style: 2, spin: 0.1, pitch: 0.15, fit: [1.12, 1.12] },
-    contact: { shape: 11, style: 0, sway: 0.16, gain: 0.7, region: [0, 0.5, 0.2, 0.19], regionP: [0, 0.46, 0.4, 0.17], drag: 0.5 }
+    contact: { shape: 11, style: 0, sway: 0.16, gain: 0.62, region: [0, 0.5, 0.2, 0.19], regionP: [0, 0.46, 0.4, 0.17], drag: 0.5 }
   };
 
   var CH = sections.map(function (s, i) {
