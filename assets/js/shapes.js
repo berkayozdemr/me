@@ -798,6 +798,106 @@
     return b.done();
   };
 
+  // A project's pipeline as a flow diagram: the second scene of every project. Built at its
+  // final size (x -1..1, y about -0.62..0.62), so film.js can put the names of the nodes next to
+  // them. spec.nodes: [x, y, kind, step]. Kinds: 0 a source (a card with lines), 1 a model (an
+  // orb in a ring), 2 code (a hexagon), 3 a store (a cylinder), 4 a person (head and shoulders in
+  // a ring), 5 a result (a screen with bars). step: when the node lights (1 to 4).
+  // spec.edges: [from, to], each lit with the node it leads to; spec.bend: per edge, how much it
+  // curves; spec.fence: the step at which a line around everything lights (nothing leaves).
+  // Points: kind 1 a node's outline, 2 its glyph, 3 a link (a: from 0 at its source to 1 at its
+  // target), 4 a node's halo, 5 the fence, 6 a faint grid of dots behind. b: the step / 8.
+  // c: the node's or the link's number / 16.
+  G.pipe = function (N, spec) {
+    var b = new Builder(N, spec.seed || 97), r = b.r, P = [0, 0, 0];
+    var nodes = spec.nodes, edges = spec.edges;
+    function rad(nd) { return nd[2] === 1 ? 0.105 : 0.082; }
+    // the links: gentle curves from rim to rim
+    var L = edges.map(function (e, i) {
+      var A = nodes[e[0]], B = nodes[e[1]], dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1;
+      var ux = dx / len, uy = dy / len, ra = rad(A) * 1.3, rb = rad(B) * 1.3;
+      var x0 = A[0] + ux * ra, y0 = A[1] + uy * ra, x2 = B[0] - ux * rb, y2 = B[1] - uy * rb;
+      var bend = (spec.bend && spec.bend[i] != null ? spec.bend[i] : 0.14) * len;
+      return { x0: x0, y0: y0, cx: (x0 + x2) / 2 - uy * bend, cy: (y0 + y2) / 2 + ux * bend, x2: x2, y2: y2, len: len, step: B[3], i: i };
+    });
+    var lenSum = L.reduce(function (s, e) { return s + e.len; }, 0);
+    var wN = nodes.map(function (nd) { return nd[2] === 1 ? 1.6 : 1; }), wSum = wN.reduce(function (s, w) { return s + w; }, 0);
+    function pickNode() { var u = r() * wSum; for (var i = 0; i < nodes.length; i++) { u -= wN[i]; if (u <= 0) return i; } return nodes.length - 1; }
+    function pickLink() { var u = r() * lenSum; for (var i = 0; i < L.length; i++) { u -= L[i].len; if (u <= 0) return L[i]; } return L[L.length - 1]; }
+    function ellipse(cx, cy, rx, ry, a0, a1) { var q = a0 + r() * (a1 - a0); P[0] = cx + Math.cos(q) * rx; P[1] = cy + Math.sin(q) * ry; return q; }
+    // a node's outline (part 0) or glyph (part 1); returns the angle round it, for the light that runs round
+    function nodePoint(nd, part) {
+      var x = nd[0], y = nd[1], R = rad(nd), kind = nd[2], q = r() * TAU;
+      P[2] = 0.03 + gauss(r) * 0.003;
+      if (kind === 1) {
+        if (!part) { // the ring round the orb, tilted towards the camera
+          q = ellipse(x, y, R * 1.32, R * 0.42, 0, TAU); P[2] += Math.sin(q) * R * 0.5;
+        } else if (r() < 0.72) { // the orb: a shell
+          var u = r() * 2 - 1, s = Math.sqrt(1 - u * u); P[0] = x + Math.cos(q) * s * R * 0.78; P[1] = y + u * R * 0.78; P[2] += Math.sin(q) * s * R * 0.78;
+        } else { inBall(r, P, x, y, P[2], R * 0.3); }
+      } else if (kind === 0) {
+        if (!part) onRoundRect(r, P, x, y, R * 1.08, R * 0.82, R * 0.26);
+        else { var ln = (r() * 3) | 0, w = [1.2, 0.85, 1.05][ln] * R; P[0] = x - R * 0.62 + r() * w; P[1] = y + (1 - ln) * R * 0.36; }
+      } else if (kind === 2) {
+        if (!part) { var sd = (r() * 6) | 0, t6 = r(), a0 = sd / 6 * TAU + Math.PI / 6, a1 = a0 + TAU / 6; P[0] = x + R * ((1 - t6) * Math.cos(a0) + t6 * Math.cos(a1)); P[1] = y + R * ((1 - t6) * Math.sin(a0) + t6 * Math.sin(a1)); q = (sd + t6) / 6 * TAU; }
+        else if (r() < 0.6) { ellipse(x, y, R * 0.36, R * 0.36, 0, TAU); }
+        else { var sp = ((r() * 6) | 0) / 6 * TAU, rr = R * (0.36 + r() * 0.2); P[0] = x + Math.cos(sp) * rr; P[1] = y + Math.sin(sp) * rr; }
+      } else if (kind === 3) {
+        if (!part) {
+          var v = r();
+          if (v < 0.42) q = ellipse(x, y + R * 0.55, R * 0.88, R * 0.3, 0, TAU);
+          else if (v < 0.72) q = ellipse(x, y - R * 0.55, R * 0.88, R * 0.3, Math.PI, TAU);
+          else { var sx = r() < 0.5 ? -1 : 1; P[0] = x + sx * R * 0.88; P[1] = y - R * 0.55 + r() * R * 1.1; }
+        } else q = ellipse(x, y, R * 0.88, R * 0.3, Math.PI, TAU);
+      } else if (kind === 4) {
+        if (!part) q = ellipse(x, y, R, R, 0, TAU);
+        else if (r() < 0.45) ellipse(x, y + R * 0.26, R * 0.22, R * 0.22, 0, TAU);
+        else ellipse(x, y - R * 0.42, R * 0.46, R * 0.34, 0.12, Math.PI - 0.12);
+      } else {
+        if (!part) onRoundRect(r, P, x, y, R * 1.18, R * 0.8, R * 0.16);
+        else { var bar = (r() * 4) | 0, hgt = [0.5, 0.85, 0.65, 1.1][bar] * R * 0.9; P[0] = x - R * 0.6 + bar * R * 0.4 + gauss(r) * R * 0.05; P[1] = y - R * 0.5 + r() * hgt; }
+      }
+      if (kind !== 1) { P[0] += gauss(r) * 0.0022; P[1] += gauss(r) * 0.0022; }
+      return q;
+    }
+    // the fence: a rounded box round every node
+    var fx0 = 9, fx1 = -9, fy0 = 9, fy1 = -9;
+    nodes.forEach(function (nd) { fx0 = Math.min(fx0, nd[0]); fx1 = Math.max(fx1, nd[0]); fy0 = Math.min(fy0, nd[1]); fy1 = Math.max(fy1, nd[1]); });
+    var fence = spec.fence ? 0.07 : 0;
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = 0, bb = 0, c = 0, o = 0, core = true;
+      if (u < 0.22) {
+        var ni = pickNode(), nd = nodes[ni], q = nodePoint(nd, 0);
+        x = P[0]; y = P[1]; z = P[2]; k = 1; a = q / TAU; bb = nd[3] / 8; c = ni / 16; o = (nd[3] - 1) * 0.2 + r() * 0.12;
+      } else if (u < 0.36) {
+        var nj = pickNode(), nd2 = nodes[nj], q2 = nodePoint(nd2, 1);
+        x = P[0]; y = P[1]; z = P[2]; k = 2; a = q2 / TAU; bb = nd2[3] / 8; c = nj / 16; o = (nd2[3] - 1) * 0.2 + 0.08 + r() * 0.12;
+      } else if (u < 0.7) {
+        var e = pickLink(), t = r(), s1 = 1 - t;
+        x = s1 * s1 * e.x0 + 2 * s1 * t * e.cx + t * t * e.x2; y = s1 * s1 * e.y0 + 2 * s1 * t * e.cy + t * t * e.y2;
+        x += gauss(r) * 0.0035; y += gauss(r) * 0.0035; z = gauss(r) * 0.004;
+        k = 3; a = t; bb = e.step / 8; c = e.i / 16; o = (e.step - 1) * 0.2 + t * 0.1;
+      } else if (u < 0.86 - fence) {
+        var nh = pickNode(), nd3 = nodes[nh], ang = r() * TAU, d = rad(nd3) * (1.25 + Math.abs(gauss(r)) * 0.9);
+        x = nd3[0] + Math.cos(ang) * d; y = nd3[1] + Math.sin(ang) * d; z = gauss(r) * 0.04;
+        k = 4; a = r(); bb = nd3[3] / 8; c = nh / 16; o = (nd3[3] - 1) * 0.2 + r() * 0.2; core = false;
+      } else if (u < 0.86) {
+        var m = 0.16, hw = (fx1 - fx0) / 2 + m, hh = (fy1 - fy0) / 2 + m;
+        onRoundRect(r, P, (fx0 + fx1) / 2, (fy0 + fy1) / 2, hw, hh, 0.14);
+        x = P[0] + gauss(r) * 0.003; y = P[1] + gauss(r) * 0.003; z = 0;
+        k = 5; a = (Math.atan2(y - (fy0 + fy1) / 2, x - (fx0 + fx1) / 2) / TAU + 1) % 1; bb = spec.fence / 8; o = 0.85; core = false;
+      } else {
+        var gx = Math.round((r() * 2 - 1) * 11) / 10, gy = Math.round((r() * 2 - 1) * 7) / 10;
+        x = gx + gauss(r) * 0.0045; y = gy + gauss(r) * 0.0045; z = -0.1 + gauss(r) * 0.01;
+        k = 6; a = (gx + 1.1) / 2.2; bb = r(); o = r() * 0.25; core = false;
+      }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    // (a fence is drawn round the nodes, so the picture is that much bigger)
+    b.box = fence ? [Math.max(1.02, (fx1 - fx0) / 2 + 0.17), Math.max(0.66, (fy1 - fy0) / 2 + 0.17)] : [1.02, 0.66];
+    return b.done();
+  };
+
   // The end card: the BÖ monogram inside a ring. Kinds: 0/1 text, 3 ring, 4 sparkles.
   G.mark = function (N, font) {
     var b = new Builder(N, 101), r = b.r, nText = Math.round(N * 0.6);

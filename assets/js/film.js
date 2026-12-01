@@ -7,10 +7,15 @@
    each chapter's text has come in or gone out (GSAP timelines, scrubbed). Explore (or Play) turns
    the scroll into a timeline that moves by itself, in step with the score.
 
-   Each project: its shape lands on a beat and its tech stack forms an orbit around it. Then the
-   stack's names come at you one per beat, big, in the middle of the screen (the spotlight). Then a
-   line of light sweeps across: the shape glides to the other side, and the case study's steps
-   come in behind the light, lit one after another.
+   Each project: its shape lands on a beat and its tech stack forms an orbit around it. Then
+   "Built with:" and the stack's names come at you one per beat, big, in the middle of the screen
+   (the spotlight). Then a line of light sweeps across, and the particles redraw themselves as
+   the project's pipeline on the other side: its steps light up one by one, one keyword and one
+   short sentence at a time, while light runs along the links. Every project is 32 beats (eight
+   bars) of the score, so each one gets a section of the music.
+
+   The music starts as soon as the page opens where the browser allows it, and otherwise on the
+   first click, tap or key press anywhere (see audio.js).
 
    Without WebGL2 (or with ?lite in the URL) the chapters stay a plain, readable page. */
 (function () {
@@ -44,38 +49,70 @@
      region = where the shape sits, [centre x, centre y, half width, half height] in screen units
      from -1 to 1 (P = portrait);
      hold = seconds the reel rests on it when it plays by itself (only the title and the end card
-     have one; a project rests until its spotlight is over); caseBeats = beats of the score the
-     case study gets before the next project's cut (which lands on a beat, so every cut does);
-     orbit = [ring width, height / width] for the tech stack's ring; caseYaw = how far the shape
-     turns for its case study (less for shapes that read as text). Case studies are filmed from
-     their project's entry (see caseFilm). */
+     have one; a project rests until its spotlight is over); orbit = [ring width, height / width]
+     for the tech stack's ring. A project's case study is its pipeline (PIPE below, drawn by
+     Shapes.pipe); see caseFilm. */
   var FILM = {
     top: { shape: 1, style: 0, sway: 0.06, gain: 0.6, region: [0, 0.14, 0.5, 0.28], regionP: [0, 0.3, 0.84, 0.18], drag: 0.4, hold: 5.2 },
-    xsta: { shape: 12, style: 3, sway: 0.3, pitch: 0.04, fit: [1.0, 1.04], caseBeats: 11, orbit: [1.9, 0.24], caseYaw: 0.45 },
-    jobscanner: { shape: 13, style: 0, spin: 0.05, pitch: 0.62, fit: [1.06, 1.0], caseBeats: 11, orbit: [1.1, 0.56] },
-    hotelops: { shape: 2, style: 3, spin: 0.16, pitch: 0.16, fit: [1.45, 1], caseBeats: 10 },
-    logistics: { shape: 3, style: 0, spin: 0.12, pitch: 0.3, roll: -0.41, caseBeats: 9 },
-    support: { shape: 14, style: 1, yaw: -0.22, pitch: 0.24, sway: 0.1, fit: [1.06, 1.06], caseBeats: 10, orbit: [1.08, 0.3], caseYaw: 0.42 },
-    fleet: { shape: 4, style: 2, yaw: -0.2, fit: [1.05, 1.7], gain: 0.85, drag: 0.5, caseBeats: 9, caseYaw: 0.3 },
-    assistants: { shape: 5, style: 1, sway: 0.45, pitch: 0.12, caseBeats: 11 },
-    sitevisit: { shape: 6, style: 3, spin: 0.1, pitch: 0.2, fit: [1.25, 1.1], caseBeats: 11 },
-    icontact: { shape: 7, style: 0, fit: [1.05, 1.05], drag: 0.35, caseBeats: 12, caseYaw: 0.35 },
-    turkic: { shape: 8, style: 1, spin: 0.14, pitch: 0.05, fit: [1.12, 1], caseBeats: 11 },
-    bricktrack: { shape: 9, style: 3, spin: 0.2, pitch: 0.32, fit: [1.45, 1], caseBeats: 11 },
-    kg: { shape: 10, style: 2, spin: 0.1, pitch: 0.15, fit: [1.12, 1.12], caseBeats: 13 },
+    xsta: { shape: 12, style: 3, sway: 0.3, pitch: 0.04, fit: [1.0, 1.04], orbit: [1.9, 0.24] },
+    jobscanner: { shape: 13, style: 0, spin: 0.05, pitch: 0.62, fit: [1.06, 1.0], orbit: [1.1, 0.56] },
+    hotelops: { shape: 2, style: 3, spin: 0.16, pitch: 0.16, fit: [1.45, 1] },
+    logistics: { shape: 3, style: 0, spin: 0.12, pitch: 0.3, roll: -0.41 },
+    support: { shape: 14, style: 1, yaw: -0.22, pitch: 0.24, sway: 0.1, fit: [1.06, 1.06], orbit: [1.08, 0.3] },
+    fleet: { shape: 4, style: 2, yaw: -0.2, fit: [1.05, 1.7], gain: 0.85, drag: 0.5 },
+    assistants: { shape: 5, style: 1, sway: 0.45, pitch: 0.12 },
+    sitevisit: { shape: 6, style: 3, spin: 0.1, pitch: 0.2, fit: [1.25, 1.1] },
+    icontact: { shape: 7, style: 0, fit: [1.05, 1.05], drag: 0.35 },
+    turkic: { shape: 8, style: 1, spin: 0.14, pitch: 0.05, fit: [1.12, 1] },
+    bricktrack: { shape: 9, style: 3, spin: 0.2, pitch: 0.32, fit: [1.45, 1] },
+    kg: { shape: 10, style: 2, spin: 0.1, pitch: 0.15, fit: [1.12, 1.12] },
     contact: { shape: 11, style: 0, sway: 0.16, gain: 0.42, region: [0, 0.5, 0.2, 0.19], regionP: [0, 0.46, 0.4, 0.17], drag: 0.5, hold: 6 }
   };
 
-  // A case study is filmed from its project's entry: the same shape on the other side of the
-  // screen, a little further away and turned, in the project's colours the other way round.
+  /* Each project's pipeline, the second scene of every project: its nodes ([x, y, kind, step,
+     name]: x -1..1, y about -0.6..0.6; kind 0 a source, 1 a model, 2 code, 3 a store, 4 a person,
+     5 a result; step: which of the case study's four steps lights it) and its links ([from, to],
+     lit with the node they lead to). bend: how much each link curves (0.14 if not given);
+     fence: the step at which a line round everything lights (nothing leaves). The steps' words
+     are in the page (each case study's list); these are only the pictures. */
+  var PIPE = {
+    xsta: { seed: 301, nodes: [[-0.92, 0.2, 0, 1, 'X posts'], [-0.5, -0.1, 1, 1, 'Claude'], [-0.06, 0.32, 1, 2, 'Chatterbox'], [-0.06, -0.48, 1, 3, 'Wan 2.1'], [0.36, -0.06, 2, 3, 'Remotion'], [0.7, 0.36, 4, 4, 'Telegram'], [0.93, -0.32, 5, 4, 'Instagram']],
+      edges: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [5, 6]] },
+    jobscanner: { seed: 302, nodes: [[-0.92, 0.22, 0, 1, 'Job boards'], [-0.56, -0.12, 2, 1, 'Adapters'], [-0.16, 0.3, 1, 2, 'E5 embeddings'], [0.08, -0.34, 2, 2, 'Visa gate'], [0.44, 0.12, 1, 3, 'Claude'], [0.72, -0.36, 5, 4, 'CV + letter'], [0.94, 0.32, 4, 4, 'Person']],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]] },
+    hotelops: { seed: 303, nodes: [[-0.92, 0.34, 0, 1, 'Oracle OPERA'], [-0.92, -0.22, 0, 1, 'Devices'], [-0.5, 0.06, 2, 1, 'Adapters'], [-0.06, 0.06, 2, 2, 'Rules engine'], [0.4, 0.38, 5, 2, 'Incidents'], [0.4, -0.28, 5, 2, 'Tasks'], [0.9, 0.06, 4, 3, '4 roles'], [-0.5, -0.54, 2, 4, 'Simulator']],
+      edges: [[0, 2], [1, 2], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [7, 1]] },
+    logistics: { seed: 304, nodes: [[-0.92, 0.44, 0, 1, 'Evergreen'], [-0.92, 0.02, 0, 1, 'Hapag-Lloyd'], [-0.92, -0.4, 0, 1, 'ShipsGo'], [-0.42, 0.02, 2, 2, 'Adapters'], [0.08, 0.14, 3, 2, 'Shipment model'], [-0.06, -0.46, 2, 3, 'Sync · retries'], [0.66, 0.42, 5, 4, 'Alerts'], [0.74, -0.24, 1, 4, 'AI features']],
+      edges: [[0, 3], [1, 3], [2, 3], [5, 3], [3, 4], [4, 6], [4, 7]] },
+    support: { seed: 305, fence: 2, nodes: [[-0.92, 0.12, 0, 1, 'Mail server'], [-0.52, 0.12, 2, 1, 'Python sync'], [-0.06, 0.12, 1, 2, 'Ollama, on-prem'], [-0.32, -0.42, 3, 2, 'Database'], [0.2, -0.42, 3, 2, 'Source code'], [0.42, 0.4, 4, 3, 'Engineer'], [0.92, 0.4, 5, 3, 'Reply'], [0.72, -0.22, 2, 4, 'Board']],
+      edges: [[0, 1], [1, 2], [3, 2], [4, 2], [2, 5], [5, 6], [5, 7]] },
+    fleet: { seed: 306, nodes: [[-0.92, 0.22, 4, 1, 'Sales team'], [-0.5, 0.22, 2, 1, 'Web platform'], [-0.08, 0.0, 2, 2, 'Concurrency'], [0.34, 0.32, 2, 2, 'Parallel work'], [0.34, -0.32, 3, 2, 'SQL Server'], [-0.1, -0.5, 1, 3, 'Monitoring'], [0.88, 0.0, 5, 4, 'Reports']],
+      edges: [[0, 1], [1, 2], [2, 3], [2, 4], [3, 6], [4, 6], [3, 5]] },
+    assistants: { seed: 307, nodes: [[-0.92, 0.34, 4, 1, 'Employees'], [-0.4, 0.34, 1, 1, 'Assistant'], [0.12, 0.34, 1, 1, 'LLM backend'], [0.64, 0.42, 5, 2, 'Answers'], [-0.92, -0.06, 4, 3, 'New colleagues'], [-0.6, -0.46, 0, 4, 'Excel files'], [0.02, -0.38, 1, 4, 'AI analysis'], [0.62, -0.38, 5, 4, 'Sales insights']],
+      edges: [[0, 1], [1, 2], [2, 3], [4, 1], [5, 6], [6, 7]] },
+    sitevisit: { seed: 308, nodes: [[-0.92, 0.32, 0, 1, 'Photos'], [-0.92, -0.22, 0, 1, 'Conversation'], [-0.46, 0.05, 1, 2, 'Gemini'], [-0.02, 0.05, 3, 2, 'Facts'], [0.36, 0.4, 2, 3, 'Schema checks'], [0.42, -0.3, 2, 4, 'Rules in code'], [0.9, 0.05, 5, 4, 'Checklist']],
+      edges: [[0, 2], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]] },
+    icontact: { seed: 309, fence: 4, nodes: [[-0.92, 0.0, 0, 1, 'Webcam'], [-0.5, 0.32, 1, 1, 'MediaPipe'], [-0.12, 0.0, 2, 1, 'Eyes, gaze'], [0.24, 0.34, 1, 2, 'ONNX model'], [0.5, -0.3, 2, 3, 'Virtual camera'], [0.92, 0.12, 5, 3, 'Meeting app']],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]] },
+    turkic: { seed: 310, nodes: [[-0.92, 0.0, 2, 1, 'main'], [-0.4, 0.56, 0, 1, 'Oghur'], [-0.4, 0.28, 0, 1, 'Oghuz'], [-0.4, 0.0, 0, 1, 'Kipchak'], [-0.4, -0.28, 0, 1, 'Karluk'], [-0.4, -0.56, 0, 1, 'Siberian'], [0.16, -0.16, 2, 2, 'Merge'], [0.6, 0.2, 5, 3, 'Turkic States'], [0.92, -0.42, 3, 4, 'Historical-Date']],
+      edges: [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [3, 6], [4, 6], [2, 7], [6, 7], [7, 8]], bend: [0.06, 0.06, 0.04, 0.06, 0.06] },
+    bricktrack: { seed: 311, nodes: [[-0.92, 0.36, 0, 1, 'Instructions'], [-0.5, 0.36, 2, 1, 'OpenCV'], [-0.08, 0.36, 3, 1, 'Step images'], [-0.92, -0.3, 0, 2, 'Build photo'], [-0.08, -0.22, 1, 2, 'Vision model'], [0.42, 0.04, 5, 3, 'Current step'], [0.9, 0.04, 5, 3, 'Next pieces'], [0.42, -0.5, 3, 4, 'Labeled photos']],
+      edges: [[0, 1], [1, 2], [2, 4], [3, 4], [4, 5], [5, 6], [7, 4]] },
+    kg: { seed: 312, nodes: [[-0.92, 0.0, 0, 1, 'arXiv papers'], [-0.54, 0.0, 2, 1, 'Ingestion'], [-0.12, 0.34, 3, 1, 'Neo4j graphs'], [-0.12, -0.34, 3, 2, 'Vector search'], [0.34, 0.0, 1, 3, 'RAG layer'], [0.88, 0.0, 5, 3, 'Answers'], [0.6, -0.46, 2, 4, 'Relevance, latency']],
+      edges: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [4, 6]] }
+  };
+  var PIPE_AT = 15, pipeIds = Object.keys(PIPE);
+  pipeIds.forEach(function (id, j) { if (FILM[id]) FILM[id].pipe = PIPE_AT + j; });
+  // A case study is filmed as its project's pipeline, on the other side of the screen, facing
+  // the camera, in the project's colours the other way round. The particles glide over from the
+  // project's shape into the diagram.
   function caseFilm(f) {
-    var o = {}, fit = f.fit || [1, 1];
+    var o = {};
     for (var key in f) o[key] = f[key];
     o.style = 5; o.hold = 0;
-    o.yaw = (f.yaw || 0) + (f.caseYaw == null ? 0.55 : f.caseYaw);
-    o.pitch = (f.pitch || 0) + 0.08;
-    o.fit = [fit[0] * 1.14, fit[1] * 1.14];
-    o.regionP = [0, 0.52, 0.66, 0.23];
+    o.shape = f.pipe; o.yaw = 0.14; o.pitch = 0.06; o.roll = 0; o.spin = 0; o.sway = 0.05; o.drag = 0.2; o.gain = 1;
+    o.fit = [1.02, 1.02];
+    o.region = [-0.43, 0.01, 0.47, 0.72]; o.regionP = [0, 0.33, 0.94, 0.3];
     return o;
   }
   var num = 0;
@@ -230,7 +267,7 @@
   var E = null, lite = /[?&]lite\b/.test(location.search);
   if (!lite && gsap && W.Engine && W.Shapes) {
     E = W.Engine.create(d.getElementById('stage'), {
-      N: MOBILE ? 49152 : 98304, layers: 15, count: MOBILE ? 32768 : 65536,
+      N: MOBILE ? 49152 : 98304, layers: PIPE_AT + pipeIds.length, count: MOBILE ? 32768 : 65536,
       maxDpr: 2, maxPixels: MOBILE ? 1.5e6 : 2.6e6
     });
   }
@@ -257,6 +294,8 @@
     function (N) { return Shapes.radar(N); },
     function (N) { return Shapes.support(N); }
   ];
+  // the pipelines, from layer PIPE_AT on
+  pipeIds.forEach(function (id) { GEN.push(function (N) { return Shapes.pipe(N, PIPE[id]); }); });
   var ready = [], boxes = [], namePortrait = PORTRAIT;
   function ensure(i) {
     if (ready[i]) return;
@@ -334,10 +373,10 @@
   /* ---------- the spotlight: the stack's names, one per beat, big in the middle ---------- */
   var spot = d.createElement('div');
   spot.className = 'spot'; spot.setAttribute('aria-hidden', 'true');
-  spot.innerHTML = '<i class="spot-veil"></i><p class="spot-k"><span>Tech stack</span><b></b></p><b class="spot-w"></b><b class="spot-w"></b><i class="spot-line"></i>';
+  spot.innerHTML = '<i class="spot-veil"></i><p class="spot-k"><span>Built with</span><b></b></p><b class="spot-w spot-t">Built with:</b><b class="spot-w"></b><b class="spot-w"></b><i class="spot-line"></i>';
   orbitsBox.parentNode.insertBefore(spot, orbitsBox.nextSibling);
   var spotVeil = spot.querySelector('.spot-veil'), spotK = spot.querySelector('.spot-k'), spotCount = spotK.querySelector('b');
-  var spotLine = spot.querySelector('.spot-line'), spotW = [].slice.call(spot.querySelectorAll('.spot-w'));
+  var spotLine = spot.querySelector('.spot-line'), spotT = spot.querySelector('.spot-t'), spotW = [].slice.call(spot.querySelectorAll('.spot-w:not(.spot-t)'));
   spotW.forEach(function (w) { w.L = null; });
   // Each name's size: as big as fits (wide names smaller), measured once per layout.
   function measureSpot(c) {
@@ -350,6 +389,9 @@
       var wd = w.offsetWidth || 1, fs = Math.min(base, base * VW * 0.84 / wd);
       L.fs = fs; L.sh = w.offsetHeight * fs / base;
     });
+    // "Built with:" before them, a little smaller than a name
+    w.textContent = spotT.textContent;
+    spotT.fs = Math.min(base * 0.82, base * VW * 0.8 / (w.offsetWidth || 1)); spotT.sh = w.offsetHeight * spotT.fs / base;
     w.textContent = ''; w.style.visibility = ''; w.style.fontSize = ''; spot.style.display = '';
   }
 
@@ -372,9 +414,10 @@
     var y = W.scrollY;
     tops = sections.map(function (s) { return s.getBoundingClientRect().top + y; });
     if (wasPortrait !== PORTRAIT && ready[1]) { ready[1] = false; ensure(1); }
-    CH.forEach(function (c) { c.expo = null; shapeVars(c); });
+    CH.forEach(function (c) { c.expo = null; shapeVars(c); if (c.pn) c.pn.forEach(function (L) { L.w = 0; }); });
     measureOrbits();
     titleWord.measure();
+    if (typeof placeHint === 'function') placeHint();
   }
   // Tell the CSS where a chapter's shape is on screen, so the text can sit around it.
   function shapeVars(c) {
@@ -449,20 +492,10 @@
     tl.fromTo(o, { v: 0 }, { v: to, duration: dur, ease: 'power2.out', onUpdate: fmt, onStart: fmt }, at);
   }
   // A case study comes in behind the light: everything slides along with it (left to right) and
-  // comes into focus, the rail draws down, and the steps follow one after another. It leaves like
-  // a project does.
+  // comes into focus; the steps inside change by themselves (caseFrame). It leaves like a project.
   function caseTimeline(ch, tl) {
-    var fr = ch.frame, k = fr.querySelector('.cs-k'), title = fr.querySelector('.cs-title'), ol = fr.querySelector('.cs-steps');
-    var lis = ol ? [].slice.call(ol.children) : [], tail = [fr.querySelector('.cs-kpis'), fr.querySelector('.cs-cta')].filter(Boolean);
-    if (k) tl.fromTo(k, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.16, ease: 'power3.out' }, 0.06);
-    if (title) {
-      var st = W.SplitText.create(title, { type: 'words', wordsClass: 'w' }); splits.push(st);
-      tl.fromTo(st.words, { opacity: 0, x: -30, filter: 'blur(8px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.15, stagger: { amount: 0.1 }, ease: 'power3.out' }, 0.09);
-    }
-    if (ol) tl.fromTo(ol, { '--rail': 0 }, { '--rail': 1, duration: 0.26, ease: 'power2.inOut' }, 0.13);
-    if (lis.length) tl.fromTo(lis, { opacity: 0, x: -44 }, { opacity: 1, x: 0, duration: 0.15, stagger: 0.032, ease: 'power3.out' }, 0.16);
-    if (tail.length) tl.fromTo(tail, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.15, stagger: 0.04, ease: 'power3.out' }, 0.3);
-    var all = [k, title, ol].concat(tail).filter(Boolean);
+    var fr = ch.frame, all = ['.cs-k', '.cs-flow', '.cs-steps', '.cs-kpis', '.cs-cta'].map(function (q) { return fr.querySelector(q); }).filter(Boolean);
+    tl.fromTo(all, { opacity: 0, x: -40, filter: 'blur(6px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.16, stagger: 0.03, ease: 'power3.out' }, 0.06);
     tl.to(all, { opacity: 0, y: -22, duration: 0.13, stagger: 0.018, ease: 'power2.in' }, 0.56);
   }
   function buildTimelines() {
@@ -526,17 +559,20 @@
 
   /* ---------- scrolling ---------- */
   var lenis = null, F = 0, Fv = 0, jump = null, playing = false, hold = 0, gliding = false, introOn = false, introTL = null;
-  var GLIDE = 2.2, GLIDE_CASE = 1.8, BEAT = 0.6, SPOT_AT = 7 * BEAT, scrollTween = null, START = [], acc = 0;
+  var GLIDE = 2.2, GLIDE_CASE = 1.8, BEAT = 0.6, SPOT_AT = 8 * BEAT, PROJ_BEATS = 32, scrollTween = null, START = [], acc = 0;
   // How long the reel rests on chapter k when it plays by itself, how long it then takes to move
   // on, and when each chapter starts. The score is 100 BPM, a beat is 0.6 s, and the cut into a
-  // project lands 1.42 s into the glide (0.78 s before it ends). From that cut: the stack's names
-  // land on beats 7, 8, 9 ... (one per name); the turn to the case study takes three beats; the
-  // case study runs for caseBeats beats, which ends on the next project's cut.
+  // project lands 1.42 s into the glide (0.78 s before it ends). From that cut: "Built with:"
+  // lands on beat 7 and the stack's names on beats 8, 9, 10 ... (one per name); the turn to the
+  // pipeline takes three beats; the pipeline gets the rest of the project's 32 beats (eight bars,
+  // one section of the score), which ends on the next project's cut.
+  function names(c) { return c && c.orbit ? c.orbit.labels.length : 0; }
+  function caseBeats(c) { return PROJ_BEATS - 11 - names(c.proj); }
   function holdOf(k) {
     var c = CH[clamp(k, 0, n - 1)];
     if (c.film.hold) return c.film.hold;
-    if (c.caseCh) return SPOT_AT + (c.orbit ? c.orbit.labels.length : 0) * BEAT - 0.78;
-    if (c.isCase) return (c.proj.film.caseBeats || 10) * BEAT - 1.42;
+    if (c.caseCh) return SPOT_AT + names(c) * BEAT - 0.78;
+    if (c.isCase) return caseBeats(c) * BEAT - 1.42;
     return 5.6;
   }
   function glideOf(k) { return CH[clamp(k, 0, n - 1)].caseCh ? GLIDE_CASE : GLIDE; }
@@ -652,7 +688,8 @@
 
   /* ---------- playing ---------- */
   var playBtns = [].slice.call(d.querySelectorAll('[data-play]')), playClock = 0;
-  function setPlaying(v) {
+  // (quiet: the caller moves the clock itself, then brings the music into step)
+  function setPlaying(v, quiet) {
     if (v === playing) return;
     playing = v;
     html.classList.toggle('playing', v);
@@ -662,7 +699,15 @@
       hold = 0;
       if (Fv > n - 1.02) go(0, { instant: true });
       playClock = clockNow();
+      if (!quiet) syncScore();
     }
+  }
+  // Bring the score to the reel's clock (a short crossfade on the beat), and the clock to the
+  // score: the beat is kept by moving the reel up to half a beat. Returns that move.
+  function syncScore() {
+    var eps = Sound.sync ? Sound.sync() : 0;
+    playClock += eps;
+    return eps;
   }
   function stopPlay() { if (playing) setPlaying(false); }
   playBtns.forEach(function (b) { b.addEventListener('click', function () { setPlaying(!playing); }); });
@@ -671,18 +716,20 @@
   var exploreBtn = d.querySelector('[data-explore]'), LEAD = 0.58;
   if (exploreBtn) exploreBtn.addEventListener('click', function (e) {
     e.preventDefault();
-    if (Sound.supported && !Sound.on) toggleSound(true);
-    if (!playing) setPlaying(true);
+    if (Sound.supported && !(Sound.on && !Sound.blocked)) toggleSound(true);
+    var was = playing;
+    if (!playing) setPlaying(true, true);
     if (Math.round(Fv) === 0 && !jump && !gliding) {
       hold = holdOf(0) - LEAD; playClock = clockNow();
+      var eps = syncScore();
       // if the recording takes a moment to get ready, start it that much further in, so its
       // peak still lands on the cut
       var t0 = performance.now();
       Sound.ready('riser').then(function () {
         var late = (performance.now() - t0) / 1000;
-        if (playing && Math.round(Fv) === 0 && late < 1.4) Sound.riser({ offset: late });
+        if (playing && Math.round(Fv) === 0 && late < 1.4) Sound.riser({ offset: late + eps });
       });
-    }
+    } else if (!was) syncScore();
   });
   // Any scrolling by hand takes over from the autoplay (and from a glide in progress).
   ['wheel', 'touchstart'].forEach(function (ev) {
@@ -695,13 +742,35 @@
   });
 
   /* ---------- sound ---------- */
-  var soundBtn = d.querySelector('.top-sound');
+  // The music is on from the start (see start()); where the browser holds it back until the first
+  // click, tap or key press, a hint by the sound button says so. Turning it off is remembered.
+  var soundBtn = d.querySelector('.top-sound'), soundHint = d.querySelector('.sound-hint');
+  function soundUI() {
+    var out = Sound.on && !Sound.blocked;
+    html.classList.toggle('sound', !!out);
+    html.classList.toggle('sound-wait', !!(Sound.on && Sound.blocked));
+    if (soundBtn) soundBtn.setAttribute('aria-pressed', out ? 'true' : 'false');
+  }
+  Sound.onstate = soundUI;
   function toggleSound(want) {
     if (!Sound.supported) return;
-    want = want == null ? !Sound.on : want;
+    want = want == null ? !(Sound.on && !Sound.blocked) : want;
     Sound.enable(want);
-    html.classList.toggle('sound', want);
-    if (soundBtn) soundBtn.setAttribute('aria-pressed', want ? 'true' : 'false');
+    try { W.localStorage.setItem('reel-sound', want ? 'on' : 'off'); } catch (e) { /* private mode */ }
+    soundUI();
+  }
+  function autoSound() {
+    var pref = null;
+    try { pref = W.localStorage.getItem('reel-sound'); } catch (e) { /* private mode */ }
+    if (!Sound.supported || !Sound.autostart || pref === 'off' || (navigator.connection && navigator.connection.saveData)) return;
+    Sound.autostart();
+    soundUI();
+  }
+  // where the hint points: under the sound button
+  function placeHint() {
+    if (!soundBtn || !soundHint) return;
+    var r = soundBtn.getBoundingClientRect();
+    if (r.width) html.style.setProperty('--hint-r', (VW - r.left - r.width / 2).toFixed(0) + 'px');
   }
   if (soundBtn) { if (!Sound.supported) soundBtn.hidden = true; soundBtn.addEventListener('click', function () { toggleSound(); }); }
   // Fetch the recordings once the intro is over, so Explore can start them without a wait.
@@ -724,6 +793,8 @@
     return START[k] + (f > 0.001 && k < n - 1 ? holdOf(k) + f * glideOf(k) : Math.min(hold, holdOf(k)));
   }
   Sound.clock = function () { return (playing ? playClock : filmTime) + SCORE_AT; };
+  var fresh = true;
+  Sound.landing = function () { return fresh; };
   function updateClock(dt) {
     var cur = Math.round(Fv);
     filmTime = clockNow();
@@ -836,7 +907,7 @@
     if (Sound.on && !gliding && !jump) Sound.tick({ gain: 0.12, rate: 0.9 + j * 0.07 });
   }
   // Where a chapter's shape is on screen and how big a ring fits around it, clear of the text.
-  var gA = {}, gB = {};
+  var gA = {};
   function ringGeom(ch, o, out) {
     var f = ch.film, r = region(ch), s = fitScale(ch, r), box = boxes[f.shape] || [1, 1], shape = f.orbit || [1.12, 0.28];
     op[0] = r[0] * HW; op[1] = r[1] * HH; op[2] = 0; px(E.project(op, oc));
@@ -869,16 +940,14 @@
         continue;
       }
       // (the ring starts on the cut, which lands on a beat: keep the spotlight's names on the beat too)
-      if (o.t0 < 0) { o.t0 = now + toBeat(BEAT / 2); o.spun = -1; o.labels.forEach(function (L) { L.landed = false; L.hide = 0; L.el.classList.remove('lit'); }); }
+      if (o.t0 < 0) { o.t0 = now + toBeat(BEAT / 2); o.spun = -1; o.titled = false; o.labels.forEach(function (L) { L.landed = false; L.hide = 0; L.el.classList.remove('lit'); }); }
       if (!o.on) { o.on = true; o.el.style.display = ''; }
-      // the ring goes with the shape when it glides over to the case study
-      var g = !b ? 0 : jump ? (jump.a === b || jump.b === b ? 1 : 0) : clamp((Fv - i - 0.1) / 0.8, 0, 1);
-      g = g * g * (3 - 2 * g);
+      // the ring stays with the project: when the turn to the pipeline begins, its names fly
+      // outwards and fade (the pipeline shows them again, as its nodes)
+      var g = !b ? 0 : jump ? (jump.a === b || jump.b === b ? 1 : 0) : clamp((Fv - i - 0.04) / 0.4, 0, 1);
       ringGeom(c, o, gA);
-      if (g > 0) ringGeom(b, o, gB);
-      var cx = g > 0 ? lerp(gA.cx, gB.cx, g) : gA.cx, cy = g > 0 ? lerp(gA.cy, gB.cy, g) : gA.cy;
-      var rx = g > 0 ? lerp(gA.rx, gB.rx, g) : gA.rx, ry = g > 0 ? lerp(gA.ry, gB.ry, g) : gA.ry;
-      var f = c.film, out = clamp((dist - 0.12) / 0.3, 0, 1), age = now - o.t0;
+      var cx = gA.cx, cy = gA.cy, rx = gA.rx, ry = gA.ry;
+      var f = c.film, out = Math.max(clamp((dist - 0.12) / 0.3, 0, 1), g * g * (3 - 2 * g)), age = now - o.t0;
       var spin = REDUCE ? 0 : t * 0.14 + dragYaw * (f.drag == null ? 1 : f.drag);
       var draw = REDUCE ? 1 : 1 - Math.pow(1 - clamp(age / 0.9, 0, 1), 3), grow = 1 + out * 0.4;
       var gx = rx * grow, gy = ry * grow;
@@ -929,7 +998,7 @@
     var target = 0, cnt = 0, start = 0, o = null;
     if (c) {
       o = c.orbit; cnt = o.labels.length; start = o.t0 + SPOT_AT;
-      if (now > start - SP_IN - 0.25 && now < start + (cnt - 1) * BEAT + SP_HOLD + SP_OUT * 0.6) target = fade;
+      if (now > start - BEAT - SP_IN - 0.25 && now < start + (cnt - 1) * BEAT + SP_HOLD + SP_OUT * 0.6) target = fade;
       if (spotTint !== c) { spotTint = c; spot.style.setProperty('--c1', c.el.style.getPropertyValue('--c1')); spot.style.setProperty('--c2', c.el.style.getPropertyValue('--c2')); }
     }
     spotDim += (target - spotDim) * (1 - Math.exp(-dt * (target > spotDim ? 9 : 5)));
@@ -959,8 +1028,9 @@
       }
     }
     for (var w = 0; w < 2; w++) drawWord(spotW[w], shown[w], fade);
-    // the label above the names ("Tech stack 03 / 07") and a line that draws out under each one
-    spotK.style.opacity = (spotDim * fade).toFixed(3);
+    drawTitle(c, o, start, now, fade);
+    // the label above the names ("Built with 03 / 07") and a line that draws out under each one
+    spotK.style.opacity = latest >= 0 ? (spotDim * fade).toFixed(3) : 0;
     var cur = c ? o.labels[Math.max(0, latest)] : null, lp = latest >= 0 ? now - (start + latest * BEAT) : -1;
     if (cur) {
       var cnt2 = pad2(Math.max(0, latest) + 1) + ' / ' + pad2(cnt);
@@ -969,6 +1039,29 @@
       spotLine.style.transform = 'translate3d(0,' + (VH / 2 + cur.sh * 0.5 + 14).toFixed(1) + 'px,0) scaleX(' + (1 - Math.pow(1 - clamp(lp / 0.3, 0, 1), 3)).toFixed(3) + ')';
       spotLine.style.opacity = (spotDim * fade * (1 - 0.7 * clamp((lp - 0.3) / 0.3, 0, 1))).toFixed(3);
     } else spotLine.style.opacity = 0;
+  }
+  // "Built with:" lands one beat before the first name, then rises and shrinks into the label
+  // above the names as the first one comes in.
+  function drawTitle(c, o, start, now, fade) {
+    var w = spotT, tph = c ? now - (start - BEAT) : -9;
+    if (!c || fade <= 0 || tph < -SP_IN || tph >= BEAT) { if (w.on) { w.on = false; w.style.opacity = 0; } return; }
+    if (!w.on) { w.on = true; w.style.fontSize = (w.fs || 80) + 'px'; }
+    var y = VH / 2, sc = 1, op = 1, blur = 0, out = BEAT - SP_IN;
+    if (tph < 0) {
+      var u = clamp((tph + SP_IN) / SP_IN, 0, 1), e = 1 - Math.pow(1 - u, 3);
+      y = VH / 2 + 70 * (1 - e); sc = lerp(0.62, 1, e); op = clamp(u * 2.5, 0, 1); blur = (1 - e) * 10;
+    } else if (tph < out) sc = 1 + tph * 0.1;
+    else {
+      var v = clamp((tph - out) / SP_IN, 0, 1), e2 = v * v, L = o.labels[0];
+      y = lerp(VH / 2, VH / 2 - (L && L.sh ? L.sh : 120) * 0.62 - 26, e2); sc = lerp(1 + out * 0.1, 0.16, e2); op = 1 - v;
+    }
+    if (tph >= 0 && !o.titled) {
+      o.titled = true;
+      if (fade > 0.5 && tph < 0.15) { kick = 0.7; if (Sound.on) Sound.tick({ gain: 0.2, rate: 0.7 }); }
+    }
+    w.style.transform = 'translate3d(' + (VW / 2).toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) translate(-50%,-50%) scale(' + sc.toFixed(4) + ')';
+    w.style.opacity = (op * fade).toFixed(3);
+    w.style.filter = blur > 0.05 ? 'blur(' + blur.toFixed(2) + 'px)' : '';
   }
   function drawWord(w, s, fade) {
     if (!s || fade <= 0) { if (w.on) { w.on = false; w.style.opacity = 0; } return; }
@@ -990,43 +1083,149 @@
     w.style.opacity = (op * fade).toFixed(3);
   }
 
-  /* ---------- the case study's steps ---------- */
-  // When a case study comes to rest, its steps light up one after another, two beats apart: the
-  // light runs down the rail and the next step lights as it gets there, on the beat. Then they
-  // all stay lit.
-  var STEP = 2 * BEAT, ZAP = 0.34;
-  function segs(c, el) {
-    for (var j = 0; j < c.lis.length; j++) {
-      var u = clamp((el - (j + 1) * STEP + ZAP) / ZAP, 0, 1), v = +(u * u).toFixed(3);
-      if (c.segV[j] !== v) { c.segV[j] = v; c.lis[j].style.setProperty('--seg', v); }
-    }
+  /* ---------- the case study: the pipeline, one step at a time ---------- */
+  // When a case study comes to rest, its pipeline lights up step by step, on the beat: the step's
+  // nodes and the links into them light (uPipe in the shader) and their names appear, while one
+  // keyword and one short sentence come in for it and the last ones leave. A rail of the steps'
+  // keywords shows where in the flow it is, and the numbers come with the last step. While the
+  // reel plays, the steps share out the beats the case study has; scrolled to by hand, each step
+  // gets five beats, then the whole flow stays lit and the rail's keywords show a step again.
+  function caseInit(c) {
+    var fr = c.frame;
+    c.ol = fr.querySelector('.cs-steps');
+    if (!c.ol) return;
+    c.lis = [].slice.call(c.ol.children); c.cnt = c.lis.length;
+    c.act = 0; c.lit = -1; c.pipeV = 0; c.runT = null; c.pick = -1; c.done = false;
+    var flow = d.createElement('div');
+    flow.className = 'cs-flow'; flow.setAttribute('aria-hidden', 'true');
+    c.flowB = c.lis.map(function (li, j) {
+      var b = d.createElement('button'), key = li.querySelector('b');
+      b.type = 'button'; b.tabIndex = -1;
+      b.innerHTML = '<i></i><span></span>';
+      b.lastChild.textContent = key ? key.textContent : pad2(j + 1);
+      b.addEventListener('click', function () { stopPlay(); c.pick = j; Sound.tick({ gain: 0.12, rate: 1.2 + j * 0.1 }); });
+      flow.appendChild(b);
+      return b;
+    });
+    c.ol.parentNode.insertBefore(flow, c.ol);
+    // each step: its number, and its sentence word by word (a number, marked <strong> in the
+    // page, stays one piece and stands out)
+    c.lis.forEach(function (li, j) {
+      var num = d.createElement('i'), say = li.querySelector('span'), q = 0;
+      num.className = 'cs-n'; num.setAttribute('aria-hidden', 'true');
+      num.innerHTML = '<b></b><em></em>';
+      num.firstChild.textContent = pad2(j + 1); num.lastChild.textContent = ' / ' + pad2(c.cnt);
+      li.insertBefore(num, li.firstChild);
+      if (!say) return;
+      var parts = [].slice.call(say.childNodes);
+      say.textContent = '';
+      parts.forEach(function (nd) {
+        if (nd.nodeType !== 1) {
+          // (split at plain spaces only: a no-break space keeps two words together)
+          nd.textContent.split(/([ \t\r\n]+)/).forEach(function (w) {
+            if (!w) return;
+            if (/^[ \t\r\n]+$/.test(w)) { if (say.lastChild) say.appendChild(d.createTextNode(' ')); return; }
+            var s = d.createElement('span'); s.className = 'w'; s.style.setProperty('--wi', q++); s.textContent = w; say.appendChild(s);
+          });
+        } else {
+          var s2 = d.createElement('span'); s2.className = 'w n'; s2.style.setProperty('--wi', q++); s2.appendChild(nd); say.appendChild(s2);
+        }
+      });
+    });
+    showStep(c, 0, false);
   }
-  function caseFrame(now) {
+  function showStep(c, act, done) {
+    c.lis.forEach(function (li, j) { li.classList.toggle('on', j === act); li.classList.toggle('past', j !== act && (j < act || done)); });
+    c.flowB.forEach(function (b, j) { b.classList.toggle('on', j === act && !done); b.classList.toggle('past', j < act || done); });
+    c.frame.classList.toggle('fin', act === c.cnt - 1 || done);
+  }
+  function caseReset(c) {
+    c.runT = null; c.lit = -1; c.pick = -1; c.pipeV = 0; c.done = false;
+    if (c.act !== 0 || c.wasDone) { c.act = 0; c.wasDone = false; showStep(c, 0, false); }
+  }
+  function caseFrame(now, dt) {
     for (var i = 0; i < n; i++) {
       var c = CH[i];
-      if (!c.isCase) continue;
-      if (!c.ol) { c.ol = c.frame.querySelector('.cs-steps'); c.lis = [].slice.call(c.ol.children); c.act = -2; c.segV = []; segs(c, REDUCE ? 99 : -1); }
-      if (REDUCE) { if (c.act !== 99) { c.act = 99; c.ol.classList.add('done'); } continue; }
-      var at = !jump && !introOn && Math.abs(Fv - i) < 0.1;
+      if (!c.isCase || !c.lis) continue;
+      if (REDUCE) { c.pipeV = c.cnt + 1; continue; }
+      var away = Math.abs(Fv - i), at = !jump && !introOn && away < 0.1;
       if (!at) {
-        if (c.runT != null && Math.abs(Fv - i) > 0.45) {
-          c.runT = null; c.act = -2; segs(c, -1);
-          c.ol.classList.remove('run', 'done');
-          c.lis.forEach(function (li) { li.classList.remove('on', 'past'); });
-        }
+        if (away > 0.98 && (c.runT != null || c.pipeV > 0)) caseReset(c);
         continue;
       }
-      // (while the reel plays, the first step waits for the next beat of the score)
-      if (c.runT == null) c.runT = now + toBeat(0.08);
-      var cnt = c.lis.length, el = now - c.runT;
+      // the steps keep the reel's clock while it plays (the case study begins at START[i]),
+      // and their own once it has been scrolled to by hand
+      if (c.runT == null) c.runT = now;
+      var el = playing ? playClock - START[i] : now - c.runT;
       if (el < 0) continue;
-      var act = Math.min(cnt, Math.floor(el / STEP));
-      segs(c, act >= cnt ? 99 : el);
-      if (act !== c.act) {
-        c.act = act;
-        c.ol.classList.toggle('run', act < cnt); c.ol.classList.toggle('done', act >= cnt);
-        c.lis.forEach(function (li, j) { li.classList.toggle('on', j === act); li.classList.toggle('past', j < act); });
-        if (act < cnt && Sound.on && !gliding) Sound.tick({ gain: 0.1, rate: 1.2 + act * 0.1 });
+      var len = (playing ? Math.max(2, Math.floor((caseBeats(c) - 4.87) / Math.max(1, c.cnt - 1))) : 5) * BEAT;
+      var act = c.pick >= 0 ? c.pick : Math.min(c.cnt - 1, Math.floor(el / len));
+      var done = c.pick < 0 && !playing && el >= c.cnt * len;
+      if (act !== c.act || done !== c.wasDone) { c.act = act; c.wasDone = done; showStep(c, act, done); }
+      if (act !== c.lit) {
+        c.lit = act;
+        if (Sound.on && !gliding) Sound.tick({ gain: 0.14, rate: 1.1 + act * 0.12 });
+      }
+      // the light: step s is lit through when uPipe reaches s, and is the current one while uPipe
+      // is s (between, it hands over); after the last step all of it stays lit
+      var target = done ? c.cnt + 1 : act + 1;
+      c.pipeV += (target - c.pipeV) * (1 - Math.exp(-dt * (target > c.pipeV ? 9 : 5)));
+      if (Math.abs(target - c.pipeV) < 1e-3) c.pipeV = target;
+    }
+  }
+
+  /* ---------- the pipeline's names (DOM; placed each frame by pipeFrame) ---------- */
+  // Each node's name sits under it once its step has lit, brighter while it is the current step
+  // (phones show only the current step's names: there is no room for all of them).
+  var pipesBox = d.createElement('div');
+  pipesBox.className = 'pipes'; pipesBox.setAttribute('aria-hidden', 'true');
+  stage.parentNode.insertBefore(pipesBox, orbitsBox);
+  CH.forEach(function (c) {
+    var spec = c.isCase && c.proj && PIPE[c.proj.id];
+    if (!spec) return;
+    var box = d.createElement('div');
+    box.className = 'pipe-labels'; box.style.display = 'none';
+    // (a case study is lit in its project's colours the other way round)
+    box.style.setProperty('--c1', c.el.style.getPropertyValue('--c2'));
+    box.style.setProperty('--c2', c.el.style.getPropertyValue('--c1'));
+    c.pn = spec.nodes.map(function (nd) {
+      var el = d.createElement('span');
+      el.className = 'pn'; el.textContent = nd[4]; box.appendChild(el);
+      return { el: el, x: nd[0], y: nd[1], st: nd[3], r: nd[2] === 1 ? 0.105 : 0.082, w: 0, lit: false };
+    });
+    pipesBox.appendChild(box);
+    c.pnBox = box; c.pnOn = false;
+  });
+  CH.forEach(function (c) { if (c.isCase) caseInit(c); });
+  var pw = [0, 0, 0], pq = [0, 0], curA = null, curB = null, curM = 0;
+  function toWorld(m, x, y, z, out) {
+    out[0] = m[0] * x + m[4] * y + m[8] * z + m[12];
+    out[1] = m[1] * x + m[5] * y + m[9] * z + m[13];
+    out[2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+    return out;
+  }
+  function pipeFrame() {
+    for (var i = 0; i < n; i++) {
+      var c = CH[i];
+      if (!c.pn) continue;
+      var vis = 0, m = null;
+      if (!introOn && ready[c.film.shape]) {
+        if (curA === c) { vis = 1 - clamp(curM / 0.25, 0, 1); m = E.mA; }
+        else if (curB === c) { vis = clamp((curM - 0.8) / 0.2, 0, 1); m = E.mB; }
+      }
+      if (vis <= 0.002) { if (c.pnOn) { c.pnOn = false; c.pnBox.style.display = 'none'; } continue; }
+      if (!c.pnOn) { c.pnOn = true; c.pnBox.style.display = ''; }
+      for (var j = 0; j < c.pn.length; j++) {
+        var L = c.pn[j], on = clamp(c.pipeV - L.st + 1, 0, 1), cur = on * (1 - clamp(c.pipeV - L.st, 0, 1));
+        var a = vis * on * (PORTRAIT ? cur : 0.6 + 0.4 * cur);
+        if (on > 0.5 !== L.lit) { L.lit = on > 0.5; L.el.classList.toggle('lit', L.lit); }
+        L.el.classList.toggle('cur', cur > 0.5);
+        if (a < 0.003) { if (L.a !== 0) { L.a = 0; L.el.style.opacity = 0; } continue; }
+        if (!L.w) L.w = L.el.offsetWidth;
+        px(E.project(toWorld(m, L.x, L.y - L.r * 1.5, 0.03, pw), pq));
+        var x = clamp(pq[0], L.w / 2 + 8, CW - L.w / 2 - 8);
+        L.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + pq[1].toFixed(1) + 'px,0) translate(-50%,0)';
+        L.a = a; L.el.style.opacity = a.toFixed(3);
       }
     }
   }
@@ -1097,6 +1296,7 @@
     }
     if (m <= 0) B = A;
     ensure(A.film.shape); ensure(B.film.shape);
+    curA = A; curB = B; curM = m;
     if (!ready[1]) ensure(1);
 
     // sounds and hits when a transition starts and lands
@@ -1188,6 +1388,9 @@
     P.aberr = REDUCE ? 0.0015 : 0.0022 + arc * K * 0.006 + FX.aberr + kick * 0.004;
     P.flash = FX.flash; mix3([1, 1, 1], col, 0.4, P.flashCol);
     S.bright = 0.55;
+    // how far the pipeline on screen (if any) has lit up
+    var pc = A.isCase ? A : B.isCase ? B : null;
+    S.pipe = pc ? pc.pipeV || 0 : 0;
 
     E.render(S);
 
@@ -1198,6 +1401,13 @@
     // autoplay: hold, then glide to the next chapter. The glides start on the reel's own clock
     // (START), not a hold counted from the last arrival, so a late frame here and there never adds
     // up over the reel and the cuts stay on the beat to the end.
+    // (with the music on, the music keeps the time: a late frame, or a slow device, would
+    // otherwise leave the cuts behind the beat; a gap of more than a few seconds is the score
+    // starting over, not a delay)
+    if (playing && Sound.on) {
+      var at = Sound.position, lag = at - SCORE_AT - playClock;
+      if (at >= 0 && Math.abs(lag) < 6) playClock += lag * Math.min(1, dt * 3);
+    }
     if (playing && !jump && !gliding && !introOn) {
       hold += dt;
       var hk = Math.round(Fv);
@@ -1210,10 +1420,12 @@
     if (!playing && !gliding && Math.abs(Fv - Math.round(Fv)) < 0.01) { /* resting */ }
 
     updateClock(dt);
+    if (fresh && (playing || jump || Fv > 0.5)) { fresh = false; if (Sound.release) Sound.release(); }
     var now = performance.now() / 1000;
     spotFrame(now, dt);
     orbitFrame(t, now);
-    caseFrame(now);
+    caseFrame(now, dt);
+    pipeFrame();
     sweepFrame();
 
     // remember where we are in the address bar once the film rests on a chapter
@@ -1278,6 +1490,7 @@
     measure();
     ensure(0); ensure(1); measure();
     buildTimelines();
+    autoSound();
     if (lenis) lenis.on('scroll', function () { /* read each frame */ });
     gsap.ticker.lagSmoothing(500, 33);
     gsap.ticker.add(tick);
