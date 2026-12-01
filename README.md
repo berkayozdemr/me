@@ -1,24 +1,37 @@
 # berkayozdemr.github.io/me
 
-Personal CV and portfolio site of Berkay Özdemir. Live at https://berkayozdemr.github.io/me/
+Berkay Özdemir's projects, told as a short interactive film. Live at https://berkayozdemr.github.io/me/
 
-Plain HTML, CSS and JavaScript, no libraries and no build step. GitHub Pages serves `main` from the repo root, so every push to `main` goes live in about a minute.
+Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves `main` from the repo root, so every push to `main` goes live in about a minute.
 
-## How the page works
-The page plays like a short commercial. A WebGL particle swarm sits behind the content and morphs into a new shape for each scene as you scroll: your name in the opening trailer, a ring for the numbers, then one shape per project (a 196-room hotel, a globe with shipping routes, "98%", a neural network, a house with solar panels, an eye, a git tree, a brick, a knowledge graph), and "LET'S TALK" at the end.
+## How the film works
+The page is a stack of chapters: the title, nine projects and an end card. The scroll position is the film's clock. Up to about 98,000 particles (WebGL2, drawn on the GPU) fly from one shape to the next as you scroll: the name, then a shape for each project (a 196-room hotel, a globe with shipping routes, "98%", a neural network, a house with solar panels, an eye, a git tree, a stack of bricks, a knowledge graph), and the "BÖ" mark at the end. Each chapter's text comes in with the shape and goes out with it.
 
-- `index.html`: all content. Scenes are `<section class="scene" data-shape="..." data-place="top|side|center" data-c1="#..." data-c2="#...">`. `data-shape` is a built-in shape name from `assets/cinema.js` or `text:ANY TEXT`. The CV sections (experience, education, skills, languages) keep the CV's wording.
-- Project case studies are `<article class="case" id="p-...">` blocks in `#case-studies`. Any link to `#p-...` opens that case study in a dialog (previous/next, arrow keys), and a URL such as `/me/#p-fleet` opens it directly. Without JavaScript the links scroll to the articles instead.
-- To add a project: copy a `<section class="scene spot">` block (pick a shape and colours) and add a matching case-study article and a `.jump` link.
-- `assets/cinema.js`: the particle engine (WebGL, ~9,000 particles on desktop, ~3,600 on phones).
-- `assets/site.js`: the opening trailer, reveal-on-scroll, counters, chapter display, case-study dialog, copy-email.
-- `assets/style.css`: styles, phone layout, reduced-motion and print rules.
-- `assets/cv.pdf`: the downloadable CV. To update it, replace this file (keep the name).
+- **Watch:** "Play with sound" (or the play button in the player) runs the reel by itself, about 80 seconds.
+- **Move:** scroll, swipe, the arrow keys, Page Up/Down, Home/End, or click a segment of the player's track.
+- **Play with it:** move the mouse to stir the particles, click or tap for a shockwave, drag sideways to turn the shape. The eye follows the cursor.
+- **Keys:** Space or K play and pause, M sound, F full screen, P the project index.
+- Every project has a full case study that opens in a dialog ("Open case study", or any link to `#p-...`). A URL such as `/me/#p-fleet` opens it directly, and `/me/#fleet` starts the film at that chapter.
+
+## Files
+- `index.html`: all content. Each chapter is a `<section class="ch" id="..." style="--c1:...;--c2:...">` with its text in a `.frame`. The case studies are `<article class="case" id="p-...">` blocks in `#case-studies`.
+- `assets/js/film.js`: the director. The `FILM` table says, for each chapter id, which shape the particles make, how they move into it (swirl, burst, warp or rise), where it sits on screen and how it turns. It also runs the intro, the scrubbed text animations, autoplay, the player, the keyboard, sound cues and the frame-rate governor (fewer pixels first, then fewer particles).
+- `assets/js/shapes.js`: generates the particle shapes (positions, plus a few per-particle values the shaders use for effects such as lit hotel windows, comets on shipping routes or the blinking eye).
+- `assets/js/engine.js`: the WebGL2 renderer: per-particle morphing on the GPU, cursor and shockwave forces, depth of field, HDR bloom, an anamorphic streak, chromatic aberration, film grain and tone mapping.
+- `assets/js/audio.js`: the soundtrack and effects (Web Audio). The score follows the film: it opens up during transitions and is muffled while a case study is open.
+- `assets/style.css`: styles, the phone layout, reduced motion and print.
+- `assets/vendor/`: GSAP 3.15.1 and SplitText (GSAP's free standard license), Lenis 1.3.29 (MIT, smooth wheel scrolling on desktop).
+- `assets/fonts/`: Archivo, variable weight and width, subset to Latin and Turkish (SIL Open Font License, `OFL.txt`).
+- `assets/audio/`: the score and sound effects, made for this site with ElevenLabs (Eleven Music and Sound Effects). If a file is missing, the site synthesises a stand-in.
+- `assets/og.jpg`: the preview image for links shared on social media.
+- `assets/cv.pdf`: the old CV. The page no longer links to it, but old links to it still work.
+
+## Adding a project
+1. Copy one project `<section class="ch">` in `index.html`, give it a new `id`, colours and text, and add a matching `<article class="case" id="p-...">` in `#case-studies`.
+2. Add the `id` to the `FILM` table in `assets/js/film.js`. Reuse a shape, or write a new generator in `shapes.js` and add it to `GEN` (the engine has 12 shape slots).
 
 ## Fallbacks
-- Visitors with "reduce motion" switched on get the same shapes, standing still, and no trailer.
-- Without WebGL the name is shown as normal text and everything else works.
-- Without JavaScript all content, including the case studies, is plain readable HTML.
-- Printing gives the CV: header, experience, education, skills and the case studies, without the animation.
-
-`assets/fonts/` holds Carlito (SIL Open Font License, `OFL.txt`), used by the earlier design; the current design uses each device's system font.
+- With "reduce motion" switched on there is no intro, the shapes dissolve into each other instead of flying, and nothing shakes or flashes.
+- Without WebGL2 (or with `?lite` in the URL) the chapters are a normal page that fades in as you scroll, and the case studies still open in dialogs.
+- Without JavaScript everything, including the case studies, is plain readable HTML.
+- Printing gives the text of every chapter and the case studies.
