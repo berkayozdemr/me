@@ -40,7 +40,7 @@ uniform sampler2DArray uAux;
 uniform int uW, uLA, uLB, uFA, uFB, uStyle;
 uniform mat4 uMA, uMB, uView, uProj;
 uniform vec3 uA1, uA2, uB1, uB2, uMid, uLook;
-uniform float uGA, uGB, uMorph, uTime, uPx, uSize, uFocus, uAperture, uBright, uMaxPt, uChaos, uTanHalf;
+uniform float uGA, uGB, uMorph, uTime, uPx, uSize, uFocus, uAperture, uBright, uMaxPt, uChaos, uTanHalf, uPipe;
 uniform vec4 uMouse;
 uniform vec4 uTrail[8];
 uniform vec4 uShock[2];
@@ -212,6 +212,29 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
     else if (k == 6) { col = mix(c1, vec3(1.0, 0.4, 0.3), 0.5); br = 0.3 + 2.4 * pow(max(0.0, sin(t * 3.1 + a * 4.0)), 10.0); }
     else if (k == 7) { col = mix(c1, c2, a) * 0.6; br = 0.07; }
     else { col = mix(c2, c1, a) * 0.8 + 0.08; br = b > 0.5 ? 0.75 : 0.3; }
+  } else if (f >= 15) {               // a pipeline: its steps light up one by one, and light runs along the links
+    // b: the step a point belongs to (/ 8). uPipe: how far the case study has got (2.4: step 2
+    // lit, step 3 on its way). The newest step is the brightest.
+    float st = b * 8.0, idx = c * 16.0;
+    float on = clamp(uPipe - st + 1.0, 0.0, 1.0), cur = on * (1.0 - clamp(uPipe - st, 0.0, 1.0)), flare = on * (1.0 - on) * 4.0;
+    if (k == 3) {                     // a link: packets of light run from its source to its target
+      float u = fract((t * 0.5 - a) * 2.2 + idx * 0.37), g = exp(-u * 6.5) * smoothstep(0.0, 0.06, a) * smoothstep(1.0, 0.94, a);
+      col = mix(mix(c1, c2, a) * 0.5 + 0.04, mix(c1, vec3(1.0), 0.5), g * on);
+      br = 0.07 + 0.2 * on + g * on * (0.8 + 1.3 * cur);
+    } else if (k == 1 || k == 2) {    // a node: dim until its step, then lit; a light runs round it
+      float sh = pow(0.5 + 0.5 * sin(a * 6.2831853 * 2.0 - t * 2.4 + idx * 1.7), 6.0);
+      vec3 lit = k == 1 ? mix(c1, c2, 0.3) : mix(c2, vec3(1.0), 0.35);
+      col = mix(vec3(0.38, 0.42, 0.58), lit, on);
+      col = mix(col, vec3(1.0), clamp(cur * 0.25 + flare * 0.5 + sh * 0.3 * on, 0.0, 1.0));
+      br = (k == 1 ? 0.95 : 0.8) * (0.15 + 0.85 * on) * (1.0 + cur * 0.22 * sin(t * 3.0 + idx)) + flare * 1.6 + sh * on * 0.6;
+    } else if (k == 4) {              // a node's halo
+      col = mix(c1, c2, a); br = 0.03 + 0.12 * on + 0.22 * cur + flare * 0.5;
+    } else if (k == 5) {              // the fence: nothing gets out
+      float g = exp(-fract(a - t * 0.12) * 5.0);
+      col = mix(c2, vec3(1.0), 0.25 + g * 0.45); br = on * (0.3 + g * 1.5) + flare * 0.8;
+    } else {                          // a faint grid of dots behind
+      col = mix(c1, c2, a) * 0.6 + 0.06; br = 0.035 + 0.025 * sin(t * 0.7 + b * 40.0);
+    }
   } else {                            // JobScanner: a radar sweeps for openings; the matches light up
     float sw = t * 1.3;
     if (k == 1) {
@@ -711,7 +734,7 @@ void main() {
     this.f3('uMid', S.mid); this.f3('uLook', S.look);
     this.f1('uGA', S.A.gain); this.f1('uGB', S.B.gain); this.f1('uMorph', S.morph); this.f1('uTime', S.time);
     this.f1('uPx', px); this.f1('uSize', S.size); this.f1('uFocus', S.focus); this.f1('uAperture', S.aperture);
-    this.f1('uBright', S.bright * enc * (S.countGain || 1)); this.f1('uMaxPt', maxPt); this.f1('uChaos', S.chaos); this.f1('uTanHalf', this.tanHalf);
+    this.f1('uBright', S.bright * enc * (S.countGain || 1)); this.f1('uMaxPt', maxPt); this.f1('uChaos', S.chaos); this.f1('uTanHalf', this.tanHalf); this.f1('uPipe', S.pipe || 0);
     this.f4v('uMouse', S.mouse); this.f4v('uTrail', S.trail); this.f4v('uShock', S.shock);
     gl.drawArrays(gl.POINTS, 0, Math.min(this.count, this.N));
     gl.disable(gl.BLEND);
