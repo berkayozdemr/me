@@ -717,6 +717,87 @@
     return b.done();
   };
 
+  // The support copilot: a board in the style of Jira (Inbox, In progress, Done) with emails as
+  // cards; one email at a time crosses it while the AI reads it, an owner takes it and it is
+  // answered (the shader moves it). Built at its final size, so the shader can move the card by
+  // known amounts. Kinds: 0 the board, 1 cards, 2 what is on them (envelopes and lines), 3 the
+  // travelling email, 4 ticks on the done cards, 5 owners, 6 reminders, 7 glow.
+  G.support = function (N) {
+    var b = new Builder(N, 71), r = b.r, P = [0, 0, 0];
+    var COLX = [-0.68, 0, 0.68], ROWY = [0.38, 0.12, -0.14, -0.4], HW = 0.25, HH = 0.105;
+    var cards = [[0, 1], [0, 2], [0, 3], [1, 0], [1, 1], [2, 0], [2, 1], [2, 2]];
+    var LEN = [[0.26, 0.17], [0.22, 0.12], [0.27, 0.2], [0.24, 0.15], [0.2, 0.18], [0.26, 0.11], [0.23, 0.16], [0.25, 0.19]];
+    // a card's contents around its centre: an envelope, two lines of text, and (by part) an owner or a tick
+    function content(part, cx, cy, li) {
+      var v = r();
+      if (part === 'env') {
+        var ex = cx - 0.175, ey = cy;
+        if (v < 0.55) { onRoundRect(r, P, ex, ey, 0.045, 0.032, 0.006); }
+        else { var side = v < 0.775 ? -1 : 1; onLine(r, P, ex + side * 0.045, ey + 0.032, 0, ex, ey - 0.006, 0, 0.002); }
+      } else if (part === 'text') {
+        var ln = v < 0.55 ? 0 : 1, L = LEN[li % LEN.length][ln];
+        P[0] = cx - 0.105 + r() * L; P[1] = cy + (ln ? -0.032 : 0.03) + gauss(r) * 0.0045;
+      } else if (part === 'owner') {
+        var q = r() * TAU, rr = v < 0.6 ? 0.032 : Math.sqrt(r()) * 0.016;
+        P[0] = cx + 0.185 + Math.cos(q) * rr; P[1] = cy + Math.sin(q) * rr + (v < 0.6 ? 0 : 0.006);
+      } else {
+        var t = r();
+        if (t < 0.36) { P[0] = cx + 0.15 + t / 0.36 * 0.028; P[1] = cy - t / 0.36 * 0.03; }
+        else { var u = (t - 0.36) / 0.64; P[0] = cx + 0.178 + u * 0.055; P[1] = cy - 0.03 + u * 0.064; }
+        P[0] += gauss(r) * 0.003; P[1] += gauss(r) * 0.003;
+      }
+      return P;
+    }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = 0, bb = 0, c = 0, o = 0, core = true;
+      if (u < 0.14) {
+        // the board: three columns and their headers
+        var col = (r() * 3) | 0, cx = COLX[col];
+        if (r() < 0.74) { onRoundRect(r, P, cx, 0.02, 0.3, 0.68, 0.06); x = P[0]; y = P[1]; bb = 0; }
+        else if (r() < 0.8) { x = cx - 0.22 + r() * 0.24; y = 0.6 + gauss(r) * 0.006; bb = 1; }
+        else { var q = r() * TAU, rr = Math.sqrt(r()) * 0.022; x = cx + 0.2 + Math.cos(q) * rr; y = 0.6 + Math.sin(q) * rr; bb = 1; }
+        x += gauss(r) * 0.0025; y += gauss(r) * 0.0025; z = gauss(r) * 0.004;
+        k = 0; a = col / 2; o = 0.02 + col * 0.12 + (0.7 - y) * 0.06;
+      } else if (u < 0.44) {
+        var ci = (r() * cards.length) | 0, C = cards[ci], ccx = COLX[C[0]], ccy = ROWY[C[1]];
+        onRoundRect(r, P, ccx, ccy, HW, HH, 0.04);
+        x = P[0] + gauss(r) * 0.002; y = P[1] + gauss(r) * 0.002; z = 0.02 + gauss(r) * 0.003;
+        k = 1; a = C[0] / 2; o = 0.25 + C[0] * 0.14 + C[1] * 0.04 + r() * 0.03;
+      } else if (u < 0.66) {
+        var cj = (r() * cards.length) | 0, D = cards[cj];
+        content(r() < 0.3 ? 'env' : 'text', COLX[D[0]], ROWY[D[1]], cj);
+        x = P[0]; y = P[1]; z = 0.022;
+        k = 2; a = D[0] / 2; bb = (x - COLX[D[0]] + HW) / (2 * HW); o = 0.45 + D[0] * 0.12 + D[1] * 0.03 + r() * 0.03;
+      } else if (u < 0.78) {
+        // the travelling email, built in the inbox's first place
+        var v = r(), part, cx0 = COLX[0], cy0 = ROWY[0];
+        if (v < 0.46) { onRoundRect(r, P, cx0, cy0, HW, HH, 0.04); P[0] += gauss(r) * 0.002; P[1] += gauss(r) * 0.002; part = 0; }
+        else if (v < 0.6) { content('env', cx0, cy0, 0); part = 0.25; }
+        else if (v < 0.84) { content('text', cx0, cy0, 3); part = 0.5; }
+        else if (v < 0.92) { content('owner', cx0, cy0, 0); part = 0.75; }
+        else { content('tick', cx0, cy0, 0); part = 1; }
+        x = P[0]; y = P[1]; z = 0.05;
+        k = 3; a = (x - cx0 + HW) / (2 * HW); bb = part; o = 0.8 + r() * 0.1; core = false;
+      } else if (u < 0.83) {
+        var dn = (r() * 3) | 0; content('tick', COLX[2], ROWY[dn], 0);
+        x = P[0]; y = P[1]; z = 0.025; k = 4; a = dn / 3; o = 0.75 + dn * 0.03;
+      } else if (u < 0.87) {
+        var ow = (r() * 2) | 0; content('owner', COLX[1], ROWY[ow], 0);
+        x = P[0]; y = P[1]; z = 0.025; k = 5; a = ow / 2; o = 0.62 + ow * 0.03;
+      } else if (u < 0.88) {
+        var rm = (r() * 2) | 0, q2 = r() * TAU, s2 = Math.sqrt(r()) * 0.013;
+        x = COLX[0] + 0.215 + Math.cos(q2) * s2; y = ROWY[1 + rm * 2] + 0.072 + Math.sin(q2) * s2; z = 0.025;
+        k = 6; a = rm; o = 0.7;
+      } else {
+        x = (r() * 2 - 1) * 1.02; y = 0.02 + (r() * 2 - 1) * 0.72; z = -0.03 + gauss(r) * 0.02;
+        k = 7; a = (x + 1) / 2; o = r() * 0.4; core = false;
+      }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.98, 0.7];
+    return b.done();
+  };
+
   // The end card: the BÖ monogram inside a ring. Kinds: 0/1 text, 3 ring, 4 sparkles.
   G.mark = function (N, font) {
     var b = new Builder(N, 101), r = b.r, nText = Math.round(N * 0.6);
