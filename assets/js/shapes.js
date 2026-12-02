@@ -981,6 +981,141 @@
     return b.done();
   };
 
+  // xsta: thirty feeds to fill (ten kinds of channel, three audiences), as a grid of phones,
+  // 6 across and 5 down. Built at its final size, so the shader knows where each phone is
+  // (phone i: column i % 6, row i / 6). Kinds: 1 a phone's outline, 2 the post on its screen,
+  // 3 its progress bar (a = along it), 4 a warning badge, 6 faint dots behind. b = phone / 32,
+  // c = the order the phones appear in / 32.
+  G.feeds = function (N) {
+    var b = new Builder(N, 131), r = b.r, P = [0, 0, 0], HW = 0.12, HH = 0.21;
+    // (the phones appear in a shuffled order, so the grid fills like a wall of work arriving)
+    var rank = [], order = [];
+    for (var q = 0; q < 30; q++) order.push(q);
+    for (q = 29; q > 0; q--) { var j = (r() * (q + 1)) | 0, tmp = order[q]; order[q] = order[j]; order[j] = tmp; }
+    // (the first is the phone near the middle: the camera starts close on it)
+    order.splice(order.indexOf(14), 1); order.unshift(14);
+    order.forEach(function (ph, i) { rank[ph] = i; });
+    for (var i = 0; i < N; i++) {
+      var u = r(), ph2 = (r() * 30) | 0, cx = (ph2 % 6 - 2.5) * 0.31, cy = (2 - Math.floor(ph2 / 6)) * 0.5;
+      var x = 0, y = 0, z = 0, k = 0, a = 0, o = rank[ph2] / 30, core = true;
+      if (u < 0.42) {
+        onRoundRect(r, P, cx, cy, HW, HH, 0.045); x = P[0] + gauss(r) * 0.0025; y = P[1] + gauss(r) * 0.0025;
+        k = 1; a = (Math.atan2(y - cy, x - cx) / TAU + 1) % 1;
+      } else if (u < 0.7) {
+        // the post: an avatar, a name and two lines
+        var v = r();
+        if (v < 0.25) { var an = r() * TAU, ar = 0.022; x = cx - 0.07 + Math.cos(an) * ar; y = cy + 0.13 + Math.sin(an) * ar; }
+        else if (v < 0.45) { x = cx - 0.035 + r() * 0.1; y = cy + 0.13 + gauss(r) * 0.004; }
+        else { var ln = r() < 0.5 ? 0 : 1; x = cx - 0.085 + r() * (ln ? 0.11 : 0.17); y = cy + 0.06 - ln * 0.05 + gauss(r) * 0.004; }
+        k = 2; a = r();
+      } else if (u < 0.88) {
+        var t = r(); x = cx - 0.085 + t * 0.17; y = cy - 0.15 + gauss(r) * 0.0045;
+        k = 3; a = t;
+      } else if (u < 0.94) {
+        var ba = r() * TAU, br = r() < 0.7 ? 0.034 : Math.sqrt(r()) * 0.02;
+        x = cx + HW - 0.01 + Math.cos(ba) * br; y = cy + HH - 0.01 + Math.sin(ba) * br; z = 0.02;
+        k = 4; a = r(); core = false;
+      } else {
+        x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 1.25; z = -0.05 + gauss(r) * 0.02;
+        k = 6; a = r(); o = r() * 0.3; core = false; ph2 = 0;
+      }
+      b.put(x, y, z, o, k, a, ph2 / 32, rank[ph2] / 32, core);
+    }
+    b.box = [0.9, 1.22];
+    return b.done();
+  };
+
+  // xsta: the review in Telegram. A message with the new Reel in it, and three buttons under it:
+  // Publish, Redo and Skip. Built at its final size. Kinds: 1 the message's bubble, 2 the video
+  // (b = from its top 0 to its bottom 1), 3 the buttons' outlines and 4 their icons (a = which
+  // button / 3: 0 Publish, 1 Redo, 2 Skip), 5 the ripple of a tap on Publish, 6 lines of text,
+  // 7 faint dots behind.
+  G.review = function (N) {
+    var b = new Builder(N, 141), r = b.r, P = [0, 0, 0], BX = [-0.42, 0, 0.42], BY = -0.9;
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = 0, bb = 0, o = 0, core = true;
+      if (u < 0.2) {
+        if (r() < 0.93) { onRoundRect(r, P, 0, 0.06, 0.62, 0.8, 0.09); x = P[0]; y = P[1]; }
+        else { var tt = r(); x = -0.62 - tt * 0.07; y = -0.6 - tt * 0.14; }
+        x += gauss(r) * 0.0025; y += gauss(r) * 0.0025;
+        k = 1; a = (x + 0.7) / 1.4; o = 0.05 + (0.9 - y) * 0.12;
+      } else if (u < 0.5) {
+        // the video: a phone-shaped frame with a play button
+        var v = r();
+        if (v < 0.55) { onRoundRect(r, P, 0, 0.3, 0.27, 0.48, 0.05); x = P[0]; y = P[1]; }
+        else if (v < 0.75) { var pt = r(), side = r(); var A = [-0.045, 0.36], B = [-0.045, 0.24], C = [0.065, 0.3];
+          var p0 = side < 0.33 ? A : side < 0.66 ? B : C, p1 = side < 0.33 ? B : side < 0.66 ? C : A;
+          x = p0[0] + (p1[0] - p0[0]) * pt; y = p0[1] + (p1[1] - p0[1]) * pt; }
+        else { x = -0.25 + r() * 0.5; y = -0.16 + r() * 0.92; z = -0.01; }
+        x += gauss(r) * 0.003; y += gauss(r) * 0.003;
+        k = 2; bb = (0.78 - y) / 0.96; a = v < 0.75 ? 1 : 0.3; o = 0.3 + bb * 0.2;
+      } else if (u < 0.62) {
+        var ln = (r() * 2) | 0; x = -0.5 + r() * (ln ? 0.55 : 0.86); y = -0.36 - ln * 0.11 + gauss(r) * 0.005;
+        k = 6; a = r(); o = 0.55 + ln * 0.05;
+      } else if (u < 0.8) {
+        var bi = (r() * 3) | 0; onRoundRect(r, P, BX[bi], BY, 0.19, 0.08, 0.08);
+        x = P[0] + gauss(r) * 0.0025; y = P[1] + gauss(r) * 0.0025;
+        k = 3; a = bi / 3; o = 0.65 + bi * 0.06;
+      } else if (u < 0.9) {
+        var bj = (r() * 3) | 0, cx = BX[bj], s = r();
+        if (bj === 0) {
+          // a tick
+          if (s < 0.38) { x = cx - 0.04 + s / 0.38 * 0.03; y = BY - s / 0.38 * 0.03; } else { var w = (s - 0.38) / 0.62; x = cx - 0.01 + w * 0.06; y = BY - 0.03 + w * 0.065; }
+        } else if (bj === 1) {
+          // an arrow going round
+          var an = -0.6 + s * 4.6; x = cx + Math.cos(an) * 0.038; y = BY + Math.sin(an) * 0.038;
+          if (s > 0.9) { x = cx + 0.038 + (r() - 0.5) * 0.03; y = BY - 0.02 + r() * 0.02; }
+        } else {
+          var d = s * 2 - 1, which = r() < 0.5; x = cx + d * 0.032; y = BY + (which ? d : -d) * 0.032;
+        }
+        x += gauss(r) * 0.003; y += gauss(r) * 0.003; z = 0.01;
+        k = 4; a = bj / 3; o = 0.75 + bj * 0.06;
+      } else if (u < 0.95) {
+        var ra = r() * TAU; x = BX[0] + Math.cos(ra) * 0.21; y = BY + Math.sin(ra) * 0.1; z = 0.02;
+        k = 5; a = ra / TAU; o = 0.9; core = false;
+      } else {
+        x = (r() * 2 - 1) * 0.9; y = (r() * 2 - 1) * 1.1; z = -0.06 + gauss(r) * 0.02;
+        k = 7; a = r(); o = r() * 0.3; core = false;
+      }
+      b.put(x, y, z, o, k, a, bb, 0, core);
+    }
+    b.box = [0.7, 1.0];
+    return b.done();
+  };
+
+  // xsta: the corpus, a globe of posts (small cards facing out) that turns slowly; a few of them
+  // are the picks. Built at its final size (radius 1). Kinds: 1 a card's outline, 2 its lines of
+  // text, 3 the picked cards, 4 dust inside (it gathers into a core when the data trains a model).
+  // a = the card / 360, b = 1 on a pick, c = height (0 bottom, 1 top).
+  G.corpus = function (N) {
+    var b = new Builder(N, 151), r = b.r, P = [0, 0, 0], CARDS = 360, cards = [], picks = { 17: 1, 94: 1, 179: 1, 207: 1, 262: 1, 326: 1 };
+    // the cards, spread evenly over the sphere (a golden spiral)
+    for (var i = 0; i < CARDS; i++) {
+      var y = 1 - (i + 0.5) / CARDS * 2, rr = Math.sqrt(1 - y * y), th = i * 2.399963;
+      cards.push([Math.cos(th) * rr, y, Math.sin(th) * rr]);
+    }
+    for (var j = 0; j < N; j++) {
+      var u = r();
+      if (u < 0.93) {
+        var ci = (r() * CARDS) | 0, C = cards[ci], pk = picks[ci] ? 1 : 0;
+        // the card's own two directions, along the sphere
+        var el = Math.hypot(C[0], C[2]) || 1, ex = [-C[2] / el, 0, C[0] / el];
+        var ey = [C[1] * ex[2] - C[2] * ex[1], C[2] * ex[0] - C[0] * ex[2], C[0] * ex[1] - C[1] * ex[0]];
+        var w = 0.074, h = 0.048, lx, ly, kind;
+        if (r() < 0.56) { onRoundRect(r, P, 0, 0, w, h, 0.009); lx = P[0]; ly = P[1]; kind = 1; }
+        else { var ln = (r() * 3) | 0; lx = -w + 0.016 + r() * (2 * w - 0.032) * [1, 0.78, 0.5][ln]; ly = h - 0.022 - ln * 0.026; kind = 2; }
+        var s = pk ? 1.3 : 1;
+        b.put(C[0] + (ex[0] * lx + ey[0] * ly) * s, C[1] + (ex[1] * lx + ey[1] * ly) * s, C[2] + (ex[2] * lx + ey[2] * ly) * s,
+          (C[1] + 1) / 2 * 0.7 + r() * 0.1, pk ? 3 : kind, ci / CARDS, pk, (C[1] + 1) / 2);
+      } else {
+        var P2 = [0, 0, 0]; inBall(r, P2, 0, 0, 0, 0.85);
+        b.put(P2[0], P2[1], P2[2], r() * 0.4, 4, r(), 0, (P2[1] + 1) / 2, false);
+      }
+    }
+    b.box = [1.05, 1.05];
+    return b.done();
+  };
+
   // The end card: the BÖ monogram inside a ring. Kinds: 0/1 text, 3 ring, 4 sparkles.
   G.mark = function (N, font) {
     var b = new Builder(N, 101), r = b.r, nText = Math.round(N * 0.6);

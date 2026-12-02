@@ -43,7 +43,7 @@ uniform mat4 uMA, uMB, uView, uProj;
 uniform vec3 uA1, uA2, uB1, uB2, uMid, uLook;
 uniform float uGA, uGB, uMorph, uTime, uPx, uSize, uFocus, uAperture, uBright, uMaxPt, uChaos, uTanHalf, uPipe, uClearK;
 uniform vec4 uMouse, uClear;
-uniform vec4 uStory;               // the explainer reels' own values (story.js): see fx 40-42
+uniform vec4 uStory;               // the explainer reels' own values (story.js): see fx 40-45
 uniform vec4 uTrail[8];
 uniform vec4 uShock[2];
 out vec3 vCol;
@@ -256,6 +256,89 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
     else if (k == 4) { col = mix(mix(vec3(0.75, 0.8, 0.9), c1, past), vec3(1.0), near * 0.5); br = 0.45 + past * (1.1 + 0.3 * sin(t * 4.0 + b * 30.0)) + near * 1.4; }
     else if (k == 5) { col = mix(vec3(0.75, 0.8, 0.9), vec3(1.0, 0.55, 0.15), past); br = 0.45 + past * (1.4 + 0.8 * sin(t * 8.0)) + near * 1.4; }
     else { col = mix(vec3(0.7, 0.76, 0.86), vec3(1.0), near * 0.6); br = 0.4 + near * 1.6; }
+  } else if (f == 43) {               // story (xsta): thirty feeds to fill. uStory.x: how many phones are in (one per unit),
+    // uStory.y: how far their work has got (0-1), uStory.w: the strain (0-1, amber then red), uStory.z: all done (0-1)
+    float idx = floor(b * 32.0 + 0.5), rank = floor(c * 32.0 + 0.5);
+    vec2 ctr = vec2((mod(idx, 6.0) - 2.5) * 0.31, (2.0 - floor(idx / 6.0)) * 0.5);
+    float on = k == 6 ? 1.0 : clamp(uStory.x - rank, 0.0, 1.0), pop = on * (1.0 + 0.3 * sin(3.14159265 * on));
+    p.xy = ctr + (p.xy - ctr) * pop;
+    float sh = uStory.w * uStory.w * 0.014 * (1.0 - uStory.z);
+    p.x += sin(t * 41.0 + idx * 3.1) * sh; p.y += cos(t * 37.0 + idx * 1.7) * sh;
+    float st = clamp(uStory.w * 2.0, 0.0, 1.0) * (1.0 - uStory.z);
+    vec3 warm = mix(vec3(1.0, 0.62, 0.18), vec3(1.0, 0.16, 0.14), clamp(uStory.w * 2.0 - 1.0, 0.0, 1.0));
+    vec3 cc = mix(mix(mix(c1, c2, hq(idx * 0.37)), vec3(1.0), 0.12), warm, st);
+    if (k == 3) {                      // the progress bar: each phone at its own (slow) pace; full once it is all done
+      float fill = mix(uStory.y * (0.18 + 0.5 * hq(idx * 1.3 + 0.5)), 1.0, uStory.z), lit = step(a, fill);
+      col = mix(vec3(0.55, 0.6, 0.7), cc, lit); br = (0.18 + 1.2 * lit + uStory.z * 0.5) * on;
+    } else if (k == 4) {               // the warning badge, once the strain shows
+      col = vec3(1.0, 0.2, 0.16); br = 1.8 * on * smoothstep(0.35, 0.75, uStory.w) * (1.0 - uStory.z) * (0.55 + 0.45 * sin(t * 9.0 + idx));
+    } else if (k == 1) { col = mix(cc, vec3(1.0), uStory.z * 0.25); br = (0.9 + uStory.z * 0.35) * on; }
+    else if (k == 2) {                 // the post on the screen scrolls by while it is done by hand
+      float ly = p.y - ctr.y, sc = (1.0 - uStory.z) * on;
+      float ny = mod(ly + 0.06 + t * 0.32 + hq(idx * 2.3), 0.32) - 0.12;
+      p.y = ctr.y + mix(ly, ny, sc);
+      float edge = mix(1.0, smoothstep(-0.12, -0.08, ny) * smoothstep(0.2, 0.16, ny), sc);
+      col = mix(cc, vec3(1.0), 0.35); br = 0.55 * on * edge;
+    }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 45) {               // story (xsta): the corpus, a globe of posts. uStory.y, in three stages: Claude sorts it
+    // (0-1, from the top down: each card takes the colour of its kind), only the jokes stay lit (1-2), the best of
+    // them, the picks, light up (2-3). uStory.z: the data trains a model (0-1): the cards spiral into a bright core
+    float spin = t * 0.16;
+    p.xz = rot(spin) * p.xz;
+    float tr = uStory.z, hh = hq(a * 97.0 + c * 13.0);
+    if (tr > 0.0 && k != 4) {
+      float q = clamp(tr * 1.6 - hh * 0.6, 0.0, 1.0), e = q * q * (3.0 - 2.0 * q);
+      p.xz = rot(e * 3.2) * p.xz;
+      p *= mix(1.0, 0.16 + hh * 0.08, e);
+    }
+    // the far side of the globe is dimmer, so the near cards read as cards
+    float face = mix(mix(0.24, 1.0, smoothstep(-0.55, 0.45, p.z)), 1.0, tr);
+    // a band of light that reads through the corpus, up and down (Claude reading it)
+    float band = exp(-pow((c - (0.5 + 0.46 * sin(t * 0.9))) * 14.0, 2.0));
+    vec3 paper = mix(vec3(0.72, 0.8, 1.0), mix(c1, c2, c), 0.35);
+    // each card's kind, in the corpus's real shares (of 3,239 posts): politics 943, sport 885, jokes 355, mood 196,
+    // seven more kinds 430, not usable 430. The picks are jokes.
+    float kq = k == 3 ? 0.62 : hq(a * 517.0 + 3.1), joke = step(0.5643, kq) * step(kq, 0.6739);
+    vec3 kc = kq < 0.2911 ? vec3(0.116, 0.384, 0.957) : kq < 0.5643 ? vec3(0.03, 0.659, 0.325)
+      : kq < 0.6739 ? mix(c1, c2, hq(a * 31.0)) : kq < 0.7344 ? vec3(0.394, 0.263, 0.957)
+      : kq < 0.8672 ? vec3(0.606, 0.673, 0.759) : vec3(0.06, 0.089, 0.142);
+    float dull = kq >= 0.8672 ? 0.5 : 1.0;
+    float sorted = clamp((clamp(uStory.y, 0.0, 1.0) * 1.3 - (1.0 - c)) * 6.0, 0.0, 1.0);
+    float only = clamp(uStory.y - 1.0, 0.0, 1.0), pk = clamp(uStory.y - 2.0, 0.0, 1.0);
+    if (k == 3) {
+      float pulse = 0.75 + 0.25 * sin(t * 6.0 + a * 40.0);
+      p *= 1.0 + pk * 0.07 * (1.0 - tr);
+      col = mix(mix(paper, kc, sorted), mix(c1, vec3(1.0), 0.35), pk);
+      br = ((0.5 + band * 0.8) * (1.0 + 0.3 * sorted + 0.5 * only) + pk * 2.4 * pulse) * face;
+    } else if (k == 4) {
+      float core = smoothstep(0.2, 1.0, tr);
+      p *= mix(1.0, 0.14, core);
+      col = mix(c1 * 0.6, mix(c1, vec3(1.0), 0.5), core); br = 0.05 + core * 2.2;
+    } else {
+      col = mix(mix(paper, vec3(1.0), band * 0.5), mix(kc, vec3(1.0), band * 0.2), sorted);
+      br = (k == 1 ? 0.5 : 0.34) * (1.0 + band * 1.6) * mix(1.0, 1.3 * dull, sorted)
+        * mix(1.0, joke * 1.5 + (1.0 - joke) * 0.14, only) * (1.0 - 0.3 * pk * joke) * face;
+    }
+  } else if (f == 44) {               // story (xsta): my review in Telegram. uStory.y: Publish pressed (0-1),
+    // uStory.z: the Reel leaves for Instagram (0-1)
+    float bi = floor(a * 3.0 + 0.5), press = uStory.y, fly = uStory.z;
+    if (k == 2) {                      // the video plays (light runs down it), then flies up and away
+      p.y += fly * fly * 1.7; p.z += fly * 0.7;
+      float g = sweep(b, 0.3);
+      col = mix(mix(c1, c2, b), vec3(1.0), 0.25 + g * 0.45); br = (a > 0.5 ? 1.15 : 0.32) * (1.0 + g) * (1.0 - smoothstep(0.55, 1.0, fly));
+    } else if (k == 3 || k == 4) {     // the buttons: Publish lights up when pressed, the others step back
+      float me = step(bi, 0.5), lit = me * press;
+      col = mix(vec3(0.78, 0.82, 0.92), mix(c1, vec3(1.0), 0.35), lit);
+      br = (k == 4 ? 1.05 : 0.62) * (1.0 - 0.55 * press * (1.0 - me)) + lit * (k == 4 ? 1.6 : 1.1);
+    } else if (k == 5) {               // the ripple of the tap
+      float rr = clamp((press - 0.15) / 0.85, 0.0, 1.0);
+      vec2 o2 = vec2(-0.42, -0.9);
+      p.xy = o2 + (p.xy - o2) * (0.55 + rr * 1.9);
+      col = mix(c1, vec3(1.0), 0.5); br = 1.7 * (1.0 - rr) * step(0.02, press);
+    } else if (k == 1) { col = mix(c1, c2, a) * 0.85 + 0.08; br = 0.72; }
+    else if (k == 6) { col = vec3(0.86, 0.9, 1.0); br = 0.42; }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
   } else if (f >= 15) {               // a pipeline: its steps light up one by one, and light runs along the links
     // b: the step a point belongs to (/ 8). uPipe: how far the case study has got (2.4: step 2
     // lit, step 3 on its way). The newest step is the brightest.
