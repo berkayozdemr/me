@@ -406,7 +406,7 @@
   };
   // where each kind of picture sits in the upright frame: [x, y, half width, half height] in
   // screen units (-1 to 1, y up), above the captions
-  var REG = { scatter: [0, 0.12, 1.3, 0.95], word: [0, 0.3, 0.86, 0.17], shape: [0, 0.27, 0.9, 0.31], pipe: [0, 0.28, 0.95, 0.43], intro: [0, 0.3, 0.88, 0.2], mark: [0, 0.32, 0.62, 0.22] };
+  var REG = { scatter: [0, 0.12, 1.3, 0.95], word: [0, 0.3, 0.86, 0.17], shape: [0, 0.27, 0.9, 0.31], pipe: [0, 0.32, 0.95, 0.41], intro: [0, 0.3, 0.88, 0.2], mark: [0, 0.32, 0.62, 0.22] };
   function place(o, kind, r, t) {
     var f = r.film, L, fx, reg, rot = o.rot, fit = [1, 1];
     rot[0] = rot[1] = rot[2] = 0;
