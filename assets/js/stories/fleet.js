@@ -155,7 +155,7 @@
         var ln = k.line(g, x0, 80.6, x0 + 22, 80.6, { class: 'st-hair' });
         var lt = k.text(g, x0 + 30, 84, label, 'st-k');
         k.inn(nt, at(b), { x: -8 }); k.draw(ln, at(b) + 0.1, 0.7);
-        k.tl.fromTo(lt, { opacity: 0, letterSpacing: k.reduce ? '0.22em' : '0.6em' }, { opacity: 1, letterSpacing: '0.22em', duration: 1.1, ease: 'expo.out' }, at(b) + 0.15);
+        k.tl.fromTo(lt, { opacity: 0, letterSpacing: k.reduce ? '0.22em' : '0.36em' }, { opacity: 1, letterSpacing: '0.22em', duration: 1.1, ease: 'expo.out' }, at(b) + 0.15);
         if (outB != null) k.out(g, at(outB), { y: -6 });
         return g;
       }
@@ -197,7 +197,7 @@
       k.glitch(crash.items[1], shakeAt, 0.45);
       k.glitch(crash.items[0], [at(16), at(20)], 0.3);
       // a report that crawls along
-      var pr = k.scene(at(9.6), at(16.8));
+      var pr = k.scene(at(9.6), at(16.75));
       var prl = k.text(pr, 24, 436, 'GENERATING REPORT', 'st-m st-dim');
       var prd = k.text(pr, 136, 436, '', 'st-m st-dim');
       var prh = k.text(pr, 288, 436, 'HOURS…', 'st-m st-hot', { 'text-anchor': 'end' });
@@ -206,6 +206,7 @@
       var prb = k.rect(pr, 24, 446, 6, 3, 1.5, { fill: k.url('hot') });
       k.inn(pr, at(9.6), { y: 8, dur: 0.5 });
       k.tl.set(prf, { opacity: 0 }, 0); k.tl.set(prf, { opacity: 1 }, at(16)); k.tl.set([prl, prd, prh], { opacity: 0 }, at(16));
+      k.out(pr, at(16.4), { y: 6, dur: 0.2 });
       k.each(function (t) {
         if (t < at(9.6) || t > at(16.8)) return;
         var u = k.clamp((t - at(10)) / at(6), 0, 1);
@@ -213,13 +214,13 @@
         prd.textContent = '...'.slice(0, 1 + Math.floor(t * 3) % 3);
       });
       // three, four crashes a week
-      var wk = k.scene(at(16.6), at(23.6));
-      k.text(wk, 24, 434, 'EVERY WEEK', 'st-m st-dim');
+      var wk = k.scene(at(16.75), at(23.6));
+      k.inn(k.text(wk, 24, 434, 'EVERY WEEK', 'st-m st-dim'), at(16.75), { y: 4, dur: 0.4 });
       ['MON', 'TUE', 'WED', 'THU', 'FRI'].forEach(function (dn, i) {
         var x = 24 + i * 53, g = k.g(wk);
         k.rect(g, x, 444, 47, 42, 8, { class: 'st-day' });
         k.text(g, x + 7, 456, dn, 'st-m st-dim st-tiny');
-        k.inn(g, at(16.6) + i * 0.05, { y: 10 });
+        k.inn(g, at(16.75) + i * 0.05, { y: 10 });
         var hit = { 0: 17, 2: 18.5, 3: 20, 4: 21.5 }[i];
         if (hit != null) {
           var xi = k.icon(g, 'x', x + 13.5, 452, 20, { class: 'st-ico st-ico-hot' });
