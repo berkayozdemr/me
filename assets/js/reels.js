@@ -947,23 +947,34 @@
     toast('Downloading my CV');
   }
 
-  /* ---------- a first-visit hint: a hand showing the gestures ---------- */
-  // Once per device, five seconds in (if nothing else is open): swipe up for the next project,
-  // left for the profile, right for the CV; on a computer, scroll for the next one. Any touch,
-  // click, key or scroll ends it.
-  var ghostHint = (function () {
-    var LS = W.localStorage, KEY = 'reels.hinted', ghost = $('.gesture');
+  /* ---------- the guide: a hand showing the gestures, on the first visit ---------- */
+  // Once per device, as soon as the first reel plays: swipe up for the next project, left for the
+  // profile, right for the CV; on a computer, scroll for the next one. It stays for five seconds
+  // and holds every swipe, tap, scroll and key meanwhile (a tap still turns the sound on); a bar
+  // fills as it runs, and then it fades and the visitor goes on.
+  var guide = (function () {
+    var LS = W.localStorage, KEY = 'reels.guided', HOLD = 5000, ghost = $('.gesture'), bar = $('.gs-bar i', ghost);
     try { if (LS.getItem(KEY) || /[?&](rec|nohint)\b/.test(location.search)) return null; } catch (e) { return null; }
-    var first = null, timers = [], tries = 0, on = false;
+    var timers = [], tries = 0, on = false;
     var hand = '<svg viewBox="0 0 48 48" aria-hidden="true"><path class="gs-palm" d="M16.5 26 9.8 21.7a3.3 3.3 0 0 0-4.4 4.8l8.2 10.7c2.6 3.5 5.9 6.3 11 6.3h6.2c6.4 0 11.5-5 11.5-11.5V29H16.5z"/>' +
       '<rect x="36.7" y="22" width="5.6" height="12" rx="2.8"/><rect x="30.4" y="18.6" width="6.4" height="14" rx="3.2"/><rect x="23.6" y="16" width="6.8" height="16" rx="3.4"/><rect x="16.5" y="3" width="7" height="27" rx="3.5"/></svg>';
     var mouse = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect class="gs-mouse" x="14" y="5" width="20" height="34" rx="10"/><rect class="gs-wheel" x="22.5" y="11" width="3" height="7" rx="1.5"/></svg>';
     $('.gs-hand', ghost).innerHTML = TOUCH ? hand : mouse;
+    // every input waits while the guide runs (caught before anything else sees it)
+    var HELD = ['pointerdown', 'pointerup', 'click', 'dblclick', 'contextmenu', 'touchstart', 'touchmove', 'touchend', 'wheel', 'keydown', 'keyup'];
+    function held(e) {
+      if (!on) return;
+      // (a tap or a key may still turn the sound on: browsers only allow that from such an event)
+      if ((e.type === 'pointerup' || e.type === 'touchend' || e.type === 'keydown') && (!started || !(Sound.unlocked || Sound.muted || !Sound.supported))) begin();
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+    }
+    function lock(x) { HELD.forEach(function (k) { if (x) W.addEventListener(k, held, { capture: true, passive: false }); else W.removeEventListener(k, held, { capture: true }); }); }
     function stop() {
       timers.forEach(clearTimeout); timers = [];
       if (!on) return;
-      on = false; ghost.classList.remove('on');
-      setTimeout(function () { ghost.hidden = true; ghost.className = 'gesture'; }, 450);
+      on = false; lock(false); ghost.classList.remove('on');
+      setTimeout(function () { ghost.hidden = true; ghost.className = 'gesture'; bar.style.transition = 'none'; bar.style.transform = ''; }, 450);
     }
     function step(kind, text, at) {
       timers.push(setTimeout(function () {
@@ -973,27 +984,28 @@
       }, at));
     }
     function show() {
-      if (html.classList.contains('panel-open') || html.classList.contains('profile-open') || !$('#me-pop').hidden || d.hidden) {
-        if (++tries < 10) timers.push(setTimeout(show, 2000));
+      if (d.hidden) { d.addEventListener('visibilitychange', function again() { if (d.hidden) return; d.removeEventListener('visibilitychange', again); timers.push(setTimeout(show, 400)); }); return; }
+      if (html.classList.contains('panel-open') || html.classList.contains('profile-open') || !$('#me-pop').hidden) {
+        if (++tries < 15) timers.push(setTimeout(show, 1000));
         return;
       }
       try { LS.setItem(KEY, '1'); } catch (e) { /* private mode */ }
-      on = true; ghost.hidden = false;
-      var moved = cur !== first, t = 60;
+      on = true; lock(true); ghost.hidden = false;
+      bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void bar.offsetWidth;
+      bar.style.transition = 'transform ' + HOLD + 'ms linear'; bar.style.transform = 'scaleX(1)';
       if (TOUCH) {
-        if (!moved) { step('up', 'Swipe up for the next project', t); t += 2000; }
-        step('left', 'Swipe left for my profile', t); t += 2000;
-        step('right', 'Swipe right for my CV', t); t += 2000;
+        step('up', 'Swipe up for the next project', 0);
+        step('left', 'Swipe left for my profile', HOLD / 3);
+        step('right', 'Swipe right for my CV', HOLD * 2 / 3);
         live.textContent = 'Tip: swipe up for the next project, left for my profile, right for my CV.';
       } else {
-        step('wheel', 'Scroll or press ↓ for the next project', t); t += 2800;
+        step('wheel', 'Scroll or press ↓ for the next project', 0);
         live.textContent = 'Tip: scroll or press the down arrow for the next project.';
       }
-      timers.push(setTimeout(stop, t));
+      timers.push(setTimeout(stop, HOLD));
     }
-    ['pointerdown', 'keydown', 'wheel'].forEach(function (k) { d.addEventListener(k, function () { if (on) stop(); }, { capture: true, passive: true }); });
     // (started by boot, once the first reel is playing)
-    return function () { first = cur; timers.push(setTimeout(show, 5000)); };
+    return function () { timers.push(setTimeout(show, 600)); };
   })();
 
   function heartBurst(r, x, y) {
@@ -1363,7 +1375,7 @@
     requestAnimationFrame(frame);
     Social.load().catch(function () { /* the counts stay at 0 */ });
     paint(null);
-    if (ghostHint) ghostHint();
+    if (guide) guide();
   }
   // (for testing: ?debug exposes the clock)
   if (/[?&]debug\b/.test(location.search)) {

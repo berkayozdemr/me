@@ -163,6 +163,9 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 14px; font-weight: 750; white-space: nowrap;
 }
 .gesture.up .gs-cap, .gesture.left .gs-cap, .gesture.right .gs-cap, .gesture.wheel .gs-cap { animation: gs-cap 0.5s var(--ease) both; }
+/* the five seconds the guide stays, filling */
+.gs-bar { position: absolute; left: 50%; top: calc(42% + 204px); width: 120px; height: 3px; margin-left: -60px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, 0.22); }
+.gs-bar i { display: block; width: 100%; height: 100%; border-radius: 3px; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
 /* the streak the finger leaves */
 .gesture::after { content: ''; position: absolute; opacity: 0; border-radius: 3px; }
 .gesture.up::after { left: calc(50% - 3px); top: calc(42% - 60px); width: 6px; height: 130px; background: linear-gradient(to top, transparent, rgba(255, 255, 255, 0.75)); transform-origin: 50% 100%; animation: gs-trail-y 1.9s cubic-bezier(0.45, 0, 0.25, 1) both; }
@@ -171,8 +174,8 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .gesture.up .gs-hand { animation: gs-up 1.9s cubic-bezier(0.45, 0, 0.25, 1) both; }
 .gesture.left .gs-hand { animation: gs-left 1.9s cubic-bezier(0.45, 0, 0.25, 1) both; }
 .gesture.right .gs-hand { animation: gs-right 1.9s cubic-bezier(0.45, 0, 0.25, 1) both; }
-.gesture.wheel .gs-hand { margin: -32px 0 0 -32px; animation: gs-show 2.7s ease both; }
-.gesture.wheel .gs-wheel { animation: gs-wheel 0.9s ease-in-out 3; }
+.gesture.wheel .gs-hand { margin: -32px 0 0 -32px; animation: gs-show 5s ease both; }
+.gesture.wheel .gs-wheel { animation: gs-wheel 0.9s ease-in-out 5; }
 @keyframes gs-up {
   0% { opacity: 0; transform: translateY(70px) scale(1.08); }
   16% { opacity: 1; transform: translateY(70px) scale(0.94); }
