@@ -158,8 +158,8 @@
       if (b < 8) cam[2] = keys([[0, 1], [8 * B, 0.92]], t, h.smooth);
       else if (b < 24) {
         cam[0] = keys([[8.6 * B, 180], [10 * B, FIRST[0]], [16.2 * B, FIRST[0]], [18 * B, 180]], t, h.smooth);
-        cam[1] = keys([[8.6 * B, 340], [10 * B, FIRST[1]], [16.2 * B, FIRST[1]], [18 * B, 330]], t, h.smooth);
-        cam[2] = keys([[8 * B, 1], [10 * B, 0.34], [16.2 * B, 0.3], [18.4 * B, 0.98], [20 * B, 0.94], [23.4 * B, 0.84]], t, h.smooth);
+        cam[1] = keys([[8.6 * B, 340], [10 * B, FIRST[1] + 6], [16.2 * B, FIRST[1] + 6], [18 * B, 330]], t, h.smooth);
+        cam[2] = keys([[8 * B, 1], [10 * B, 0.25], [16.2 * B, 0.22], [18.4 * B, 0.98], [20 * B, 0.94], [23.4 * B, 0.84]], t, h.smooth);
       }
       else if (b < 40) { cam[1] = 336; cam[2] = keys([[24 * B, 1.1], [32 * B, 0.98], [40 * B, 0.92]], t, h.smooth); }
       else if (b < 52) { cam[1] = 340; cam[2] = keys([[40 * B, 1.06], [52 * B, 0.94]], t, h.smooth); }
@@ -243,10 +243,10 @@
       head(12, ['Finding it by hand', 'takes _forever._'], 15.6);
       // one feed, scrolled by hand: post after post turned down, for the reasons xsta turns them down
       var hand = k.scene(at(11.4), at(16.4));
-      k.text(hand, 24, 436, 'LOOKING FOR THE RIGHT POST', 'st-m st-dim');
-      k.text(hand, 288, 436, 'FOUND 0', 'st-m st-hot', { 'text-anchor': 'end' });
-      k.rect(hand, 24, 446, 264, 1, 0.5, { class: 'st-track' });
-      var nopes = [0, 1, 2].map(function (i) { return k.text(hand, 24, 468 + i * 17, '', 'st-m ' + (i ? 'st-dim' : 'st-w')); });
+      k.text(hand, 24, 454, 'LOOKING FOR THE RIGHT POST', 'st-m st-dim');
+      k.text(hand, 288, 454, 'FOUND 0', 'st-m st-hot', { 'text-anchor': 'end' });
+      k.rect(hand, 24, 463, 264, 1, 0.5, { class: 'st-track' });
+      var nopes = [0, 1, 2].map(function (i) { return k.text(hand, 24, 482 + i * 16, '', 'st-m ' + (i ? 'st-dim' : 'st-w')); });
       k.inn(hand, at(11.6), { y: 8, dur: 0.5 });
       k.out(hand, at(16), { y: 6, dur: 0.3 });
       var NOPE = ['A LINK', 'TOO LONG', 'SOMEONE ELSE’S PICTURE', 'A COPY', 'AN AD', 'TOO SAD', 'THE SAME AUTHOR AGAIN', 'WEAK', 'TOO MANY PICTURES'];
