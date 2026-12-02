@@ -62,40 +62,43 @@
       ctx: "AI job search · 2026",
       tag: "",
       word: ["15"],
-      hook: "<b>15</b> job boards. <b>1</b> ranked shortlist.",
-      pitch: "An AI job-search platform that ranks openings and tailors every application.",
-      role: "<b>Founder and only engineer.</b> Sources, LLM ranking, CV tailoring and the extension.",
+      hook: "<b>200,000+</b> open jobs. <b>1</b> list, ranked for you.",
+      pitch: "AI job search for students: 15 job boards in one place, ranked against your CV.",
+      role: "<b>Founder and only engineer.</b> The corpus, the filters, the ranking, the AI and the price.",
       kpis: [
-        ["8,600+", 8600, "", "+", "automated tests"],
+        ["200,000+", 200000, "", "+", "open jobs in its corpus"],
         ["15", 15, "", "", "job boards and hiring systems"],
-        ["11", 11, "", "", "countries with visa rules"]
+        ["9,000+", 9000, "", "+", "automated tests"]
       ],
       stack: ["Python", "FastAPI", "Claude API", "Multilingual E5", "ONNX Runtime", "SQLite", "Chrome extension"],
-      how: "AI job search with a person in the loop.",
+      how: "AI job search for students, with a person in the loop.",
       steps: [
-        ["Gather", "<b>15</b> job boards and hiring systems feed one job model."],
-        ["Filter", "Embeddings drop duplicates. A visa gate checks <b>11</b> countries."],
-        ["Rank", "Claude ranks the shortlist and gives its reasons."],
-        ["Tailor", "A tailored CV and cover letter for each job. A person submits."]
+        ["Gather", "<b>15</b> job boards and hiring systems feed one corpus of <b>200,000+</b> jobs."],
+        ["Filter", "Copies merged by meaning. Too old, too far or the wrong level: out."],
+        ["Rank", "A local model ranks the rest against your CV, at no cost."],
+        ["Tailor", "Claude tailors your CV and letter, every claim checked. You submit."]
       ],
       figs: [
-        ["Multi-user", "one shared corpus, a queue per person"]
+        ["€9.90", "a month, against up to €50 for similar tools"],
+        ["11", "countries with visa rules"]
       ],
       links: [],
       note: "Private repo",
       full: "JobScanner: AI job search with a person in the loop",
       meta: "Founder · 2026 · Private repository",
-      about: "JobScanner reads job openings from job boards and company career sites, keeps the ones where the visa and language rules fit, ranks them with an LLM, and prepares a tailored CV, a cover letter and answers for the application form. Nothing is sent on its own: a person reviews every application and presses submit.",
+      about: "JobScanner is AI job search for students, and a much cheaper one. Instead of searching LinkedIn and job sites one by one, it brings 15 job boards and hiring systems into one corpus of 200,000+ open jobs, drops the ones that would filter you out, and ranks the rest against your CV. Claude then tailors your CV for each job and helps you answer the application form's questions. Nothing is sent on its own: you review every application and press submit. It is public, and a couple of students and friends use it.",
       more: [
         ["What I built", [
-          "Adapters for job boards and applicant-tracking systems (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Personio and more) that bring every opening into one job model.",
-          "Deduplication with multilingual-e5-small embeddings on ONNX Runtime, hard filters, and a visa gate that runs on researched rule packs for Europe, Japan, Australia and New Zealand.",
-          "An LLM layer, Claude first with OpenAI as a backup, for triage and ranking with readable reasons, CV tailoring, cover letters and form answers. Every reply is checked against a schema.",
-          "Several profiles with rolling queues, so each person gets their own shortlist from one shared corpus.",
-          "A FastAPI web app, a CV studio, and a browser extension that keeps track of the applications a person sends."
+          "Adapters for 15 job boards and hiring systems (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Personio and more) that bring every opening into one job model. The poller also finds new companies in the links it reads.",
+          "A corpus of 200,000+ open jobs from 10,000+ companies in SQLite, with copies merged by meaning: a multilingual E5 model on ONNX Runtime spots the same job twice.",
+          "Filters for age, distance, level and language, and a visa gate with researched rules for 11 countries, so jobs that would filter you out never reach your list.",
+          "A free matching stage: a local model reads your CV and every job. Two people's lists went from 96% the same to 10%.",
+          "Claude, only when you ask: a CV tailored to the job, a cover letter, and help with the application form's questions. Every claim is checked against your CV, and a draft that fails is never shown.",
+          "Costs kept low for students: ranking costs nothing, preparations are capped at 25 a person a month with a ceiling for the whole site each day, and it costs €9.90 a month where similar tools charge up to €50.",
+          "A FastAPI web app, a CV studio, and a browser extension that keeps track of the applications a person sends, with 9,000+ automated tests."
         ]]
       ],
-      fullStack: "Python 3.12, FastAPI, Jinja, SQLite, Claude API, OpenAI API, multilingual E5 on ONNX Runtime, pypdf, APScheduler, Sentry, a Chrome extension",
+      fullStack: "Python 3.12, FastAPI, Jinja, SQLite, Claude API, OpenAI API, multilingual E5 on ONNX Runtime, pypdf, APScheduler, Caddy, Sentry, a Chrome extension",
       caseNote: "Private repository: happy to walk through it."
     },
     {

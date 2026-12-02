@@ -455,7 +455,7 @@
     out[2] = v[2] * VB.s / VB.cw * 2 * HW; out[3] = v[3] * VB.s / VB.ch * 2 * HH;
     return out;
   }
-  var vbTmp = [0, 0, 0, 0], prj = [0, 0], prj2 = [0, 0], ptA = [0, 0, 0];
+  var vbTmp = [0, 0, 0, 0], prj = [0, 0], prj2 = [0, 0], ptA = [0, 0, 0], CLEAR = new Float32Array(4);
   // what story.js may ask of the particles: where a point of one of its pictures is on screen
   // (in the story's frame), with the camera, and how many frame units one unit of the picture is
   var storyApi = {
@@ -611,7 +611,8 @@
       S.bright *= SF.bright == null ? 1 : SF.bright;
       Q.aberr += REDUCE ? 0 : SF.aberr || 0;
       Q.streak = 0.35 + (SF.streak || 0);
-      if (SF.clear) { S.clear = SF.clear; S.clearK = SF.clear[4]; } else S.clearK = 0;
+      // (a clearing is [x, y, half width, half height, how far in]; the shader takes the first four)
+      if (SF.clear) { for (var ci = 0; ci < 4; ci++) CLEAR[ci] = SF.clear[ci]; S.clear = CLEAR; S.clearK = SF.clear[4]; } else S.clearK = 0;
     } else { Q.streak = 0.35; S.clearK = 0; }
     // (a new reel fades up from black, as the canvas moves to it)
     Q.fade = clamp((performance.now() - shownAt) / 350, 0, 1);

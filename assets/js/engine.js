@@ -43,7 +43,7 @@ uniform mat4 uMA, uMB, uView, uProj;
 uniform vec3 uA1, uA2, uB1, uB2, uMid, uLook;
 uniform float uGA, uGB, uMorph, uTime, uPx, uSize, uFocus, uAperture, uBright, uMaxPt, uChaos, uTanHalf, uPipe, uClearK;
 uniform vec4 uMouse, uClear;
-uniform vec4 uStory;               // the explainer reels' own values (story.js): see fx 40-45
+uniform vec4 uStory;               // the explainer reels' own values (story.js): see fx 40-49
 uniform vec4 uTrail[8];
 uniform vec4 uShock[2];
 out vec3 vCol;
@@ -339,6 +339,108 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
     } else if (k == 1) { col = mix(c1, c2, a) * 0.85 + 0.08; br = 0.72; }
     else if (k == 6) { col = vec3(0.86, 0.9, 1.0); br = 0.42; }
     else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 46) {               // story (JobScanner): fifteen job sites, searched by hand. uStory.x: how many windows
+    // are open (one per unit), uStory.y: how fast they are searched (0-1), uStory.w: the strain (0-1, amber then red)
+    float idx = floor(b * 16.0 + 0.5), rank = floor(c * 16.0 + 0.5);
+    vec2 ctr = vec2((mod(idx, 3.0) - 1.0) * 0.31, (2.0 - floor(idx / 3.0)) * 0.25);
+    float on = k == 6 ? 1.0 : clamp(uStory.x - rank, 0.0, 1.0), pop = on * (1.0 + 0.3 * sin(3.14159265 * on));
+    p.xy = ctr + (p.xy - ctr) * pop;
+    float sh = uStory.w * uStory.w * 0.012;
+    p.x += sin(t * 41.0 + idx * 3.1) * sh; p.y += cos(t * 37.0 + idx * 1.7) * sh;
+    float st = clamp(uStory.w * 2.0, 0.0, 1.0);
+    vec3 warm = mix(vec3(1.0, 0.62, 0.18), vec3(1.0, 0.16, 0.14), clamp(uStory.w * 2.0 - 1.0, 0.0, 1.0));
+    vec3 cc = mix(mix(mix(c1, c2, hq(idx * 0.37)), vec3(1.0), 0.12), warm, st);
+    // the one being searched now: one window after another, in the order they opened
+    float nOpen = max(floor(uStory.x), 1.0), cur = mod(floor(t * 2.5), nOpen);
+    float act = (1.0 - step(0.5, abs(rank - cur))) * step(0.99, on) * (1.0 - st * 0.7);
+    if (k == 1) { col = mix(cc, vec3(1.0), act * 0.4); br = (0.78 + act * 0.9) * on; }
+    else if (k == 5) { col = mix(cc, vec3(1.0), 0.3); br = (0.5 + act * 0.5) * on; }
+    else if (k == 3) {                 // the search field: the one being searched is typed into
+      float typ = max(act, step(0.5, uStory.x) * (1.0 - step(1.5, uStory.x))) * step(a, fract(t * 0.9));
+      col = mix(vec3(0.7, 0.75, 0.85), cc, 0.5 + typ * 0.5); br = (0.32 + typ * 1.3) * on;
+    } else if (k == 2) {               // the listings scroll by while it is searched
+      float ly = p.y - ctr.y, sp = (0.025 + uStory.y * 0.06) * (1.0 + act * 2.5);
+      float ny = -0.085 + mod(ly + 0.085 + t * sp + hq(idx * 2.3) * 0.1, 0.105);
+      p.y = ctr.y + ny;
+      float edge = smoothstep(-0.09, -0.074, ny) * smoothstep(0.025, 0.012, ny);
+      col = mix(cc, vec3(1.0), 0.3); br = (0.5 + act * 0.45) * on * edge;
+    } else if (k == 4) {               // a rejection, once the strain shows
+      col = vec3(1.0, 0.2, 0.16); br = 1.8 * on * smoothstep(0.3, 0.7, uStory.w) * step(0.35, hq(idx * 5.3 + 0.7) + uStory.w * 0.5) * (0.55 + 0.45 * sin(t * 9.0 + idx));
+    } else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 47) {               // story (JobScanner): the corpus, a cloud of jobs fed by fifteen sources.
+    // uStory.x: the streams run (0-1); uStory.y: the copies flash and go (0-1, each at its own moment, c)
+    float spin = t * 0.1, flow = clamp(uStory.x, 0.0, 1.0);
+    if (k == 1) {                      // down its stream: from the source, spiralling into the cloud
+      float s = floor(b * 16.0 + 0.5), th0 = s / 15.0 * 6.2831853 + 0.2;
+      float u = fract(a + t * (0.2 + 0.12 * hq(s * 1.7)));
+      float th = th0 + spin + u * 1.25, rad = mix(1.05, 0.12, u * u * (3.0 - 2.0 * u));
+      float j1 = hq(a * 173.0) - 0.5, j2 = hq(a * 211.0) - 0.5;
+      p = vec3(cos(th) * rad + j1 * 0.025, j2 * 0.025 + sin(u * 3.14159265) * (hq(s * 3.3) - 0.5) * 0.3, sin(th) * rad + j1 * 0.02);
+      col = mix(mix(c1, c2, hq(s * 1.3)), vec3(1.0), 0.25 + 0.5 * (1.0 - u));
+      br = flow * (0.25 + 1.1 * sin(3.14159265 * u)) * (1.0 - u * 0.4);
+    } else if (k == 2) {               // a source: it turns with the ring, faces you, and pulses as it sends
+      float s = floor(b * 16.0 + 0.5), th0 = s / 15.0 * 6.2831853 + 0.2;
+      vec3 c0 = vec3(cos(th0), 0.0, sin(th0)) * 1.05, lo = p - c0;
+      vec2 cz = rot(spin) * c0.xz;
+      p = vec3(cz.x, 0.0, cz.y) + lo;
+      float pulse = pow(0.5 + 0.5 * sin(t * 4.0 + s * 1.7), 4.0);
+      col = mix(mix(c1, c2, hq(s * 1.3)), vec3(1.0), 0.35 + pulse * 0.3); br = 0.75 + flow * pulse * 1.2;
+    } else {
+      p.xz = rot(spin) * p.xz;
+      float face = mix(0.35, 1.0, smoothstep(-0.5, 0.45, p.z));
+      float tw = 0.75 + 0.25 * sin(t * 2.0 + a * 40.0);
+      vec3 paper = mix(vec3(0.75, 0.85, 1.0), mix(c1, c2, a), 0.45);
+      if (k == 3) {                    // a copy: a flash, and it is gone
+        float q = uStory.y - c, fl = exp(-pow(q * 12.0, 2.0)), gone = smoothstep(0.0, 0.06, q);
+        p *= 1.0 + fl * 0.05;
+        col = mix(paper, vec3(1.0, 0.9, 0.7), clamp(fl * 1.5, 0.0, 1.0)); br = (0.5 * tw + fl * 3.2) * (1.0 - gone) * face;
+      } else if (k == 0) { col = paper; br = 0.46 * tw * face; }
+      else { col = mix(c1, c2, a) * 0.6; br = 0.04; }
+    }
+  } else if (f == 48) {               // story (JobScanner): the filters, a funnel. uStory.z: how many filters are on (0-5,
+    // ring after ring; a filter coming on catches more and more of its jobs); uStory.w: the list at the bottom lights (0-1)
+    float spin = t * 0.25;
+    if (k == 0) {
+      float v = fract(t * 0.14 + a);                      // 0 at the top, 1 at the spout
+      float y = mix(0.95, -0.5, v), R = 0.12 + (y + 0.5) / 1.45 * 0.68;
+      float th = c * 6.2831853 + spin + v * 2.4, rr = R * (0.25 + 0.65 * hq(a * 37.0 + c * 11.0));
+      float ri = floor(b * 8.0 + 0.5), ringY = 0.72 - ri * 0.26, vr = (0.95 - ringY) / 1.45;
+      float onF = ri < 4.5 ? clamp(uStory.z - ri, 0.0, 1.0) : 0.0, hit = step(hq(a * 53.0 + 1.3), onF);
+      float e = hit * clamp((v - vr) * 5.0, 0.0, 1.0);
+      rr += e * 0.75; y = mix(y, ringY - e * 0.2, hit * step(vr, v));
+      p = vec3(cos(th) * rr, y, sin(th) * rr);
+      float face = mix(0.45, 1.0, smoothstep(-0.6, 0.5, p.z));
+      col = mix(mix(vec3(0.85, 0.92, 1.0), mix(c1, c2, a), 0.4), vec3(1.0, 0.22, 0.16), e);
+      br = 0.6 * (1.0 - e * 0.9) * face * smoothstep(0.0, 0.05, v) * (1.0 - smoothstep(0.93, 1.0, v));
+    } else if (k == 1) {               // a ring: it lights as its filter comes on
+      float ri = floor(b * 8.0 + 0.5), onF = clamp(uStory.z - ri, 0.0, 1.0);
+      p.xz = rot(spin * 0.5) * p.xz;
+      float g = exp(-fract(a - t * 0.2) * 4.0);
+      col = mix(mix(c1, c2, ri / 4.0), vec3(1.0), 0.2 + g * 0.3 * onF); br = 0.2 + onF * (0.6 + g * 1.0);
+    } else if (k == 2) {               // the list: what is left, best first
+      float row = floor(b * 8.0 + 0.5), lit = clamp(uStory.w * 5.0 - row, 0.0, 1.0), g = sweep(a, 0.3);
+      col = mix(mix(c1, c2, row / 4.0), vec3(1.0), 0.25 + g * 0.4); br = (0.1 + lit * (1.1 - row * 0.12)) * (1.0 + g * 0.6);
+    } else if (k == 3) { p.xz = rot(spin * 0.5) * p.xz; col = mix(c1, c2, 0.5) * 0.7; br = 0.06; }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 49) {               // story (JobScanner): a CV tailored to one job. uStory.y: its lines move into the
+    // order the job cares about, and the skills it asks for light up (0-1); uStory.z: each line is checked, top down (0-1)
+    vec3 paper = mix(vec3(0.86, 0.9, 1.0), c1, 0.12);
+    float scan = step(0.001, uStory.z) * (1.0 - step(0.999, uStory.z)), sy = mix(0.27, -0.24, uStory.z);
+    if (k == 4) {
+      float sk = step(0.5, c), org = floor(b * 16.0 + 0.5), tgt = floor((c - sk * 0.5) * 16.0 + 0.5);
+      float sg = clamp(uStory.y * 1.6 - org * 0.06, 0.0, 1.0), e = sg * sg * (3.0 - 2.0 * sg);
+      float y0 = 0.24 - org * 0.05, y1 = 0.24 - tgt * 0.05, off = p.y - y0, arc = sin(3.14159265 * e);
+      p.y = mix(y0, y1, e) + off; p.x += arc * 0.05 * sign(y1 - y0 + 0.0001); p.z += arc * 0.08;
+      float lit = sk * smoothstep(0.35, 0.8, uStory.y), g = exp(-pow((p.y - sy) * 18.0, 2.0)) * scan;
+      col = mix(mix(paper, mix(c1, c2, a), lit * 0.85), vec3(1.0), g * 0.6); br = (0.55 + lit * 0.7) * (1.0 + g * 1.6);
+    } else if (k == 5) {               // the check by each line, as the scan passes it
+      float sl = floor(b * 16.0 + 0.5), on = smoothstep(0.04 + sl * 0.1, 0.1 + sl * 0.1, uStory.z);
+      col = mix(c1, vec3(1.0), 0.3); br = on * 1.5;
+    } else if (k == 6) {
+      float lit = c * smoothstep(0.4, 0.85, uStory.y);
+      col = mix(paper, mix(c1, c2, b * 2.0), lit); br = 0.4 + lit * 0.9;
+    } else if (k == 7) { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+    else { col = k == 3 ? mix(c1, c2, 0.5) : paper; br = k == 1 ? 0.5 : k == 2 ? 0.75 : 0.85; }
   } else if (f >= 15) {               // a pipeline: its steps light up one by one, and light runs along the links
     // b: the step a point belongs to (/ 8). uPipe: how far the case study has got (2.4: step 2
     // lit, step 3 on its way). The newest step is the brightest.
