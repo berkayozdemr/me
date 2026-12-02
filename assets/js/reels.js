@@ -652,14 +652,17 @@
   }
 
   /* ---------- playing ---------- */
-  var cur = null, t = 0, lastT = 0, userPaused = false, holding = false, started = false, musicT0 = 0, musicOn = false;
+  var cur = null, t = 0, lastT = 0, userPaused = false, holding = false, started = false, musicAt = 0, musicOn = false;
   var COUNT_BASE = 1;
   function playingNow() { return !!cur && !userPaused && !holding && !d.hidden; }
 
   function startMusic() {
     if (!cur || !started || Sound.muted || !playingNow()) { stopMusic(); return; }
-    musicOn = Sound.play((cur.story ? cur.story.music : Sound.offset(cur.i)) + t);
-    musicT0 = t;
+    // (the music under the reel: an explainer's own track, or the reel's part of the score;
+    // musicAt is where the reel's t = 0 falls in it)
+    musicAt = cur.story ? cur.story.music : Sound.offset(cur.i);
+    Sound.play(musicAt + t, cur.story ? cur.story.track : null);
+    musicOn = true;
   }
   function stopMusic() { if (musicOn || Sound.playing()) Sound.stop(); musicOn = false; }
 
@@ -678,6 +681,9 @@
     }
     stateIcon(null);
     if (started) startMusic();
+    // (the next explainer's track loads while this reel plays)
+    var nx = LIST[r.i + 1];
+    if (nx && nx.story && nx.story.track) Sound.prefetch(nx.story.track);
     syncPanel();
     profileActive();
     var id = r.kind === 'intro' ? '' : '#' + r.id;
@@ -715,12 +721,13 @@
     if (playingNow()) {
       // a view: two seconds of the reel playing (once per reel and visit)
       if (!r.viewed && (r.watched = (r.watched || 0) + dt) >= 2) { r.viewed = true; Social.view(r.id); }
-      var e = musicOn ? Sound.elapsed() : null;
-      if (e != null) t = musicT0 + e; else t += dt;
+      // (the clock follows the music while it plays, so the cuts stay on the beat)
+      var mp = musicOn ? Sound.position() : null;
+      if (mp != null) t = mp - musicAt; else t += dt;
       if (t >= dur) {
         // loop: the music plays on (it is still on the beat), the reel starts over; an explainer
-        // starts its own part of the score again, so its cuts stay on its beats
-        t -= dur; lastT = 0; musicT0 -= dur;
+        // starts its own music again, so its cuts stay on its beats
+        t -= dur; lastT = 0; musicAt += dur;
         if (r.tl) r.tl.time(0, true);
         if (r.story && started) startMusic();
       }
@@ -1369,7 +1376,7 @@
         if (E) { setStory(cur); setWord(cur); layersOf(cur).forEach(ensure); E.quality = 1; E.count = COUNT_BASE; }
         t = x; lastT = x; draw(cur, x, 1 / (fps || 30));
       },
-      events: function () { return cur ? { dur: cur.plan.dur, music: cur.story ? cur.story.music : Sound.offset(cur.i), ev: cur.plan.ev } : null; } };
+      events: function () { return cur ? { dur: cur.plan.dur, music: cur.story ? cur.story.music : Sound.offset(cur.i), track: cur.story && cur.story.track ? cur.story.track.src : null, bpm: 60 / (cur.story ? cur.story.B : BEAT), ev: cur.plan.ev } : null; } };
   }
   W.addEventListener('hashchange', function () { var r = fromHash(location.hash); if (r && r !== cur) goTo(r.i); });
   var fontsReady = d.fonts && d.fonts.load ? Promise.race([Promise.all([d.fonts.load("900 100px Archivo"), d.fonts.load("900 100px Archivo", 'ÖİĞŞ')]), new Promise(function (ok) { setTimeout(ok, 1500); })]) : Promise.resolve();

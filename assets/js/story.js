@@ -10,13 +10,15 @@
 
    A story is defined once (stories/<id>.js) with:
      word    the name the particles spell on the cover
-     music   where in the score it starts (its cuts are on that part's beats)
+     music   its music: where in the score it starts (a number; its cuts are on that part's
+             beats), or a track of its own: { src, at: the second of the file the reel starts
+             on (a downbeat), bpm }; the reel's beat (k.B) is then the track's
      shapes  its particle pictures: { kind: { gen | layer, fx, reg: [x, y, half w, half h] } },
              reg in the frame's units
      plan(k) its particle segments and sound events, on the beat; returns its length in beats
      fx(t)   the particles' values at time t (see engine.js, uStory), colour, camera
      build(k) its drawing: scenes and their tweens on one GSAP timeline, and per-frame updates
-   Everything in seconds; k.B is a beat (0.6 s at 100 BPM). */
+   Everything in seconds; k.B is a beat (0.6 s at the score's 100 BPM). */
 (function () {
   'use strict';
   var W = window, d = document, NS = 'http://www.w3.org/2000/svg';
@@ -61,7 +63,7 @@
   /* ---------- the drawing kit ---------- */
   function Kit(story, host, api) {
     var gsap = W.gsap, k = this;
-    this.B = BEAT; this.story = story; this.api = api; this.reduce = REDUCE;
+    this.B = story.B; this.story = story; this.api = api; this.reduce = REDUCE;
     this.tl = gsap.timeline({ paused: true });
     this.every = [];
     this.id = 'st-' + story.id + '-' + (++uid);
@@ -162,7 +164,7 @@
   };
 
   // timing
-  K.at = function (beats) { return beats * BEAT; };
+  K.at = function (beats) { return beats * this.B; };
   // a scene: hidden outside [t0, t1)
   K.scene = function (t0, t1, parent) {
     var g = this.g(parent);
@@ -269,7 +271,8 @@
 
   /* ---------- a story, ready for reels.js ---------- */
   function make(r, def) {
-    var B = BEAT, st = { id: r.id, c1: r.c1, c2: r.c2, word: def.word, music: def.music, shapes: def.shapes };
+    var tr = def.music && typeof def.music === 'object' ? def.music : null, B = tr && tr.bpm ? 60 / tr.bpm : BEAT;
+    var st = { id: r.id, c1: r.c1, c2: r.c2, word: def.word, music: tr ? tr.at : def.music, track: null, B: B, shapes: def.shapes };
     // the plan: particle segments and sounds, as reels.js reads them
     var p = { seg: [], ev: [], steps: [], cue: {} };
     var pk = {
@@ -279,6 +282,8 @@
       ev: function (t, fx, k, shock, rate) { p.ev.push({ t: t * B, fx: fx, k: k || 1, shock: !!shock, rate: rate }); }
     };
     p.dur = def.plan(pk) * B;
+    // (a track loops with the reel)
+    if (tr) st.track = { src: tr.src, loop: [tr.at, tr.at + p.dur] };
     p.seg.sort(function (a, b) { return a.t0 - b.t0; });
     st.plan = p;
     // the pictures, in the order the film needs them (so they are built in that order)
