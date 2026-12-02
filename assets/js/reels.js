@@ -693,20 +693,22 @@
   }, { passive: false });
 
   /* ---------- tap, double-tap, hold, scrub ---------- */
-  var tapTimer = 0, lastTap = 0, skipTap = 0, holdTimer = 0, downAt = null;
-  function onTap(r, e) {
+  var tapTimer = 0, lastTap = 0, quietTap = false, holdTimer = 0, downAt = null;
+  function onTap(r, e, quiet) {
     var now = performance.now(), rect = r.media.getBoundingClientRect();
     var x = e.clientX - rect.left, y = e.clientY - rect.top;
     if (now - lastTap < 300) {
-      clearTimeout(tapTimer); lastTap = 0; skipTap = 0;
+      clearTimeout(tapTimer); lastTap = 0;
       heartBurst(r, x, y);
       if (E) likeShock = { x: (x / rect.width * 2 - 1) * ASPECT, y: 1 - y / rect.height * 2, at: now };
       like(r, true);
       return;
     }
     lastTap = now;
-    // (a tap that only turned the sound on, or closed the name box, doesn't pause)
-    tapTimer = setTimeout(function () { if (performance.now() - skipTap < 700) { skipTap = 0; return; } setPaused(!userPaused); }, 260);
+    // (a tap that only turned the sound on, or closed the name box, doesn't pause; a second
+    // tap right after it still makes a double-tap like)
+    if (quiet) return;
+    tapTimer = setTimeout(function () { setPaused(!userPaused); }, 260);
   }
   feed.addEventListener('pointerdown', function (e) {
     var tap = e.target.closest('.tap');
@@ -723,14 +725,14 @@
     if (holding) { holding = false; if (cur) cur.el.classList.remove('holding'); startMusic(); }
   }
   feed.addEventListener('pointerup', function (e) {
-    var tap = e.target.closest('.tap'), was = downAt; downAt = null;
+    var tap = e.target.closest('.tap'), was = downAt, quiet = quietTap; downAt = null; quietTap = false;
     var held = was && was.held;
     endHold();
     if (!tap || !was || held) return;
     if (Math.hypot(e.clientX - was.x, e.clientY - was.y) > 12) return;
-    onTap(LIST[+tap.closest('.reel').getAttribute('data-i')], e);
+    onTap(LIST[+tap.closest('.reel').getAttribute('data-i')], e, quiet);
   });
-  feed.addEventListener('pointercancel', function () { downAt = null; endHold(); });
+  feed.addEventListener('pointercancel', function () { downAt = null; quietTap = false; endHold(); });
   feed.addEventListener('contextmenu', function (e) { if (e.target.closest('.tap')) e.preventDefault(); });
   // the cursor stirs the particles
   feed.addEventListener('pointermove', function (e) {
@@ -1029,7 +1031,7 @@
     if (started && (Sound.unlocked || Sound.muted || !Sound.supported)) return;
     var x = e.target && e.target.closest ? e.target : null;
     if (x && x.closest('.sound, .unmute')) return;
-    if (!started && x && x.closest('.tap')) skipTap = performance.now();
+    if (!started && e.type === 'pointerup' && x && x.closest('.tap')) quietTap = true;
     begin();
   }
   ['pointerup', 'touchend', 'keydown'].forEach(function (k) { d.addEventListener(k, wake, true); });
@@ -1072,7 +1074,7 @@
   d.addEventListener('pointerdown', function (e) {
     if (mePop.hidden || e.target.closest('#me-pop, .me-btn')) return;
     closeMe();
-    if (e.target.closest('.tap')) skipTap = performance.now();
+    if (e.target.closest('.tap')) quietTap = true;
   }, true);
 
   /* ---------- keys ---------- */
