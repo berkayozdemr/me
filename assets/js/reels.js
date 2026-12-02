@@ -22,6 +22,9 @@
   'use strict';
   var d = document, W = window, html = d.documentElement, gsap = W.gsap;
   var DATA = W.REELS_DATA, Social = W.Social, Sound = W.Sound, Shapes = W.Shapes;
+  // (the page says where the feed starts, not the browser: some phones would put a reload back
+  // where the visitor last was)
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) { /* kept as it is */ }
   function mq(q) { return !!(W.matchMedia && W.matchMedia(q).matches); }
   var REDUCE = mq('(prefers-reduced-motion: reduce)');
   var TOUCH = mq('(pointer: coarse)') && !mq('(pointer: fine)');
@@ -687,8 +690,6 @@
     if (nx && nx.story && nx.story.track) Sound.prefetch(nx.story.track);
     syncPanel();
     profileActive();
-    var id = r.kind === 'intro' ? '' : '#' + r.id;
-    if (location.hash !== id) history.replaceState(null, '', id || location.pathname + location.search);
     live.textContent = r.kind === 'project' ? r.title + '. ' + r.pitch : r.title;
   }
 
@@ -806,23 +807,39 @@
   }, { root: feed, threshold: [0.6, 0.9] });
   LIST.forEach(function (r) { io.observe(r.el); });
 
+  // (where the feed is headed: a move made while it is still on its way goes on from there, so two
+  // quick presses of a key move two reels)
+  var aim = 0, aimAt = -1e9;
   function goTo(i, instant) {
     i = clamp(i, 0, LIST.length - 1);
+    aim = i; aimAt = performance.now();
     var r = LIST[i];
     feed.scrollTo({ top: r.el.offsetTop, behavior: instant || REDUCE ? 'auto' : 'smooth' });
     if (instant) activate(r);
   }
-  function step(k) { if (cur) goTo(cur.i + k); }
+  function step(k) { if (cur) goTo((performance.now() - aimAt < 800 ? aim : cur.i) + k); }
 
-  // a wheel or trackpad flick moves one reel at a time
-  var wheelAcc = 0, wheelLock = 0;
+  // One wheel or trackpad gesture moves one reel. A gesture is a burst of wheel events with no
+  // pause in it: the notches of one turn of a mouse wheel, or a trackpad's swipe and the second or
+  // more it coasts afterwards. So after a move the wheel is held until it has been still for a
+  // moment (timed by the events' own clock, which a busy page doesn't stretch).
+  var WHEEL_REST = 200, wheelAcc = 0, wheelLast = -1e9, wheelHeld = false;
+  function wheelGesture(t, dy, mode) {
+    var gap = t - wheelLast;
+    wheelLast = t;
+    if (gap > WHEEL_REST) { wheelHeld = false; wheelAcc = 0; }
+    if (wheelHeld) return 0;
+    wheelAcc += dy * (mode === 1 ? 30 : mode === 2 ? 600 : 1);
+    if (Math.abs(wheelAcc) <= 40) return 0;
+    var k = wheelAcc > 0 ? 1 : -1;
+    wheelAcc = 0; wheelHeld = true;
+    return k;
+  }
   feed.addEventListener('wheel', function (e) {
     if (TOUCH) return;
     e.preventDefault();
-    var now = performance.now();
-    if (now < wheelLock) { wheelAcc = 0; return; }
-    wheelAcc += e.deltaY * (e.deltaMode === 1 ? 30 : 1);
-    if (Math.abs(wheelAcc) > 40) { step(wheelAcc > 0 ? 1 : -1); wheelAcc = 0; wheelLock = now + 650; }
+    var k = wheelGesture(e.timeStamp || performance.now(), e.deltaY, e.deltaMode);
+    if (k) step(k);
   }, { passive: false });
 
   /* ---------- tap, double-tap, hold, scrub ---------- */
@@ -1369,7 +1386,12 @@
 
   function boot() {
     startEngine();
-    var first = fromHash(location.hash) || LIST[0];
+    // The feed opens at the top. A link to one reel (the share button's) opens on that reel, and
+    // then the address goes back to the site's own, so a reload, or opening the site later, starts
+    // at the top again (a reload of an older address that still names a reel does too).
+    var nav = W.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    var first = (nav && nav.type === 'reload' ? null : fromHash(location.hash)) || LIST[0];
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     feed.scrollTop = first.el.offsetTop;
     booted = true;
     activate(first);
@@ -1389,9 +1411,16 @@
         if (E) { setStory(cur); setWord(cur); layersOf(cur).forEach(ensure); E.quality = 1; E.count = COUNT_BASE; }
         t = x; lastT = x; draw(cur, x, 1 / (fps || 30));
       },
+      wheel: wheelGesture,
       events: function () { return cur ? { dur: cur.plan.dur, music: cur.story ? cur.story.music : Sound.offset(cur.i), track: cur.story && cur.story.track ? cur.story.track.src : null, bpm: 60 / (cur.story ? cur.story.B : BEAT), ev: cur.plan.ev } : null; } };
   }
-  W.addEventListener('hashchange', function () { var r = fromHash(location.hash); if (r && r !== cur) goTo(r.i); });
+  // (an address naming a reel, typed in while the site is open, goes to it, and is the site's own again)
+  W.addEventListener('hashchange', function () {
+    var r = fromHash(location.hash);
+    if (!r) return;
+    if (r !== cur) goTo(r.i);
+    history.replaceState(null, '', location.pathname + location.search);
+  });
   var fontsReady = d.fonts && d.fonts.load ? Promise.race([Promise.all([d.fonts.load("900 100px Archivo"), d.fonts.load("900 100px Archivo", 'ÖİĞŞ')]), new Promise(function (ok) { setTimeout(ok, 1500); })]) : Promise.resolve();
   fontsReady.then(boot, boot);
 })();
