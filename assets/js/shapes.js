@@ -819,7 +819,9 @@
       var ux = dx / len, uy = dy / len, ra = rad(A) * 1.3, rb = rad(B) * 1.3;
       var x0 = A[0] + ux * ra, y0 = A[1] + uy * ra, x2 = B[0] - ux * rb, y2 = B[1] - uy * rb;
       var bend = (spec.bend && spec.bend[i] != null ? spec.bend[i] : 0.14) * len;
-      return { x0: x0, y0: y0, cx: (x0 + x2) / 2 - uy * bend, cy: (y0 + y2) / 2 + ux * bend, x2: x2, y2: y2, len: len, step: B[3], i: i };
+      // (estep: the step a link lights up with, when it is not its target's, e.g. a link back)
+      var st = spec.estep && spec.estep[i] != null ? spec.estep[i] : B[3];
+      return { x0: x0, y0: y0, cx: (x0 + x2) / 2 - uy * bend, cy: (y0 + y2) / 2 + ux * bend, x2: x2, y2: y2, len: len, step: st, i: i };
     });
     var lenSum = L.reduce(function (s, e) { return s + e.len; }, 0);
     var wN = nodes.map(function (nd) { return nd[2] === 1 ? 1.6 : 1; }), wSum = wN.reduce(function (s, w) { return s + w; }, 0);
@@ -888,14 +890,229 @@
         x = P[0] + gauss(r) * 0.003; y = P[1] + gauss(r) * 0.003; z = 0;
         k = 5; a = (Math.atan2(y - (fy0 + fy1) / 2, x - (fx0 + fx1) / 2) / TAU + 1) % 1; bb = spec.fence / 8; o = 0.85;
       } else {
-        var gx = Math.round((r() * 2 - 1) * 11) / 10, gy = Math.round((r() * 2 - 1) * 7 * sy) / 10;
+        var gx = Math.round((r() * 2 - 1) * 11) / 10, gy = Math.round((r() * 2 - 1) * (spec.gh || 0.7) * sy * 10) / 10;
         x = gx + gauss(r) * 0.0045; y = gy + gauss(r) * 0.0045; z = -0.1 + gauss(r) * 0.01;
         k = 6; a = (gx + 1.1) / 2.2; bb = r(); o = r() * 0.25; core = false;
       }
       b.put(x, y, z, o, k, a, bb, c, core);
     }
     // (a fence is drawn round the nodes, so the picture is that much bigger)
-    b.box = fence ? [Math.max(1.02, (fx1 - fx0) / 2 + 0.17), Math.max(0.66 * sy, (fy1 - fy0) / 2 + 0.17)] : [1.02, 0.66 * sy];
+    b.box = spec.box || (fence ? [Math.max(1.02, (fx1 - fx0) / 2 + 0.17), Math.max(0.66 * sy, (fy1 - fy0) / 2 + 0.17)] : [1.02, 0.66 * sy]);
+    return b.done();
+  };
+
+  /* ---------- the explainer reels (story.js): pictures their scenes are drawn with ---------- */
+
+  // A clock whose hands race round (the shader turns them, uStory.x). Kinds: 0 the ring,
+  // 1 the minute hand, 2 the hour hand (both built pointing to 12; a = along the hand),
+  // 3 the 60 tick marks (a = which, b = 1 on the hours), 4 the hub and a faint face.
+  G.clock = function (N) {
+    var b = new Builder(N, 61), r = b.r;
+    for (var i = 0; i < N; i++) {
+      var u = r();
+      if (u < 0.4) {
+        var ang = r() * TAU, rr = 1 + gauss(r) * 0.01 + (r() < 0.2 ? r() * 0.05 : 0);
+        b.put(Math.sin(ang) * rr, Math.cos(ang) * rr, gauss(r) * 0.02, ang / TAU, 0, ang / TAU, r(), 0);
+      } else if (u < 0.58) {
+        var tk = (r() * 60) | 0, big = tk % 5 === 0, a2 = tk / 60 * TAU, dd = 0.9 - r() * (big ? 0.13 : 0.05), w = (r() - 0.5) * (big ? 0.022 : 0.012);
+        b.put(Math.sin(a2) * dd + Math.cos(a2) * w, Math.cos(a2) * dd - Math.sin(a2) * w, gauss(r) * 0.006, 0.2 + tk / 60 * 0.6, 3, tk / 60, big ? 1 : 0.3, 0);
+      } else if (u < 0.76) {
+        var s = r(); b.put(gauss(r) * 0.011 * (1.2 - s), -0.12 + s * 0.88, 0.05 + gauss(r) * 0.004, 0.6 + s * 0.4, 1, s, r(), 0);
+      } else if (u < 0.9) {
+        var s2 = r(); b.put(gauss(r) * 0.02 * (1.2 - s2), -0.08 + s2 * 0.56, 0.08 + gauss(r) * 0.005, 0.6 + s2 * 0.4, 2, s2, r(), 0);
+      } else if (u < 0.94) {
+        var P = [0, 0, 0]; inBall(r, P, 0, 0, 0.1, 0.05); b.put(P[0], P[1], P[2], 0.9, 4, 1, r(), 0);
+      } else {
+        var a3 = r() * TAU, d3 = Math.sqrt(r()) * 0.86; b.put(Math.sin(a3) * d3, Math.cos(a3) * d3, -0.04 + gauss(r) * 0.01, r() * 0.5, 4, 0, r(), 0);
+      }
+    }
+    b.normalize();
+    return b.done();
+  };
+
+  // Work that queues at one gate, then runs on parallel lanes (the shader moves it). Kinds:
+  // 1 the lanes' rails, 2 the jobs on the lanes (a = along the streak, b = lane / 8, c = phase),
+  // 3 the gate, 4 the jobs waiting in the queue before it (c = phase).
+  G.lanes = function (N) {
+    var b = new Builder(N, 71), r = b.r;
+    for (var i = 0; i < N; i++) {
+      var u = r(), lane = (r() * 8) | 0, ly = (lane - 3.5) / 3.5 * 0.62;
+      if (u < 0.3) {
+        var h = r(), x, y;
+        if (h < 0.25) { var q = h / 0.25, e = q * q * (3 - 2 * q); x = -0.2 + q * 0.3; y = ly * e; } else { x = 0.1 + (h - 0.25) / 0.75 * 0.95; y = ly; }
+        b.put(x + gauss(r) * 0.002, y + gauss(r) * 0.003, gauss(r) * 0.006, 0.3 + h * 0.4, 1, h, lane / 8, r());
+      } else if (u < 0.75) {
+        var pk = (r() * 5) | 0;
+        b.put(0, ly, gauss(r) * 0.01, 0.5 + r() * 0.3, 2, r(), lane / 8 + 0.01, (pk + r() * 0.15) / 5);
+      } else if (u < 0.85) {
+        var g = r(), gy = (g * 2 - 1) * 0.2;
+        if (r() < 0.6) b.put(-0.22 + gauss(r) * 0.006, gy, gauss(r) * 0.01, 0.2 + g * 0.2, 3, g, 0, r());
+        else { var ga = r() * TAU; b.put(-0.22 + Math.cos(ga) * 0.07, Math.sin(ga) * 0.24, gauss(r) * 0.01, 0.25, 3, ga / TAU, 1, r()); }
+      } else {
+        b.put(-0.6, gauss(r) * 0.02, gauss(r) * 0.03, r() * 0.3, 4, r(), r(), r());
+      }
+    }
+    // (the box is set by the lanes, not by where the queue happens to be)
+    b.box = [1.02, 0.72];
+    return b.done();
+  };
+
+  // A spreadsheet that a scan line reads (uStory.z: where the line is, 0 top to 1 bottom). Kinds:
+  // 1 the grid lines, 2 the figures in the cells (a = column / 6, b = row / 10), 3 the header row,
+  // 4 the cells the scan flags as a pattern, 5 the one it flags as an anomaly.
+  G.sheet = function (N) {
+    var b = new Builder(N, 81), r = b.r, C = 6, R = 10, X0 = -0.95, X1 = 0.95, Y0 = 0.62, Y1 = -0.62, cw = (X1 - X0) / C, rh = (Y0 - Y1) / R;
+    function cellOf(col, row) { return [X0 + (col + 0.5) * cw, Y0 - (row + 0.5) * rh]; }
+    var pat = { '4,2': 1, '4,3': 1, '4,4': 1, '4,5': 1, '4,6': 1 }, odd = '2,7';
+    for (var i = 0; i < N; i++) {
+      var u = r();
+      if (u < 0.22) {
+        if (r() < 0.5) { var gl = (r() * (C + 1)) | 0; b.put(X0 + gl * cw + gauss(r) * 0.002, Y1 + r() * (Y0 - Y1), 0, 0.1 + r() * 0.2, 1, gl / C, r(), 0); }
+        else { var gr = (r() * (R + 1)) | 0; b.put(X0 + r() * (X1 - X0), Y0 - gr * rh + gauss(r) * 0.002, 0, 0.1 + gr / R * 0.3, 1, r(), gr / R, 0); }
+      } else {
+        var col = (r() * C) | 0, row = (r() * R) | 0, key = col + ',' + row, c0 = cellOf(col, row);
+        var k = row === 0 ? 3 : pat[key] ? 4 : key === odd ? 5 : 2;
+        // a cell's figure: a short bar of points, its length set by the cell (as if a number)
+        var len = (0.3 + ((col * 7 + row * 13) % 10) / 10 * 0.55) * cw * 0.8;
+        b.put(c0[0] - cw * 0.38 + r() * len, c0[1] + gauss(r) * rh * 0.09, gauss(r) * 0.006, 0.3 + row / R * 0.6, k, col / C, row / R, r());
+      }
+    }
+    b.normalize();
+    return b.done();
+  };
+
+  // xsta: thirty feeds to fill (ten kinds of channel, three audiences), as a grid of phones,
+  // 6 across and 5 down. Built at its final size, so the shader knows where each phone is
+  // (phone i: column i % 6, row i / 6). Kinds: 1 a phone's outline, 2 the post on its screen,
+  // 3 its progress bar (a = along it), 4 a warning badge, 6 faint dots behind. b = phone / 32,
+  // c = the order the phones appear in / 32.
+  G.feeds = function (N) {
+    var b = new Builder(N, 131), r = b.r, P = [0, 0, 0], HW = 0.12, HH = 0.21;
+    // (the phones appear in a shuffled order, so the grid fills like a wall of work arriving)
+    var rank = [], order = [];
+    for (var q = 0; q < 30; q++) order.push(q);
+    for (q = 29; q > 0; q--) { var j = (r() * (q + 1)) | 0, tmp = order[q]; order[q] = order[j]; order[j] = tmp; }
+    // (the first is the phone near the middle: the camera starts close on it)
+    order.splice(order.indexOf(14), 1); order.unshift(14);
+    order.forEach(function (ph, i) { rank[ph] = i; });
+    for (var i = 0; i < N; i++) {
+      var u = r(), ph2 = (r() * 30) | 0, cx = (ph2 % 6 - 2.5) * 0.31, cy = (2 - Math.floor(ph2 / 6)) * 0.5;
+      var x = 0, y = 0, z = 0, k = 0, a = 0, o = rank[ph2] / 30, core = true;
+      if (u < 0.42) {
+        onRoundRect(r, P, cx, cy, HW, HH, 0.045); x = P[0] + gauss(r) * 0.0025; y = P[1] + gauss(r) * 0.0025;
+        k = 1; a = (Math.atan2(y - cy, x - cx) / TAU + 1) % 1;
+      } else if (u < 0.7) {
+        // the post: an avatar, a name and two lines
+        var v = r();
+        if (v < 0.25) { var an = r() * TAU, ar = 0.022; x = cx - 0.07 + Math.cos(an) * ar; y = cy + 0.13 + Math.sin(an) * ar; }
+        else if (v < 0.45) { x = cx - 0.035 + r() * 0.1; y = cy + 0.13 + gauss(r) * 0.004; }
+        else { var ln = r() < 0.5 ? 0 : 1; x = cx - 0.085 + r() * (ln ? 0.11 : 0.17); y = cy + 0.06 - ln * 0.05 + gauss(r) * 0.004; }
+        k = 2; a = r();
+      } else if (u < 0.88) {
+        var t = r(); x = cx - 0.085 + t * 0.17; y = cy - 0.15 + gauss(r) * 0.0045;
+        k = 3; a = t;
+      } else if (u < 0.94) {
+        var ba = r() * TAU, br = r() < 0.7 ? 0.034 : Math.sqrt(r()) * 0.02;
+        x = cx + HW - 0.01 + Math.cos(ba) * br; y = cy + HH - 0.01 + Math.sin(ba) * br; z = 0.02;
+        k = 4; a = r(); core = false;
+      } else {
+        x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 1.25; z = -0.05 + gauss(r) * 0.02;
+        k = 6; a = r(); o = r() * 0.3; core = false; ph2 = 0;
+      }
+      b.put(x, y, z, o, k, a, ph2 / 32, rank[ph2] / 32, core);
+    }
+    b.box = [0.9, 1.22];
+    return b.done();
+  };
+
+  // xsta: the review in Telegram. A message with the new Reel in it, and three buttons under it:
+  // Publish, Redo and Skip. Built at its final size. Kinds: 1 the message's bubble, 2 the video
+  // (b = from its top 0 to its bottom 1), 3 the buttons' outlines and 4 their icons (a = which
+  // button / 3: 0 Publish, 1 Redo, 2 Skip), 5 the ripple of a tap on Publish, 6 lines of text,
+  // 7 faint dots behind.
+  G.review = function (N) {
+    var b = new Builder(N, 141), r = b.r, P = [0, 0, 0], BX = [-0.42, 0, 0.42], BY = -0.9;
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = 0, bb = 0, o = 0, core = true;
+      if (u < 0.2) {
+        if (r() < 0.93) { onRoundRect(r, P, 0, 0.06, 0.62, 0.8, 0.09); x = P[0]; y = P[1]; }
+        else { var tt = r(); x = -0.62 - tt * 0.07; y = -0.6 - tt * 0.14; }
+        x += gauss(r) * 0.0025; y += gauss(r) * 0.0025;
+        k = 1; a = (x + 0.7) / 1.4; o = 0.05 + (0.9 - y) * 0.12;
+      } else if (u < 0.5) {
+        // the video: a phone-shaped frame with a play button
+        var v = r();
+        if (v < 0.55) { onRoundRect(r, P, 0, 0.3, 0.27, 0.48, 0.05); x = P[0]; y = P[1]; }
+        else if (v < 0.75) { var pt = r(), side = r(); var A = [-0.045, 0.36], B = [-0.045, 0.24], C = [0.065, 0.3];
+          var p0 = side < 0.33 ? A : side < 0.66 ? B : C, p1 = side < 0.33 ? B : side < 0.66 ? C : A;
+          x = p0[0] + (p1[0] - p0[0]) * pt; y = p0[1] + (p1[1] - p0[1]) * pt; }
+        else { x = -0.25 + r() * 0.5; y = -0.16 + r() * 0.92; z = -0.01; }
+        x += gauss(r) * 0.003; y += gauss(r) * 0.003;
+        k = 2; bb = (0.78 - y) / 0.96; a = v < 0.75 ? 1 : 0.3; o = 0.3 + bb * 0.2;
+      } else if (u < 0.62) {
+        var ln = (r() * 2) | 0; x = -0.5 + r() * (ln ? 0.55 : 0.86); y = -0.36 - ln * 0.11 + gauss(r) * 0.005;
+        k = 6; a = r(); o = 0.55 + ln * 0.05;
+      } else if (u < 0.8) {
+        var bi = (r() * 3) | 0; onRoundRect(r, P, BX[bi], BY, 0.19, 0.08, 0.08);
+        x = P[0] + gauss(r) * 0.0025; y = P[1] + gauss(r) * 0.0025;
+        k = 3; a = bi / 3; o = 0.65 + bi * 0.06;
+      } else if (u < 0.9) {
+        var bj = (r() * 3) | 0, cx = BX[bj], s = r();
+        if (bj === 0) {
+          // a tick
+          if (s < 0.38) { x = cx - 0.04 + s / 0.38 * 0.03; y = BY - s / 0.38 * 0.03; } else { var w = (s - 0.38) / 0.62; x = cx - 0.01 + w * 0.06; y = BY - 0.03 + w * 0.065; }
+        } else if (bj === 1) {
+          // an arrow going round
+          var an = -0.6 + s * 4.6; x = cx + Math.cos(an) * 0.038; y = BY + Math.sin(an) * 0.038;
+          if (s > 0.9) { x = cx + 0.038 + (r() - 0.5) * 0.03; y = BY - 0.02 + r() * 0.02; }
+        } else {
+          var d = s * 2 - 1, which = r() < 0.5; x = cx + d * 0.032; y = BY + (which ? d : -d) * 0.032;
+        }
+        x += gauss(r) * 0.003; y += gauss(r) * 0.003; z = 0.01;
+        k = 4; a = bj / 3; o = 0.75 + bj * 0.06;
+      } else if (u < 0.95) {
+        var ra = r() * TAU; x = BX[0] + Math.cos(ra) * 0.21; y = BY + Math.sin(ra) * 0.1; z = 0.02;
+        k = 5; a = ra / TAU; o = 0.9; core = false;
+      } else {
+        x = (r() * 2 - 1) * 0.9; y = (r() * 2 - 1) * 1.1; z = -0.06 + gauss(r) * 0.02;
+        k = 7; a = r(); o = r() * 0.3; core = false;
+      }
+      b.put(x, y, z, o, k, a, bb, 0, core);
+    }
+    b.box = [0.7, 1.0];
+    return b.done();
+  };
+
+  // xsta: the corpus, a globe of posts (small cards facing out) that turns slowly; a few of them
+  // are the picks. Built at its final size (radius 1). Kinds: 1 a card's outline, 2 its lines of
+  // text, 3 the picked cards, 4 dust inside (it gathers into a core when the data trains a model).
+  // a = the card / 360, b = 1 on a pick, c = height (0 bottom, 1 top).
+  G.corpus = function (N) {
+    var b = new Builder(N, 151), r = b.r, P = [0, 0, 0], CARDS = 360, cards = [], picks = { 17: 1, 94: 1, 179: 1, 207: 1, 262: 1, 326: 1 };
+    // the cards, spread evenly over the sphere (a golden spiral)
+    for (var i = 0; i < CARDS; i++) {
+      var y = 1 - (i + 0.5) / CARDS * 2, rr = Math.sqrt(1 - y * y), th = i * 2.399963;
+      cards.push([Math.cos(th) * rr, y, Math.sin(th) * rr]);
+    }
+    for (var j = 0; j < N; j++) {
+      var u = r();
+      if (u < 0.93) {
+        var ci = (r() * CARDS) | 0, C = cards[ci], pk = picks[ci] ? 1 : 0;
+        // the card's own two directions, along the sphere
+        var el = Math.hypot(C[0], C[2]) || 1, ex = [-C[2] / el, 0, C[0] / el];
+        var ey = [C[1] * ex[2] - C[2] * ex[1], C[2] * ex[0] - C[0] * ex[2], C[0] * ex[1] - C[1] * ex[0]];
+        var w = 0.074, h = 0.048, lx, ly, kind;
+        if (r() < 0.56) { onRoundRect(r, P, 0, 0, w, h, 0.009); lx = P[0]; ly = P[1]; kind = 1; }
+        else { var ln = (r() * 3) | 0; lx = -w + 0.016 + r() * (2 * w - 0.032) * [1, 0.78, 0.5][ln]; ly = h - 0.022 - ln * 0.026; kind = 2; }
+        var s = pk ? 1.3 : 1;
+        b.put(C[0] + (ex[0] * lx + ey[0] * ly) * s, C[1] + (ex[1] * lx + ey[1] * ly) * s, C[2] + (ex[2] * lx + ey[2] * ly) * s,
+          (C[1] + 1) / 2 * 0.7 + r() * 0.1, pk ? 3 : kind, ci / CARDS, pk, (C[1] + 1) / 2);
+      } else {
+        var P2 = [0, 0, 0]; inBall(r, P2, 0, 0, 0, 0.85);
+        b.put(P2[0], P2[1], P2[2], r() * 0.4, 4, r(), 0, (P2[1] + 1) / 2, false);
+      }
+    }
+    b.box = [1.05, 1.05];
     return b.done();
   };
 

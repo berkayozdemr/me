@@ -18,9 +18,9 @@
       pitch: "Turns the funniest posts on X into voiced, captioned Instagram Reels.",
       role: "<b>My own product, end to end.</b> Pipeline, AI, voices, video and the review bot.",
       kpis: [
-        ["10", 10, "", "", "kinds of channel"],
+        ["11", 11, "", "", "kinds of channel"],
         ["3", 3, "", "", "audiences: US, UK and Turkish"],
-        ["990+", 990, "", "+", "automated tests"]
+        ["1,100+", 1100, "", "+", "automated tests"]
       ],
       stack: ["Python", "Claude API", "Chatterbox TTS", "Remotion", "Wan 2.1", "Telegram Bot API", "Instagram API"],
       how: "An AI studio for Instagram Reels, with me in the loop.",
@@ -31,6 +31,7 @@
         ["Publish", "I press Publish in Telegram. It posts at peak hours."]
       ],
       figs: [
+        ["3,239", "viral posts in its corpus, sorted by Claude"],
         ["3", "kinds of video: text, voiced and acted"]
       ],
       links: [],
@@ -41,14 +42,16 @@
       more: [
         ["How it works", [
           "A worker and a Telegram bot share one SQLite database. Every post becomes a job that moves through clear states, and a step that fails is retried, so stopping and starting is always safe.",
+          "A corpus keeps every Turkish post on X with 5,000 likes or more, read in 20-minute slices, along with Ekşi Sözlük entries and the hits of rival pages. Claude sorts each post by kind, and every channel takes the best of its kind first, by likes, shares and replies.",
           "Claude picks the posts, judges their pictures with privacy rules, and writes a short script in the channel's own voice.",
           "A Chatterbox voice model reads the script on my GPU, and Remotion renders the Reel: the post as a card, the best replies, burned-in captions and music.",
           "For acted videos, Claude plans the characters and the shots, and Wan 2.1 draws them as 3D cartoon scenes.",
           "In Telegram I press Publish, Redo (with notes) or Skip. Approved videos go out in each audience's best hours through the official Instagram API, and an admin page shows every channel at a glance.",
-          "Every video credits the author of the post it tells."
+          "Every video credits the author of the post it tells.",
+          "Every step is stored to train a model later: what Claude picked and why, my reviews and the reasons for each skip, and each Reel's numbers after 1, 3, 7, 14 and 30 days. One video in six is a trial of a post Claude turned down, so the data can show when Claude was wrong."
         ]]
       ],
-      fullStack: "Python, Claude API, Chatterbox TTS, PyTorch with CUDA, Remotion (React), Wan 2.1, Telegram Bot API, Instagram API, SQLite, Cloudflare Tunnel",
+      fullStack: "Python, Claude API, twitterapi.io, Apify, Chatterbox TTS, PyTorch with CUDA, Remotion (React), Wan 2.1, Telegram Bot API, Instagram API, SQLite, Cloudflare Tunnel",
       caseNote: "Private repository: happy to show it running."
     },
     {
