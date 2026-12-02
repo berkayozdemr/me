@@ -14,7 +14,7 @@
    (13-tap down, tent up), an anamorphic streak, and a composite with zoom blur, chromatic
    aberration, ACES tone mapping, vignette and film grain.
 
-   engine.js only draws. film.js decides what is on screen and passes it in as one object. */
+   engine.js only draws. reels.js decides what is on screen and passes it in as one object. */
 (function () {
   'use strict';
 
@@ -573,7 +573,7 @@ void main() {
     this.maxPoint = Math.min(range ? range[1] : 64, 64);
     this.w = this.h = 0;
     if (this.gl.isContextLost()) return false;
-    // After a lost context the shapes are gone from the GPU: film.js regenerates them (they are seeded).
+    // After a lost context the shapes are gone from the GPU: reels.js regenerates them (they are seeded).
     if (this.restored && this.onRestore) this.onRestore();
     this.restored = true;
     return true;
@@ -705,7 +705,7 @@ void main() {
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); this.i1(name, unit);
   };
 
-  /* Draw one frame. S is the whole state, see film.js. */
+  /* Draw one frame. S is the whole state, see reels.js. */
   Engine.prototype.render = function (S) {
     if (!this.ok || this.lost) return;
     var gl = this.gl;
