@@ -198,7 +198,7 @@
       var ck = 0;
       if (b >= 12 && b < 24) ck = h.clamp((b - 12) / 0.6, 0, 1) * h.clamp((24 - b) / 0.4, 0, 1);
       else if (b >= 88 && b < 108) ck = h.clamp((b - 88) / 0.6, 0, 1) * h.clamp((108 - b) / 0.6, 0, 1);
-      if (ck > 0) o.clear = [0, 0.62, 0.6, 0.16, ck];
+      if (ck > 0) o.clear = [180, 121.6, 192, 51.2, ck];
     },
 
     // the drawing
