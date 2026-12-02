@@ -1,9 +1,9 @@
--- Likes and comments for the reels (berkayozdemr.github.io/me).
+-- Views, likes and comments for the reels (berkayozdemr.github.io/me).
 -- Paste all of this into Supabase: SQL Editor -> New query -> Run. Running it again is safe.
 --
 -- How it is protected: visitors use the public "anon" key, which can do nothing with the
--- tables directly. Everything goes through the functions below, which check every like and
--- comment (known reel, length, no links, a short word list, rate limits) before saving it.
+-- tables directly. Everything goes through the functions below, which check every view, like
+-- and comment (known reel, length, no links, a short word list, rate limits) before saving it.
 --
 -- Moderation: delete a comment's row in Table Editor -> comments, or open the site once with
 -- ?owner=<your key> (the key is printed at the end of this script) to get a delete button on
@@ -30,6 +30,17 @@ create table if not exists public.comments (
 create index if not exists comments_reel_idx on public.comments (reel, created_at desc);
 create index if not exists comments_visitor_idx on public.comments (visitor, created_at desc);
 
+-- One row per view: a visitor watched a reel for two seconds.
+create table if not exists public.views (
+  id bigint generated always as identity primary key,
+  reel text not null,
+  visitor uuid not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists views_reel_idx on public.views (reel);
+create index if not exists views_visitor_idx on public.views (visitor, reel, created_at desc);
+create index if not exists views_time_idx on public.views (created_at);
+
 -- The owner's key (one row). Kept in a table nobody but these functions can read.
 create table if not exists public.owner_key (
   id boolean primary key default true check (id),
@@ -40,7 +51,8 @@ insert into public.owner_key (key) values (encode(gen_random_bytes(18), 'hex')) 
 alter table public.likes enable row level security;
 alter table public.comments enable row level security;
 alter table public.owner_key enable row level security;
-revoke all on public.likes, public.comments, public.owner_key from anon, authenticated;
+alter table public.views enable row level security;
+revoke all on public.likes, public.comments, public.owner_key, public.views from anon, authenticated;
 
 -- The reels that exist (likes and comments for anything else are refused).
 create or replace function public.reel_ok(p_reel text) returns boolean
@@ -54,18 +66,36 @@ language sql stable security definer set search_path = public as $$
   select coalesce(p_key, '') <> '' and exists (select 1 from owner_key where key = p_key)
 $$;
 
--- Likes, comments and whether this visitor liked it, for every reel.
-create or replace function public.reel_stats(p_visitor uuid)
-returns table (reel text, likes bigint, comments bigint, liked boolean)
+-- Views, likes, comments and whether this visitor liked it, for every reel.
+-- (dropped first, because running this again must be able to change what it returns)
+drop function if exists public.reel_stats(uuid);
+create function public.reel_stats(p_visitor uuid)
+returns table (reel text, likes bigint, comments bigint, liked boolean, views bigint)
 language sql stable security definer set search_path = public as $$
   with r as (select unnest(array['intro','xsta','jobscanner','hotelops','logistics','support','fleet',
     'assistants','sitevisit','icontact','turkic','bricktrack','kg','contact']) as reel)
   select r.reel,
     (select count(*) from likes l where l.reel = r.reel),
     (select count(*) from comments c where c.reel = r.reel),
-    exists (select 1 from likes l where l.reel = r.reel and l.visitor = p_visitor)
+    exists (select 1 from likes l where l.reel = r.reel and l.visitor = p_visitor),
+    (select count(*) from views v where v.reel = r.reel)
   from r
 $$;
+
+-- A view. The same visitor watching the same reel again within 30 minutes (it loops, or they
+-- scroll back) counts once; at most 60 views an hour per visitor and 5,000 for the whole site.
+create or replace function public.add_view(p_reel text, p_visitor uuid)
+returns bigint
+language plpgsql security definer set search_path = public as $$
+begin
+  if not reel_ok(p_reel) or p_visitor is null then raise exception 'unknown reel'; end if;
+  if not exists (select 1 from views where visitor = p_visitor and reel = p_reel and created_at > now() - interval '30 minutes')
+    and (select count(*) from views where visitor = p_visitor and created_at > now() - interval '1 hour') < 60
+    and (select count(*) from views where created_at > now() - interval '1 hour') < 5000 then
+    insert into views (reel, visitor) values (p_reel, p_visitor);
+  end if;
+  return (select count(*) from views where reel = p_reel);
+end $$;
 
 create or replace function public.set_like(p_reel text, p_visitor uuid, p_on boolean)
 returns bigint
@@ -151,6 +181,7 @@ end $$;
 revoke all on function public.is_owner(text) from public, anon, authenticated;
 grant execute on function public.reel_stats(uuid) to anon, authenticated;
 grant execute on function public.set_like(text, uuid, boolean) to anon, authenticated;
+grant execute on function public.add_view(text, uuid) to anon, authenticated;
 grant execute on function public.get_comments(text, bigint) to anon, authenticated;
 grant execute on function public.add_comment(text, uuid, text, text, text) to anon, authenticated;
 grant execute on function public.delete_comment(bigint, text) to anon, authenticated;

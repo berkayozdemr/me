@@ -2,7 +2,7 @@
 
 Berkay Özdemir, AI engineer: twelve projects as a feed of short Reels. Swipe or scroll to the next project, double-tap to like, and leave a comment. Live at https://berkayozdemr.github.io/me/
 
-Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves `main` from the repo root, so every push to `main` goes live in about a minute. Likes and comments are kept in a free Supabase project.
+Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves `main` from the repo root, so every push to `main` goes live in about a minute. Views, likes and comments are kept in a free Supabase project.
 
 ## How it works
 - **The feed.** One upright reel per project, snapping into place as you swipe, scroll, use the arrow keys or the arrows beside the feed. The first reel is the profile (name, "AI Engineer · 7+ years", what I build), the last one is contact. On a phone the feed fills the screen; on a wide screen it sits in the middle, with the profile and a grid of the projects on the left and the project's details and comments on the right.
@@ -15,21 +15,23 @@ Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves `main` fr
   6. **How it works:** the shape redraws itself as the project's pipeline; its four steps light up one at a time with a keyword and a short line, and the nodes get their names.
   7. **Outro:** the figures that came of it, and a nudge to like, comment or swipe on.
 - **Controls:** tap to pause, hold to pause while holding (the captions hide), double-tap to like, drag the line at the bottom to scrub. Keys: ↑ ↓ (or J K) next and previous reel, Space pause, ← → 3 seconds back and forward, L like, C comments, M sound, Esc close.
-- **Guests.** On the first visit everyone gets a guest name ("Curious Falcon 42") and an id, kept in their browser. The welcome card lets them use their real name instead (or later, under the comment box). That first tap is also what lets the browser play sound.
+- **No sign-in, no welcome card.** The first reel starts playing at once, silently; the first tap anywhere (or the "Tap for sound" hint, or the sound button) turns the music on, because browsers only play sound after one. That first tap on a reel doesn't pause it.
+- **Guests.** On the first visit everyone gets a guest name ("Curious Falcon 42") and an id, kept in their browser. The small **Your name** button at the top (just an icon on narrow phones) lets them use their real name instead, whenever they like; so does "change name" under the comment box.
+- **Views.** Two seconds of a reel playing is a view. The same visitor watching the same reel again within 30 minutes counts once, and automated browsers don't count. The profile grid shows each project's views, like Instagram's Reels tab.
 - **Music:** the score plays softly, and each reel starts it at its own section, on a downbeat. The sound button mutes it, and that is remembered.
 
-## Likes and comments (Supabase)
-- `assets/js/config.js` holds the project URL and its publishable key. Both are public by design: the key can only call the functions in `supabase/setup.sql`, which check everything. Empty the key to keep likes and comments in each visitor's own browser instead.
-- `supabase/setup.sql` creates the tables and the functions (paste it into Supabase's SQL editor and run it; running it again is safe). Visitors cannot read or write the tables directly. A comment is refused if it has a link, a word from a short list of spam and abuse words (English and Turkish), a long run of one character, the name "Berkay"/"Özdemir", or comes too fast (one per 20 seconds and 8 an hour per visitor, 60 an hour for the whole site). The same visitor can't post the same comment twice in a day.
+## Views, likes and comments (Supabase)
+- `assets/js/config.js` holds the project URL and its publishable key. Both are public by design: the key can only call the functions in `supabase/setup.sql`, which check everything. Empty the key to keep views, likes and comments in each visitor's own browser instead.
+- `supabase/setup.sql` creates the tables and the functions (paste it into Supabase's SQL editor and run it; running it again is safe, and is how you update it). Visitors cannot read or write the tables directly. Views are capped at 60 an hour per visitor and 5,000 an hour for the whole site. A comment is refused if it has a link, a word from a short list of spam and abuse words (English and Turkish), a long run of one character, the name "Berkay"/"Özdemir", or comes too fast (one per 20 seconds and 8 an hour per visitor, 60 an hour for the whole site). The same visitor can't post the same comment twice in a day.
 - **Moderation:** comments go public at once. To remove one, delete its row in Supabase (Table Editor → `comments`), or open the site once with `?owner=<your key>` on the address (the key is printed at the end of `setup.sql`, and stays in the `owner_key` table): that device then shows a delete button on every comment, and your own comments get an "Author" badge. `?owner=off` forgets the key on that device.
-- `?local` keeps likes and comments in the browser for one visit, for trying things out without touching the real data.
+- `?local` keeps views, likes and comments in the browser for one visit, for trying things out without touching the real data.
 - Supabase can pause a free project after about a week without activity. If that ever happens, likes and comments stop loading until you restore it from the Supabase dashboard (nothing is lost).
 
 ## Files
-- `index.html`: the page: the profile, the feed (filled in by `reels.js`), the details and comments panel, the welcome card, and the projects as plain text for visitors without JavaScript.
+- `index.html`: the page: the profile, the feed (filled in by `reels.js`), the details and comments panel, the name box, and the projects as plain text for visitors without JavaScript.
 - `assets/js/reels-data.js`: **all the words.** One entry per project, in feed order: the hook word and line, the title, context, sentence, role, figures, stack, the four steps of its pipeline, its links and its full case study (shown in the details panel). `FILM` says which shape draws each project and how it turns; `PIPE` draws its pipeline. `PROFILE` is the header, the first reel and the contact reel (set `cv` to a file path to show a CV button).
 - `assets/js/reels.js`: the director: builds the reels, plans each reel's timeline (on the beat), drives the particles and the captions from the reel's clock, the feed, gestures, likes, comments, the profile and the panel.
-- `assets/js/social.js`: guest names, likes and comments (Supabase, or this browser only).
+- `assets/js/social.js`: guest names, views, likes and comments (Supabase, or this browser only).
 - `assets/js/sound.js`: the music and sound effects (Web Audio).
 - `assets/js/shapes.js`: generates the particle shapes and the pipelines. `assets/js/engine.js`: the WebGL2 renderer (per-particle morphing on the GPU, pipelines that light up step by step, cursor and shockwave forces, depth of field, bloom, film grain).
 - `assets/reels.css`: the styles (phone, tablet and wide screen; reduced motion).
@@ -41,7 +43,7 @@ Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves `main` fr
 ## Adding a project
 1. Add an entry to `REELS` in `assets/js/reels-data.js` (copy one). Its `id` must be one word.
 2. Give it a shape in `FILM` (reuse one, or write a generator in `shapes.js` and add it to `GEN` in `reels.js`) and a pipeline in `PIPE` (its nodes' step numbers match the four steps).
-3. Add the id to the two lists of reels in `supabase/setup.sql` (`reel_ok` and `reel_stats`) and run the script again in Supabase, so the new reel can get likes and comments.
+3. Add the id to the two lists of reels in `supabase/setup.sql` (`reel_ok` and `reel_stats`) and run the script again in Supabase, so the new reel can get views, likes and comments.
 4. The reel's timing is worked out from its content; nothing needs timing by hand.
 
 ## Fallbacks

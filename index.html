@@ -43,7 +43,6 @@
       <div class="pf-bio">
         <p class="pf-title">AI Engineer · <b>7+ years</b></p>
         <p>I build RAG pipelines, agentic workflows, LLM apps, MCP integrations and full-stack platforms.</p>
-        <p class="pf-now"><span class="dot" aria-hidden="true"></span>Now building xsta and JobScanner</p>
       </div>
       <div class="pf-actions">
         <a class="btn primary" href="mailto:berkayozdemir764@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg>Email me</a>
@@ -62,10 +61,21 @@
             <span class="av av-s" aria-hidden="true">BÖ</span>
             <span class="tb-text"><b>Berkay Özdemir</b><span>AI Engineer · 7+ years</span></span>
           </button>
-          <span class="tb-title" aria-hidden="true">Reels</span>
+          <button class="me-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="me-pop"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.3" r="3.6"/><path d="M5 19.5c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg><span class="me-label">Your name</span><span class="me-ini" aria-hidden="true"></span></button>
           <a class="icon-btn tb-mail" href="mailto:berkayozdemir764@gmail.com" aria-label="Email Berkay"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg></a>
           <button class="sound icon-btn" type="button" aria-label="Sound"></button>
         </header>
+        <form class="me-pop" id="me-pop" role="dialog" aria-labelledby="me-pop-t" hidden>
+          <p class="me-t" id="me-pop-t">Your name <span>optional</span></p>
+          <p class="me-note">It shows with your comments. Until you add one, you're <b class="me-now"></b>.</p>
+          <div class="me-row">
+            <label class="sr-only" for="me-input">Your name</label>
+            <input id="me-input" maxlength="40" autocomplete="name" placeholder="Your name" enterkeyhint="done">
+            <button class="btn primary" type="submit">Save</button>
+          </div>
+          <button class="me-guest" type="button" hidden>Use a guest name instead</button>
+        </form>
+        <button class="unmute" type="button" hidden></button>
         <div class="feed" id="feed" tabindex="-1" aria-label="Projects, one reel each"></div>
       </div>
       <div class="navbtns">
@@ -109,21 +119,6 @@
     <div class="pn-backdrop" aria-hidden="true"></div>
   </div>
 
-  <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="g-title" hidden>
-    <div class="g-card">
-      <span class="av av-l" aria-hidden="true"><span>BÖ</span></span>
-      <h2 class="g-title" id="g-title">Welcome</h2>
-      <p class="g-sub">Twelve projects by <b>Berkay Özdemir</b>, one short reel each.</p>
-      <p class="g-you">You're watching as <b class="g-name"></b><span class="g-guest"> (a guest name)</span>.</p>
-      <form class="g-form">
-        <label for="g-input">Want to use your real name? <span>Optional</span></label>
-        <input id="g-input" maxlength="40" autocomplete="name" placeholder="Your name">
-        <button class="btn primary g-go" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Start watching</button>
-      </form>
-      <button class="g-skip" type="button">Just watch, keep the guest name</button>
-      <p class="g-fine">Sound on · swipe up for the next project · double-tap to like</p>
-    </div>
-  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <p class="sr-only" id="live" aria-live="polite"></p>
