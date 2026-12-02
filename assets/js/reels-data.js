@@ -558,7 +558,7 @@
     email: 'berkayozdemir764@gmail.com',
     links: [['GitHub', 'https://github.com/berkayozdemr'], ['LinkedIn', 'https://www.linkedin.com/in/berkayyozdemirr/']],
     // a CV to download (leave empty for no CV button)
-    cv: ''
+    cv: 'assets/cv.pdf'
   };
 
   window.REELS_DATA = { profile: PROFILE, reels: REELS, film: FILM, pipe: PIPE };

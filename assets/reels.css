@@ -130,6 +130,77 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
   .tb-text b { font-size: 13px; }
   .tb-text span { font-size: 11px; }
 }
+/* a sideways swipe: the profile peeks in from the right, the CV from the left (inside a box that
+   clips them, so they never widen the page) */
+.edges { position: absolute; z-index: 21; inset: 0; overflow: hidden; pointer-events: none; }
+.edge {
+  position: absolute; top: 50%; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px;
+  border-radius: 99px; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 14px; font-weight: 800;
+  opacity: 0; pointer-events: none; transition: background-color 0.2s, border-color 0.2s;
+}
+.edge-r { right: 12px; padding-right: 7px; transform: translate(calc((1 - var(--k, 0)) * 44px), -50%); }
+.edge-l { left: 12px; padding-left: 11px; transform: translate(calc((var(--k, 0) - 1) * 44px), -50%); }
+.edge svg { width: 21px; height: 21px; }
+.edge .av-s { width: 30px; height: 30px; font-size: 10px; box-shadow: none; }
+.edge.go { background-color: #0095f6; border-color: transparent; }
+
+/* the first-visit hint: a hand showing the gestures (the fingertip, at 20,3 of the 48 grid, is
+   the point that moves) */
+.gesture {
+  position: absolute; z-index: 18; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.45s;
+  background: radial-gradient(70% 50% at 50% 46%, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.42));
+}
+.gesture[hidden] { display: none; }
+.gesture.on { opacity: 1; }
+.gs-hand { position: absolute; left: 50%; top: 42%; width: 64px; height: 64px; margin: -4px 0 0 -26.7px; opacity: 0; }
+.gs-hand svg { width: 64px; height: 64px; fill: rgba(255, 255, 255, 0.96); stroke: rgba(8, 10, 16, 0.28); stroke-width: 0.7; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.6)); }
+.gs-hand .gs-mouse { fill: rgba(0, 0, 0, 0.25); stroke: #fff; stroke-width: 2.6; }
+.gs-hand .gs-wheel { fill: #fff; stroke: none; }
+.gs-cap {
+  position: absolute; left: 50%; top: calc(42% + 150px); transform: translateX(-50%); margin: 0; padding: 9px 16px;
+  border-radius: 99px; background: rgba(0, 0, 0, 0.72); border: 1px solid rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 14px; font-weight: 750; white-space: nowrap;
+}
+.gesture.up .gs-cap, .gesture.left .gs-cap, .gesture.right .gs-cap, .gesture.wheel .gs-cap { animation: gs-cap 0.5s var(--ease) both; }
+/* the streak the finger leaves */
+.gesture::after { content: ''; position: absolute; opacity: 0; border-radius: 3px; }
+.gesture.up::after { left: calc(50% - 3px); top: calc(42% - 60px); width: 6px; height: 130px; background: linear-gradient(to top, transparent, rgba(255, 255, 255, 0.75)); transform-origin: 50% 100%; animation: gs-trail-y 1.9s cubic-bezier(0.45, 0, 0.25, 1) both; }
+.gesture.left::after { left: calc(50% - 70px); top: calc(42% - 3px); width: 140px; height: 6px; background: linear-gradient(to right, rgba(255, 255, 255, 0.75), transparent); transform-origin: 100% 50%; animation: gs-trail-x 1.9s cubic-bezier(0.45, 0, 0.25, 1) both; }
+.gesture.right::after { left: calc(50% - 70px); top: calc(42% - 3px); width: 140px; height: 6px; background: linear-gradient(to left, rgba(255, 255, 255, 0.75), transparent); transform-origin: 0 50%; animation: gs-trail-x 1.9s cubic-bezier(0.45, 0, 0.25, 1) both; }
+.gesture.up .gs-hand { animation: gs-up 1.9s cubic-bezier(0.45, 0, 0.25, 1) both; }
+.gesture.left .gs-hand { animation: gs-left 1.9s cubic-bezier(0.45, 0, 0.25, 1) both; }
+.gesture.right .gs-hand { animation: gs-right 1.9s cubic-bezier(0.45, 0, 0.25, 1) both; }
+.gesture.wheel .gs-hand { margin: -32px 0 0 -32px; animation: gs-show 2.7s ease both; }
+.gesture.wheel .gs-wheel { animation: gs-wheel 0.9s ease-in-out 3; }
+@keyframes gs-up {
+  0% { opacity: 0; transform: translateY(70px) scale(1.08); }
+  16% { opacity: 1; transform: translateY(70px) scale(0.94); }
+  62% { opacity: 1; transform: translateY(-60px) scale(0.94); }
+  82%, 100% { opacity: 0; transform: translateY(-78px) scale(1); }
+}
+@keyframes gs-left {
+  0% { opacity: 0; transform: translateX(70px) rotate(-6deg) scale(1.08); }
+  16% { opacity: 1; transform: translateX(70px) rotate(-6deg) scale(0.94); }
+  62% { opacity: 1; transform: translateX(-70px) rotate(-14deg) scale(0.94); }
+  82%, 100% { opacity: 0; transform: translateX(-88px) rotate(-14deg) scale(1); }
+}
+@keyframes gs-right {
+  0% { opacity: 0; transform: translateX(-70px) rotate(4deg) scale(1.08); }
+  16% { opacity: 1; transform: translateX(-70px) rotate(4deg) scale(0.94); }
+  62% { opacity: 1; transform: translateX(70px) rotate(12deg) scale(0.94); }
+  82%, 100% { opacity: 0; transform: translateX(88px) rotate(12deg) scale(1); }
+}
+@keyframes gs-trail-y { 0%, 16% { opacity: 0; transform: scaleY(0); } 22% { opacity: 1; } 62% { opacity: 1; transform: scaleY(1); } 88%, 100% { opacity: 0; transform: scaleY(1); } }
+@keyframes gs-trail-x { 0%, 16% { opacity: 0; transform: scaleX(0); } 22% { opacity: 1; } 62% { opacity: 1; transform: scaleX(1); } 88%, 100% { opacity: 0; transform: scaleX(1); } }
+@keyframes gs-show { 0% { opacity: 0; transform: translateY(8px); } 15%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes gs-wheel { 0% { transform: none; opacity: 1; } 70% { transform: translateY(7px); opacity: 0; } 100% { transform: none; opacity: 0; } }
+@keyframes gs-cap { from { opacity: 0; transform: translate(-50%, 6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .gesture .gs-hand { animation: none !important; opacity: 1; }
+  .gesture::after { display: none; }
+}
+
 /* until the first tap, the reels play without sound; this offers it */
 .unmute {
   position: absolute; z-index: 19; left: 14px; top: calc(60px + env(safe-area-inset-top));
@@ -356,9 +427,9 @@ html:not(.gl-on) .reel.on .poster { opacity: 0; }
 
 /* ---------- the profile ---------- */
 .profile {
-  position: fixed; z-index: 40; inset: 0 auto 0 0; width: min(420px, 100%); padding: calc(18px + env(safe-area-inset-top)) 18px 24px;
-  background: #000; overflow-y: auto; overscroll-behavior: contain;
-  transform: translateX(-102%); transition: transform 0.35s var(--ease); visibility: hidden;
+  position: fixed; z-index: 40; inset: 0 0 0 auto; width: min(420px, 100%); padding: calc(18px + env(safe-area-inset-top)) 18px 24px;
+  background: #000; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  transform: translateX(102%); transition: transform 0.35s var(--ease); visibility: hidden;
 }
 html.profile-open .profile { transform: none; visibility: visible; }
 .pf-backdrop, .pn-backdrop { position: fixed; z-index: 35; inset: 0; background: rgba(0, 0, 0, 0.55); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
@@ -489,6 +560,7 @@ html.panel-open .pn-backdrop { opacity: 1; pointer-events: auto; }
   .caps { right: 6%; }
   .meta { right: 6%; }
   .topbar { width: var(--pw); padding: 12px 10px 10px 14px; border-radius: 14px 14px 0 0; }
+  .gesture { right: 72px; border-radius: 14px; }
   .open-profile { pointer-events: none; }
   .tb-text { display: none; }
   .who-top { display: none; }
