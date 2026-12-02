@@ -761,6 +761,109 @@
   feed.addEventListener('pointermove', function (e) { if (scrubbing) scrubTo(e); });
   feed.addEventListener('pointerup', function () { if (scrubbing) { scrubbing = null; if (cur) cur.el.classList.remove('scrubbing'); } });
 
+  /* ---------- swipe left for the profile, right for the CV (touch) ---------- */
+  // A sideways swipe on a reel: the reel leans with the finger and the profile (from the right)
+  // or the CV (from the left) peeks in; past the line, or with a quick flick, it happens.
+  var sw = null, edgeL = $('.edge-l'), edgeR = $('.edge-r');
+  function lean(dx, letGo) {
+    var k = clamp(Math.abs(dx) / 70, 0, 1), m = cur && cur.media;
+    if (m) {
+      m.style.transition = letGo ? 'transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none';
+      m.style.transform = dx ? 'translateX(' + (dx * 0.16).toFixed(1) + 'px)' : '';
+    }
+    edgeR.style.transition = edgeL.style.transition = letGo ? 'opacity 0.3s, transform 0.3s, background-color 0.2s' : 'background-color 0.2s';
+    edgeR.style.opacity = dx < 0 ? k : 0; edgeR.style.setProperty('--k', dx < 0 ? k : 0); edgeR.classList.toggle('go', dx <= -70);
+    edgeL.style.opacity = dx > 0 ? k : 0; edgeL.style.setProperty('--k', dx > 0 ? k : 0); edgeL.classList.toggle('go', dx >= 70);
+  }
+  feed.addEventListener('pointerdown', function (e) {
+    sw = e.pointerType !== 'mouse' && cur && e.target.closest('.tap') ? { x: e.clientX, y: e.clientY, t: performance.now(), on: false } : null;
+  });
+  feed.addEventListener('pointermove', function (e) {
+    if (!sw) return;
+    var dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if (!sw.on) {
+      if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }   // (a scroll)
+      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+      sw.on = true; clearTimeout(holdTimer);   // (sideways: neither a hold nor a tap)
+    }
+    lean(dx);
+  });
+  feed.addEventListener('pointerup', function (e) {
+    var s = sw; sw = null;
+    if (!s || !s.on) return;
+    var dx = e.clientX - s.x, fast = Math.abs(dx) / Math.max(1, performance.now() - s.t) > 0.45;
+    lean(0, true);
+    if (Math.abs(dx) >= 70 || (Math.abs(dx) > 36 && fast)) { if (dx < 0) openProfile(); else getCV(); }
+  });
+  feed.addEventListener('pointercancel', function () { if (sw) { if (sw.on) lean(0, true); sw = null; } });
+  // swiping right on the profile takes you back
+  (function () {
+    var s = null;
+    profile.addEventListener('pointerdown', function (e) { s = e.pointerType !== 'mouse' && !wide ? { x: e.clientX, y: e.clientY } : null; });
+    profile.addEventListener('pointerup', function (e) {
+      if (!s) return;
+      var dx = e.clientX - s.x, dy = e.clientY - s.y; s = null;
+      if (dx > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) closeProfile();
+    });
+    profile.addEventListener('pointercancel', function () { s = null; });
+  })();
+  function getCV() {
+    if (!P.cv) { toast('My CV is on its way. Email me and I\'ll send it.'); return; }
+    var a = d.createElement('a');
+    a.href = P.cv; a.download = 'Berkay-Ozdemir-CV.pdf';
+    d.body.appendChild(a); a.click(); a.remove();
+    toast('Downloading my CV');
+  }
+
+  /* ---------- a first-visit hint: a hand showing the gestures ---------- */
+  // Once per device, five seconds in (if nothing else is open): swipe up for the next project,
+  // left for the profile, right for the CV; on a computer, scroll for the next one. Any touch,
+  // click, key or scroll ends it.
+  var ghostHint = (function () {
+    var LS = W.localStorage, KEY = 'reels.hinted', ghost = $('.gesture');
+    try { if (LS.getItem(KEY) || /[?&](rec|nohint)\b/.test(location.search)) return null; } catch (e) { return null; }
+    var first = null, timers = [], tries = 0, on = false;
+    var hand = '<svg viewBox="0 0 48 48" aria-hidden="true"><path class="gs-palm" d="M16.5 26 9.8 21.7a3.3 3.3 0 0 0-4.4 4.8l8.2 10.7c2.6 3.5 5.9 6.3 11 6.3h6.2c6.4 0 11.5-5 11.5-11.5V29H16.5z"/>' +
+      '<rect x="36.7" y="22" width="5.6" height="12" rx="2.8"/><rect x="30.4" y="18.6" width="6.4" height="14" rx="3.2"/><rect x="23.6" y="16" width="6.8" height="16" rx="3.4"/><rect x="16.5" y="3" width="7" height="27" rx="3.5"/></svg>';
+    var mouse = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect class="gs-mouse" x="14" y="5" width="20" height="34" rx="10"/><rect class="gs-wheel" x="22.5" y="11" width="3" height="7" rx="1.5"/></svg>';
+    $('.gs-hand', ghost).innerHTML = TOUCH ? hand : mouse;
+    function stop() {
+      timers.forEach(clearTimeout); timers = [];
+      if (!on) return;
+      on = false; ghost.classList.remove('on');
+      setTimeout(function () { ghost.hidden = true; ghost.className = 'gesture'; }, 450);
+    }
+    function step(kind, text, at) {
+      timers.push(setTimeout(function () {
+        // (restarted, so every step plays its own animation from the top)
+        ghost.className = 'gesture on'; void ghost.offsetWidth; ghost.className = 'gesture on ' + kind;
+        $('.gs-cap', ghost).textContent = text;
+      }, at));
+    }
+    function show() {
+      if (html.classList.contains('panel-open') || html.classList.contains('profile-open') || !$('#me-pop').hidden || d.hidden) {
+        if (++tries < 10) timers.push(setTimeout(show, 2000));
+        return;
+      }
+      try { LS.setItem(KEY, '1'); } catch (e) { /* private mode */ }
+      on = true; ghost.hidden = false;
+      var moved = cur !== first, t = 60;
+      if (TOUCH) {
+        if (!moved) { step('up', 'Swipe up for the next project', t); t += 2000; }
+        step('left', 'Swipe left for my profile', t); t += 2000;
+        step('right', 'Swipe right for my CV', t); t += 2000;
+        live.textContent = 'Tip: swipe up for the next project, left for my profile, right for my CV.';
+      } else {
+        step('wheel', 'Scroll or press ↓ for the next project', t); t += 2800;
+        live.textContent = 'Tip: scroll or press the down arrow for the next project.';
+      }
+      timers.push(setTimeout(stop, t));
+    }
+    ['pointerdown', 'keydown', 'wheel'].forEach(function (k) { d.addEventListener(k, function () { if (on) stop(); }, { capture: true, passive: true }); });
+    // (started by boot, once the first reel is playing)
+    return function () { first = cur; timers.push(setTimeout(show, 5000)); };
+  })();
+
   function heartBurst(r, x, y) {
     var h = el('span', 'burst', ICON.heart);
     h.style.left = x + 'px'; h.style.top = y + 'px';
@@ -1123,6 +1226,7 @@
     requestAnimationFrame(frame);
     Social.load().catch(function () { /* the counts stay at 0 */ });
     paint(null);
+    if (ghostHint) ghostHint();
   }
   // (for testing: ?debug exposes the clock)
   if (/[?&]debug\b/.test(location.search)) W.__reels = { seek: seek, step: step, goTo: goTo, get t() { return t; }, get cur() { return cur; }, get E() { return E; }, S: S, ready: ready, boxes: boxes, pause: setPaused, begin: begin };
