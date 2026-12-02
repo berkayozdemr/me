@@ -106,43 +106,46 @@
       title: "HotelOps",
       c1: "#fbbf24",
       c2: "#fb7185",
-      ctx: "Hotel operations · 2026",
+      ctx: "Smart hospitality · 2026",
       tag: "",
       word: ["196"],
-      hook: "<b>196</b> rooms. One system watching them.",
-      pitch: "A hotel operations platform that turns PMS, building and security signals into incidents and tasks.",
-      role: "<b>Sole developer.</b> Requirements, architecture, build and deployment.",
+      hook: "Hotels and hospitals. <b>One</b> platform for every room.",
+      pitch: "A smart hospitality platform for hotels and hospitals: security, automation, observability and control in one place.",
+      role: "<b>Founding engineer.</b> Product, architecture, code and deployment, end to end.",
       kpis: [
-        ["2,000+", 2000, "", "+", "automated tests"],
-        ["39", 39, "", "", "security findings fixed"],
-        ["196", 196, "", "", "rooms simulated at 60× speed"]
+        ["3,642", 3642, "", "", "automated tests, passing in CI"],
+        ["31", 31, "", "", "security findings from a review, every one fixed"],
+        ["4", 4, "", "", "sites underway: 3 hotels in Riyadh and a hospital"]
       ],
       stack: ["TypeScript", "NestJS", "React", "PostgreSQL", "Prisma", "Docker", "Playwright"],
-      how: "From requirements to production, for a 196-room hotel in Riyadh.",
+      how: "One platform that sees every room, and acts on what it sees.",
       steps: [
-        ["Connect", "Adapters link Oracle OPERA and the building's devices."],
-        ["Decide", "A rules engine turns signals into incidents and tasks."],
-        ["Protect", "<b>4</b> roles. No guest identities or footage stored."],
-        ["Prove", "Whole-hotel simulations, and end-to-end tests in CI/CD."]
+        ["Connect", "Oracle OPERA and many IoT vendors, each behind its own adapter."],
+        ["Decide", "<b>10</b> rules with grace periods turn signals into alerts and tasks."],
+        ["Act", "Each alert carries its fix. Every step goes on an audit trail."],
+        ["Protect", "Guest names read live, never stored. Cameras blurred by default."]
       ],
       figs: [
-        ["~1,200", "devices simulated at 60× speed"],
+        ["196", "rooms in its simulated hotel, at up to 60× speed"],
         ["3", "languages: English, Turkish, Arabic"]
       ],
       links: [],
       note: "Client project",
       full: "HotelOps",
-      meta: "Client project for German Cyber-Systems · 2026 · Sole developer",
-      about: "A hotel operations platform for a 196-room hotel pilot in Riyadh. It combines Oracle OPERA reservation and occupancy context with building and security signals, and turns them into incidents and housekeeping tasks. I built it as the sole developer and led it end to end: requirements, architecture, full-stack implementation, and staging and self-hosted production deployment.",
+      meta: "Client project for German Cyber-Systems · 2026 · Founding engineer",
+      about: "HotelOps is a smart hospitality platform for hotels and hospitals. A building runs on many systems from many vendors (bookings, air conditioning, lights, door locks, cameras, plate readers) and none of them talk to each other, so every team works on its own screen and things slip through. HotelOps brings them into one platform for security, automation, observability and control: it joins what the bookings know with what the building says, watches every room with rules, and turns what it finds into alerts and cleaning tasks that carry their fix. Staff find their work more efficient: they control and communicate from one platform, and tasks create themselves. It is underway for 3 hotels in Riyadh and a hospital, a client project for German Cyber-Systems, for the UAE market. I built it as the founding engineer, end to end.",
       more: [
         ["What I built", [
-          "Ports-and-adapters interfaces to integrate the PMS and devices, with mock-adapter isolation enforced in CI.",
-          "A rules engine with grace periods and duplicate suppression that generates incidents and housekeeping tasks, enforces the incident lifecycle, and keeps a full audit trail.",
-          "RBAC for four roles, time-limited emergency access, and PDPL-focused data minimization: no guest identities or camera footage stored.",
-          "Reproducible simulations of the whole hotel, and CI/CD with production-image boot checks and end-to-end testing."
+          "Ports and adapters for Oracle OPERA and many IoT vendors (air conditioning, lights, locks, presence, windows, energy, curtains, cameras, plate readers), so every vendor becomes one shape, with mock-adapter isolation enforced in CI.",
+          "One room context that joins the bookings with the building's signals, and a rules engine of 10 rules with grace periods and duplicate suppression that raises alerts and housekeeping tasks.",
+          "Alerts that carry their fix (eco mode for an empty room that is still cooled), a lifecycle from open to closed, and an audit trail that nobody can edit.",
+          "Cleaning tasks that create themselves when a guest checks out, ranked by a score that says why: a checkout with a guest arriving the same day goes first.",
+          "Privacy and security for Saudi Arabia's PDPL: guest names read live from the PMS and never stored; cameras blurred, and unmasked only with a password, for 5 minutes, on the record; 4 roles and time-limited emergency access.",
+          "A simulated hotel of 196 rooms and 1,379 devices that runs at up to 60× speed, 3,642 automated tests (93 of them end to end in a browser), and a security review whose 31 findings were all fixed.",
+          "English, Turkish and Arabic, with Arabic mirrored right to left. Staging on Railway, production self-hosted with Coolify."
         ]]
       ],
-      fullStack: "TypeScript, Node.js, NestJS, React, PostgreSQL, Prisma, REST/OpenAPI, Docker, GitHub Actions, Vitest, Playwright, Tailwind",
+      fullStack: "TypeScript, Node.js, NestJS, React, PostgreSQL, Prisma, REST/OpenAPI, Docker, GitHub Actions, Vitest, Playwright, Tailwind, Railway, Coolify",
       caseNote: "Client project: the code is private, but I'm happy to walk through the architecture."
     },
     {

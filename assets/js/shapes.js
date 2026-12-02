@@ -1276,6 +1276,203 @@
     return b.done();
   };
 
+  // HotelOps: the pilot hotel, floor by floor, as its seed builds it. The Main Building has five
+  // floors of 26 rooms and the Garden Wing three floors of 22: 196 rooms. Each floor is a ring of
+  // rooms round a corridor and a core (26 is the edge of an 8 by 7 grid, 22 of a 7 by 6), and
+  // every room has seven devices. The floors are drawn apart, one above the other; z is depth
+  // (the story tilts it). Built at its final size (no normalize): floorsRoom gives a room's
+  // centre, so the story can pin labels to it.
+  // Kinds: 1 a room's outline, 2 its light, 4 its devices (c: which / 8), all three with a: the
+  // room / 255 and b: its floor / 8 (the Main Building's 0-4, then the Garden Wing's 5-7);
+  // 3 the floors' edges, the corridors, the cores and the posts (a: along, b: the floor / 8);
+  // 5 dust.
+  var FL = { C: 0.1, FH: 0.2, Y0: -0.4, B: [{ x: -0.375, z: -0.1, w: 8, h: 7, f: 5, r0: 0 }, { x: 0.445, z: 0.05, w: 7, h: 6, f: 3, r0: 130 }] };
+  // the room R (0-195): out = [x, y, z, floor 0-7, which way it faces: 0 back, 1 right, 2 front, 3 left]
+  function floorsRoom(R, out) {
+    var bi = R < 130 ? 0 : 1, B = FL.B[bi], n = 2 * B.w + 2 * B.h - 4, rr = R - B.r0, f = Math.floor(rr / n), i = rr % n, cx, cz, side;
+    if (i < B.w) { cx = i; cz = 0; side = 0; }
+    else if (i < B.w + B.h - 2) { cx = B.w - 1; cz = i - B.w + 1; side = 1; }
+    else if (i < 2 * B.w + B.h - 2) { cx = B.w - 1 - (i - B.w - B.h + 2); cz = B.h - 1; side = 2; }
+    else { cx = 0; cz = B.h - 2 - (i - 2 * B.w - B.h + 2); side = 3; }
+    out[0] = B.x + (cx - (B.w - 1) / 2) * FL.C; out[1] = FL.Y0 + f * FL.FH; out[2] = B.z + (cz - (B.h - 1) / 2) * FL.C;
+    out[3] = bi ? 5 + f : f; out[4] = side;
+    return out;
+  }
+  G.floorsRoom = floorsRoom;
+  G.floors = function (N) {
+    var b = new Builder(N, 211), r = b.r, P = [0, 0, 0, 0, 0], Q = [0, 0], C = FL.C, hw = C * 0.37;
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = 0, bb = 0, c = r(), o = 0, core = true;
+      if (u < 0.72) {
+        var R = (r() * 196) | 0;
+        floorsRoom(R, P);
+        a = R / 255; bb = P[3] / 8;
+        if (u < 0.12) {
+          onRoundRect(r, Q, 0, 0, hw + 0.006, hw + 0.006, 0.008);
+          x = P[0] + Q[0]; z = P[2] + Q[1]; y = P[1] + gauss(r) * 0.0012; k = 1;
+        } else if (u < 0.62) {
+          x = P[0] + (r() * 2 - 1) * hw; z = P[2] + (r() * 2 - 1) * hw; y = P[1] + 0.002 + Math.abs(gauss(r)) * 0.005; k = 2;
+        } else {
+          // seven devices in a row across the room, on its corridor side
+          var dv = (r() * 7) | 0, s = (dv - 3) * hw * 0.28, inX = P[4] === 1 ? -1 : P[4] === 3 ? 1 : 0, inZ = P[4] === 0 ? 1 : P[4] === 2 ? -1 : 0;
+          x = P[0] + (inX ? inX * hw * 0.6 : s) + gauss(r) * 0.002; z = P[2] + (inZ ? inZ * hw * 0.6 : s) + gauss(r) * 0.002; y = P[1] + 0.008;
+          k = 4; c = dv / 8;
+        }
+        o = 0.08 + (P[1] - FL.Y0) / (FL.FH * 5) * 0.72 + r() * 0.12;
+      } else if (u < 0.92) {
+        var bi = r() < 130 / 196 ? 0 : 1, B = FL.B[bi], f = (r() * B.f) | 0, fy = FL.Y0 + f * FL.FH, v = r(), W = B.w * C / 2, H = B.h * C / 2;
+        bb = (bi ? 5 + f : f) / 8;
+        if (v < 0.42) { onRoundRect(r, Q, 0, 0, W + 0.012, H + 0.012, 0.014); y = fy - 0.004; }
+        else if (v < 0.72) { onRoundRect(r, Q, 0, 0, W - C, H - C, 0.004); y = fy - 0.002; }
+        else if (v < 0.86) { onRoundRect(r, Q, 0, 0, W - 2 * C, H - 2 * C, 0.004); y = fy + r() * 0.03; }
+        else {
+          // a post at a corner, up to the floor above
+          Q[0] = (r() < 0.5 ? -1 : 1) * (W + 0.012); Q[1] = (r() < 0.5 ? -1 : 1) * (H + 0.012); y = fy + r() * (f < B.f - 1 ? FL.FH : 0.03);
+          core = false;
+        }
+        x = B.x + Q[0] + gauss(r) * 0.0012; z = B.z + Q[1] + gauss(r) * 0.0012;
+        a = (Math.atan2(Q[1], Q[0]) / TAU + 1) % 1;
+        k = 3; o = 0.04 + (fy - FL.Y0) / (FL.FH * 5) * 0.72 + r() * 0.1;
+      } else {
+        x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 0.8; z = (r() * 2 - 1) * 0.95; k = 5; a = r(); o = r() * 0.4; core = false;
+      }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.8, 0.75];
+    return b.done();
+  };
+
+  // HotelOps: the cleaning board, four columns (Dirty, Pick-up, Clean, Inspected) and six rows of
+  // cards, highest priority on top. The shader moves each card along its row, column after column,
+  // on the board's clock. Built at its final size, every card in the first column (BOARD gives the
+  // columns and rows). Kinds: 1 the columns, 2 their headers (b: the column / 8), 3 a card's edge,
+  // 4 its lines (c: which), 6 its priority chip (all three with b: the row / 8), 5 dust.
+  var BOARD = { cx: [-0.69, -0.23, 0.23, 0.69], cy: -0.05, hw: 0.205, hh: 0.63, ry: [0.37, 0.18, -0.01, -0.2, -0.39, -0.58], cw: 0.17, ch: 0.07 };
+  G.boardLayout = BOARD;
+  G.board = function (N) {
+    var b = new Builder(N, 221), r = b.r, P = [0, 0];
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = r(), o = r() * 0.3, core = true;
+      if (u < 0.16) {
+        var col = (r() * 4) | 0; onRoundRect(r, P, BOARD.cx[col], BOARD.cy, BOARD.hw, BOARD.hh, 0.03);
+        x = P[0] + gauss(r) * 0.0016; y = P[1] + gauss(r) * 0.0016; k = 1; bb = col / 8; o = col * 0.08 + r() * 0.2;
+      } else if (u < 0.22) {
+        var col2 = (r() * 4) | 0; onRoundRect(r, P, BOARD.cx[col2] - 0.06, BOARD.cy + BOARD.hh - 0.055, 0.1, 0.012, 0.012);
+        x = P[0]; y = P[1]; k = 2; bb = col2 / 8; o = col2 * 0.08 + 0.1;
+      } else if (u < 0.9) {
+        var row = (r() * 6) | 0, cx = BOARD.cx[0], cy = BOARD.ry[row], v = r();
+        bb = row / 8; o = 0.35 + row * 0.07 + r() * 0.15;
+        if (v < 0.36) { onRoundRect(r, P, cx, cy, BOARD.cw, BOARD.ch, 0.02); x = P[0] + gauss(r) * 0.0014; y = P[1] + gauss(r) * 0.0014; k = 3; }
+        else if (v < 0.86) {
+          // a room number, and a line of what is to be done
+          var ln = v < 0.6 ? 0 : 1, len = ln ? 0.16 + 0.08 * ((row * 5) % 3) / 2 : 0.09;
+          x = cx - BOARD.cw + 0.035 + r() * len; y = cy + (ln ? -0.022 : 0.022) + gauss(r) * (ln ? 0.003 : 0.005); k = 4; c = ln / 8;
+        } else { var ca = r() * TAU, cr = Math.sqrt(r()) * 0.016; x = cx + BOARD.cw - 0.04 + Math.cos(ca) * cr; y = cy + 0.022 + Math.sin(ca) * cr; k = 6; }
+      } else { x = (r() * 2 - 1) * 1.0; y = (r() * 2 - 1) * 0.75; z = -0.08 + gauss(r) * 0.04; k = 5; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.92, 0.7];
+    return b.done();
+  };
+
+  // HotelOps: the camera wall, six cameras in a grid of two by three, one per zone of the property,
+  // each a simple scene in perspective that the shader blurs until it is unmasked. Built at its
+  // final size (CAMS gives the frames). Kinds: 1 a frame, 2 its scene, 3 its recording light,
+  // 4 its name bar (all with b: the camera / 8), 5 dust. The cameras, in order: main lobby, server
+  // room, staff corridor, spa and wellness, underground garage, laundry.
+  var CAMS = { x: [-0.43, 0.43], y: [0.5, 0, -0.5], hw: 0.4, hh: 0.225 };
+  G.camsLayout = CAMS;
+  G.cams = function (N) {
+    var b = new Builder(N, 231), r = b.r, P = [0, 0];
+    function seg(x0, y0, x1, y1) { var t = r(); P[0] = x0 + (x1 - x0) * t; P[1] = y0 + (y1 - y0) * t; }
+    function ring(cx, cy, rx, ry) { var t = r() * TAU; P[0] = cx + Math.cos(t) * rx; P[1] = cy + Math.sin(t) * ry; }
+    // a person standing at x, feet at y, h tall
+    function person(x, y, h) {
+      var v = r();
+      if (v < 0.3) ring(x, y + h * 0.88, h * 0.1, h * 0.1);
+      else if (v < 0.62) { var sd = r() < 0.5 ? -1 : 1; seg(x + sd * h * 0.11, y + h * 0.45, x + sd * h * 0.13, y + h * 0.74); }
+      else if (v < 0.72) seg(x - h * 0.13, y + h * 0.74, x + h * 0.13, y + h * 0.74);
+      else { var sl = r() < 0.5 ? -1 : 1; seg(x + sl * h * 0.05, y + h * 0.45, x + sl * h * 0.08, y); }
+    }
+    // a scene, in model units from the frame's centre, into P
+    var W = CAMS.hw * 0.94, H = CAMS.hh * 0.92;
+    function scene(cam) {
+      var vx = [-0.03, 0.02, 0, 0.05, 0.06, 0][cam], vy = 0.03, bw = cam === 2 ? 0.05 : 0.15, bh = cam === 2 ? 0.035 : 0.085, v = r();
+      if (v < 0.36) {
+        // the room: its back wall and the four edges running to it
+        var e = (r() * 8) | 0, cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+        if (e < 4) seg(cs[e][0] * W, cs[e][1] * H, vx + cs[e][0] * bw, vy + cs[e][1] * bh);
+        else { var c0 = cs[e - 4], c1 = cs[(e - 3) % 4]; seg(vx + c0[0] * bw, vy + c0[1] * bh, vx + c1[0] * bw, vy + c1[1] * bh); }
+        return;
+      }
+      if (cam === 0) { person(r() < 0.5 ? -0.17 : 0.13, -0.16, 0.24); return; }
+      if (cam === 1) {
+        // racks down both sides
+        var sd = r() < 0.5 ? -1 : 1, d = r() < 0.5 ? 0.25 : 0.55, rx = sd * W + (vx + sd * bw - sd * W) * d, y0 = -H + (vy - bh + H) * d, y1 = H + (vy + bh - H) * d;
+        if (r() < 0.6) seg(rx, y0, rx, y1 * 0.8); else { var ry = y0 + r() * (y1 * 0.8 - y0); seg(rx, ry, rx - sd * 0.05 * (1 - d), ry); }
+        return;
+      }
+      if (cam === 2) { person(0.025, -0.05, 0.12); return; }
+      if (cam === 3) { if (r() < 0.55) { var pv = r(); if (pv < 0.5) seg(-0.26, -0.12, 0.1, -0.12); else if (pv < 0.85) seg(-0.32, -0.19, 0.16, -0.19); else seg(-0.29 + (r() < 0.5 ? 0 : 0.42), -0.12, -0.32 + (r() < 0.5 ? 0 : 0.48), -0.19); } else person(0.22, -0.17, 0.24); return; }
+      if (cam === 4) {
+        // a car, side on, and the barrier it waits at
+        var cv = r();
+        if (cv < 0.45) { var bx = -0.3 + r() * 0.42; P[0] = bx; P[1] = r() < 0.5 ? -0.13 : -0.05; }
+        else if (cv < 0.6) { var w3 = r(); if (w3 < 0.33) seg(-0.22, -0.05, -0.14, 0.01); else if (w3 < 0.7) seg(-0.14, 0.01, 0.0, 0.01); else seg(0.0, 0.01, 0.07, -0.05); }
+        else if (cv < 0.85) ring(r() < 0.5 ? -0.2 : 0.03, -0.14, 0.035, 0.035);
+        else if (cv < 0.94) seg(0.16, -0.02, 0.33, -0.02);
+        else seg(0.16, -0.17, 0.16, -0.02);
+        return;
+      }
+      // the laundry: three machines on the back wall
+      var mn = (r() * 3) | 0, mx = -0.2 + mn * 0.2;
+      if (r() < 0.6) ring(mx, -0.07, 0.045, 0.045); else { var e2 = r() * 4, q = e2 % 1; P[0] = mx - 0.07 + (e2 < 1 ? q * 0.14 : e2 < 2 ? 0.14 : e2 < 3 ? 0.14 - q * 0.14 : 0); P[1] = -0.17 + (e2 < 1 ? 0 : e2 < 2 ? q * 0.18 : e2 < 3 ? 0.18 : 0.18 - q * 0.18); }
+    }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = r(), o = r() * 0.3, core = true;
+      var cam = (r() * 6) | 0, fx = CAMS.x[cam % 2], fy = CAMS.y[(cam / 2) | 0];
+      bb = cam / 8; o = cam * 0.1 + r() * 0.25;
+      if (u < 0.22) { onRoundRect(r, P, fx, fy, CAMS.hw, CAMS.hh, 0.025); x = P[0] + gauss(r) * 0.0016; y = P[1] + gauss(r) * 0.0016; k = 1; }
+      else if (u < 0.86) { scene(cam); x = fx + P[0] + gauss(r) * 0.0018; y = fy + P[1] + gauss(r) * 0.0018; k = 2; }
+      else if (u < 0.89) { var ra = r() * TAU, rr = Math.sqrt(r()) * 0.011; x = fx - CAMS.hw + 0.04 + Math.cos(ra) * rr; y = fy + CAMS.hh - 0.04 + Math.sin(ra) * rr; k = 3; }
+      else if (u < 0.94) { x = fx - CAMS.hw + 0.065 + r() * 0.12; y = fy + CAMS.hh - 0.04 + gauss(r) * 0.003; k = 4; }
+      else { x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 0.8; z = -0.08 + gauss(r) * 0.04; k = 5; core = false; bb = 0; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.86, 0.75];
+    return b.done();
+  };
+
+  // HotelOps: where it is going, three hotels and a hospital on one street. Built at its final size
+  // (SITES gives the buildings). Kinds: 1 a building's outline, 2 its windows (a: which, at random),
+  // 3 the hospital's cross, 4 the ground, all with b: the building / 8; 5 dust.
+  var SITES = [{ x: -0.74, w: 0.15, h: 0.95 }, { x: -0.3, w: 0.15, h: 1.2 }, { x: 0.12, w: 0.14, h: 0.82 }, { x: 0.66, w: 0.27, h: 0.62 }];
+  G.sitesLayout = SITES;
+  G.sites = function (N) {
+    var b = new Builder(N, 241), r = b.r, P = [0, 0], G0 = -0.6;
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = r(), o = 0, core = true;
+      var s = (r() * 4) | 0, S = SITES[s], cy = G0 + S.h / 2;
+      bb = s / 8; o = s * 0.12 + r() * 0.3;
+      if (u < 0.3) { onRoundRect(r, P, S.x, cy, S.w, S.h / 2, 0.012); x = P[0] + gauss(r) * 0.0016; y = P[1] + gauss(r) * 0.0016; k = 1; o = s * 0.12 + (y - G0) / 1.3 * 0.5; }
+      else if (u < 0.8) {
+        // windows: a grid, three or four across, a floor every 0.1 (the hospital's door and cross are clear of it)
+        var cols = s === 3 ? 6 : 3, rows = Math.floor((S.h - 0.14) / 0.1), wi = (r() * cols) | 0, wr = (r() * rows) | 0;
+        if (s === 3 && wr >= rows - 2 && wi > 1 && wi < 4) wr = rows - 3;
+        if (s === 3 && wr === 0 && wi > 1 && wi < 4) wr = 1;
+        x = S.x - S.w + (wi + 0.5) * (2 * S.w / cols) + (r() - 0.5) * (2 * S.w / cols) * 0.5;
+        y = G0 + 0.08 + wr * 0.1 + (r() - 0.5) * 0.045; k = 2; a = ((wi * 7 + wr * 13 + s * 31) % 97) / 97;
+      } else if (u < 0.86) {
+        if (s === 3) { var cv = r() < 0.5, ct = (r() * 2 - 1) * 0.07, cw = gauss(r) * 0.012; x = S.x + (cv ? cw : ct); y = G0 + S.h - 0.13 + (cv ? ct : cw); k = 3; }
+        else { x = S.x + (r() * 2 - 1) * S.w * 0.6; y = G0 + S.h + 0.03 + r() * 0.012; k = 1; }
+      } else if (u < 0.94) { x = -1 + r() * 2; y = G0 - 0.01 + gauss(r) * 0.003; k = 4; o = r() * 0.3; }
+      else { x = (r() * 2 - 1) * 1.0; y = -0.6 + r() * 1.4; z = -0.08 + gauss(r) * 0.04; k = 5; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [1.0, 0.65];
+    return b.done();
+  };
+
   // The end card: the BÖ monogram inside a ring. Kinds: 0/1 text, 3 ring, 4 sparkles.
   G.mark = function (N, font) {
     var b = new Builder(N, 101), r = b.r, nText = Math.round(N * 0.6);

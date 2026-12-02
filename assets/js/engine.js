@@ -441,6 +441,89 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
       col = mix(paper, mix(c1, c2, b * 2.0), lit); br = 0.4 + lit * 0.9;
     } else if (k == 7) { col = mix(c1, c2, a) * 0.6; br = 0.035; }
     else { col = k == 3 ? mix(c1, c2, 0.5) : paper; br = k == 1 ? 0.5 : k == 2 ? 0.75 : 0.85; }
+  } else if (f == 50) {               // story (HotelOps): the pilot hotel, floor by floor (Shapes.floors). uStory.x: the
+    // hotel's clock, in hours (guests come and go on it); uStory.y: the waste, empty rooms cooled anyway (0-1), then
+    // alerts nobody sees, in red (1-2); uStory.z: one system sees every room (0-1: a scan rises through the floors,
+    // and behind it every device reports and every room shows what it is); uStory.w: one room, A-318 (0-1: found,
+    // the rest dim; 1-2: put right, in eco; 2-3: the rest come back, and it stays put right)
+    float room = floor(a * 255.0 + 0.5), fl = floor(b * 8.0 + 0.5);
+    float hr = uStory.x + hq(room * 1.7) * 30.0, stay = floor(hr / (9.0 + hq(room * 2.3) * 20.0));
+    float occ = step(0.42, hq(room * 3.1 + stay * 7.3));
+    float oos = room == 29.0 || room == 88.0 || room == 137.0 ? 1.0 : 0.0;   // out of order: A-204, A-411, B-108
+    occ *= 1.0 - oos;
+    float wr = hq(room * 5.9 + 0.3), waste = (1.0 - occ) * (1.0 - oos) * step(wr, uStory.y) * step(wr, 0.55);
+    float alarm = waste * step(hq(room * 8.1 + 0.7), uStory.y - 1.0);
+    float sy = uStory.z * 1.5 - 0.62, seen = smoothstep(p.y + 0.02, p.y - 0.02, sy - 0.04);
+    float scan = exp(-pow((p.y - sy) * 16.0, 2.0)) * step(0.001, uStory.z) * (1.0 - step(0.999, uStory.z));
+    float me = room == 69.0 ? 1.0 : 0.0, foc = clamp(uStory.w, 0.0, 1.0) * (1.0 - clamp(uStory.w - 2.0, 0.0, 1.0)), fixd = clamp(uStory.w - 1.0, 0.0, 1.0);
+    if (me > 0.5) { waste = max(waste, foc * (1.0 - fixd)); occ *= 1.0 - foc; alarm = 0.0; }
+    float dim = mix(1.0, mix(0.16, 1.0, me), foc * (k == 5 ? 0.0 : 1.0));
+    vec3 ICE = vec3(0.3, 0.82, 1.0), RED = vec3(1.0, 0.13, 0.11), WARM = mix(c1, vec3(1.0, 0.95, 0.82), 0.35), COOL = vec3(0.17, 0.24, 0.42);
+    float blink = 0.55 + 0.45 * sin(t * 9.0 + room);
+    vec3 sc = mix(mix(COOL, WARM, occ), ICE, waste);
+    sc = mix(sc, RED, alarm * blink);
+    sc = mix(sc, mix(c2, vec3(0.4), 0.3), oos);
+    if (k == 1) {                      // a room's edge: faint, and red while its alert waits
+      float flag = waste * seen * (0.6 + 0.4 * sin(t * 6.0 + room)) + me * foc * (1.0 - fixd) * (0.5 + 0.5 * sin(t * 7.0));
+      col = mix(mix(vec3(0.5, 0.56, 0.74), sc, 0.5), RED, clamp(flag * (1.0 - me * fixd), 0.0, 1.0));
+      col = mix(col, mix(c1, vec3(1.0), 0.3), me * fixd);
+      br = (0.1 + seen * 0.1 + flag * 1.4 + alarm * blink * 1.0 + me * foc * 1.2 + scan * 1.0) * dim;
+    } else if (k == 2) {               // its light: who is in, or the cooling nobody needs
+      col = mix(sc, vec3(1.0), scan * 0.4 + me * foc * 0.2);
+      br = (0.045 + occ * 0.62 + waste * (0.82 + 0.18 * sin(t * 2.0 + room)) + alarm * blink * 1.0 + oos * 0.3 + scan * 0.7) * dim;
+      if (me > 0.5) { br += foc * 0.7 * (1.0 - fixd); col = mix(col, mix(vec3(0.3, 0.9, 0.62), c1, 0.25), fixd); br = mix(br, 0.55, fixd); }
+    } else if (k == 4) {               // its devices: each reports now and then, once the system sees it
+      float dv = floor(c * 8.0 + 0.5), ph = hq(room * 7.0 + dv * 13.0);
+      float rep = pow(0.5 + 0.5 * sin(t * (1.6 + ph * 1.8) + ph * 40.0), 18.0) * seen;
+      col = mix(mix(vec3(0.6, 0.9, 1.0), c1, dv / 6.0), vec3(1.0), 0.3 + rep * 0.5); br = (0.06 + seen * 0.12 + rep * 2.6 + scan) * dim;
+    } else if (k == 3) {               // the floors and the corridors: a light runs along each, once seen
+      float g = exp(-fract(a - t * 0.25 - fl * 0.13) * 7.0) * seen;
+      col = mix(mix(vec3(0.55, 0.62, 0.85), mix(c1, c2, 0.5), 0.35), vec3(1.0), g * 0.4 + scan * 0.5); br = (0.13 + g * 0.55 + scan * 1.4) * mix(dim, 1.0, 0.4);
+    } else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 51) {               // story (HotelOps): the cleaning board (Shapes.board). uStory.x: the hotel's clock (the
+    // board runs at 0.45 of it: each card moves on a column every unit, Dirty, Pick-up, Clean, Inspected, and then a new
+    // card comes in; phased so that the top card has just come in when it explains itself, 52.4 beats in);
+    // uStory.y: the top card explains itself, the rest dim (0-1)
+    float row = floor(b * 8.0 + 0.5), hi = (1.0 - step(0.5, row)) * uStory.y;
+    float dimR = mix(1.0, row < 0.5 ? 1.0 : 0.3, uStory.y);
+    if (k == 3 || k == 4 || k == 6) {
+      float ph = mod(uStory.x * 0.45 + row * 1.37 + 3.99, 5.0), st = floor(ph), hop = smoothstep(0.72, 1.0, ph - st), colp = st + hop, vis = 1.0;
+      if (st > 3.5) { colp = -0.25 * (1.0 - hop); vis = hop; } else if (st > 2.5) { colp = 3.0 + hop * 0.25; vis = 1.0 - hop; }
+      p.x += colp * 0.46; p.y += sin(3.14159265 * hop) * 0.025 * step(st, 2.5);
+      float cc = clamp(colp, 0.0, 3.0);
+      vec3 cs = cc < 1.0 ? mix(vec3(1.0, 0.36, 0.3), c1, cc) : cc < 2.0 ? mix(c1, vec3(0.35, 0.8, 1.0), cc - 1.0) : mix(vec3(0.35, 0.8, 1.0), vec3(0.4, 1.0, 0.62), cc - 2.0);
+      float arrive = sin(3.14159265 * hop);
+      if (k == 3) { col = mix(cs, vec3(1.0), 0.25 + hi * 0.3); br = (0.5 + arrive * 0.8 + hi * 0.8) * vis * dimR; }
+      else if (k == 4) { col = mix(vec3(0.85, 0.9, 1.0), cs, 0.3); br = (c < 0.06 ? 0.8 : 0.42) * (1.0 + hi * 0.6) * vis * dimR; }
+      else { vec3 pc = row < 1.5 ? vec3(1.0, 0.25, 0.22) : row < 3.5 ? c1 : vec3(0.55, 0.62, 0.8); col = pc; br = (1.1 + hi * 0.8) * vis * dimR; }
+    } else if (k == 1) { float g = sweep(a, 0.08); col = mix(vec3(0.45, 0.52, 0.72), mix(c1, c2, b * 2.0), 0.3); br = 0.22 + g * 0.25; }
+    else if (k == 2) { col = mix(c1, c2, b * 2.0); br = 0.85; }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 52) {               // story (HotelOps): the camera wall (Shapes.cams). uStory.y: the main lobby's camera
+    // picked, the rest dim (0-1); uStory.z: the privacy blur on every camera (0-1); uStory.w: the lobby's camera
+    // unmasked (0-1)
+    float cam = floor(b * 8.0 + 0.5), un = cam < 0.5 ? uStory.w : 0.0, bl = uStory.z * (1.0 - un);
+    float pick = mix(1.0, cam < 0.5 ? 1.0 : 0.14, uStory.y);
+    if (k == 2) {
+      vec2 j = vec2(hq(a * 91.0 + c * 7.0) - 0.5, hq(c * 53.0 + a * 3.0) - 0.5);
+      p.xy += j * bl * vec2(0.13, 0.08) + vec2(sin(t * 0.9 + a * 30.0), cos(t * 0.7 + c * 30.0)) * 0.006 * bl;
+      col = mix(mix(vec3(0.78, 0.85, 1.0), mix(c1, c2, cam / 5.0), 0.3), vec3(0.45, 0.5, 0.66), bl * 0.6);
+      br = (0.62 - bl * 0.3 + un * 0.25) * pick;
+    } else if (k == 1) { col = mix(vec3(0.5, 0.56, 0.74), mix(c1, vec3(1.0), 0.2), un); br = (0.32 + un * 0.7) * pick; }
+    else if (k == 3) { col = vec3(1.0, 0.16, 0.14); br = (0.4 + 1.6 * step(0.5, fract(t * 0.8 + cam * 0.17))) * pick; }
+    else if (k == 4) { col = vec3(0.8, 0.85, 0.95); br = 0.35 * pick; }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 53) {               // story (HotelOps): three hotels and a hospital (Shapes.sites). uStory.w: their lights
+    // come on, building after building (0-4)
+    float s = floor(b * 8.0 + 0.5), on = clamp(uStory.w - s, 0.0, 1.0);
+    if (k == 2) {
+      float lit = step(0.3, hq(a * 61.0 + floor(t * 0.5 + a * 9.0) * 3.0)), tw = 0.8 + 0.2 * sin(t * 3.0 + a * 50.0);
+      col = mix(vec3(0.3, 0.38, 0.6), s > 2.5 ? mix(vec3(0.75, 0.95, 1.0), c1, 0.2) : mix(c1, vec3(1.0, 0.95, 0.85), 0.3), on);
+      br = (0.1 + on * lit * 0.95 * tw);
+    } else if (k == 3) { float pl = 0.75 + 0.25 * sin(t * 2.4); col = mix(vec3(1.0, 0.2, 0.25), vec3(1.0), 0.15); br = 0.25 + on * 1.6 * pl; }
+    else if (k == 1) { col = mix(vec3(0.55, 0.62, 0.85), mix(c1, c2, s / 3.0), 0.45 * on); br = 0.3 + on * 0.35; }
+    else if (k == 4) { col = mix(c1, c2, a) * 0.7; br = 0.3; }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
   } else if (f >= 15) {               // a pipeline: its steps light up one by one, and light runs along the links
     // b: the step a point belongs to (/ 8). uPipe: how far the case study has got (2.4: step 2
     // lit, step 3 on its way). The newest step is the brightest.

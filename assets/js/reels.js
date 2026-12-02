@@ -457,10 +457,11 @@
   }
   var vbTmp = [0, 0, 0, 0], prj = [0, 0], prj2 = [0, 0], ptA = [0, 0, 0], CLEAR = new Float32Array(4);
   // what story.js may ask of the particles: where a point of one of its pictures is on screen
-  // (in the story's frame), with the camera, and how many frame units one unit of the picture is
+  // (in the story's frame), with the camera, and how many frame units one unit of the picture is.
+  // With z, the point is one of a picture the story tilts, and the tilt is applied.
   var storyApi = {
     get gl() { return !!E; },
-    project: function (kind, x, y, out) {
+    project: function (kind, x, y, out, z) {
       var r = cur;
       out = out || [0, 0, 1];
       if (!r || !r.story) return out;
@@ -471,7 +472,13 @@
         out[0] = sh.reg[0] + x * sc; out[1] = sh.reg[1] - y * sc; out[2] = sc;
         return out;
       }
-      ptA[0] = o.pos[0] + o.scale * x; ptA[1] = o.pos[1] + o.scale * y; ptA[2] = 0;
+      if (z == null) { ptA[0] = o.pos[0] + o.scale * x; ptA[1] = o.pos[1] + o.scale * y; ptA[2] = 0; }
+      else {
+        // (a point of a picture the story tilts: its rotation as engine.js applies it, yaw, then roll, then pitch)
+        var R = o.rot, cy = Math.cos(R[0]), sy = Math.sin(R[0]), cx = Math.cos(R[1]), sx = Math.sin(R[1]), cz = Math.cos(R[2]), sz = Math.sin(R[2]);
+        var x1 = cy * x + sy * z, z1 = -sy * x + cy * z, x2 = cz * x1 - sz * y, y2 = sz * x1 + cz * y;
+        ptA[0] = o.pos[0] + o.scale * x2; ptA[1] = o.pos[1] + o.scale * (cx * y2 - sx * z1); ptA[2] = o.pos[2] + o.scale * (sx * y2 + cx * z1);
+      }
       E.project(ptA, prj);
       ptA[0] += o.scale * 0.1;
       E.project(ptA, prj2);
@@ -611,8 +618,15 @@
       S.bright *= SF.bright == null ? 1 : SF.bright;
       Q.aberr += REDUCE ? 0 : SF.aberr || 0;
       Q.streak = 0.35 + (SF.streak || 0);
-      // (a clearing is [x, y, half width, half height, how far in]; the shader takes the first four)
-      if (SF.clear) { for (var ci = 0; ci < 4; ci++) CLEAR[ci] = SF.clear[ci]; S.clear = CLEAR; S.clearK = SF.clear[4]; } else S.clearK = 0;
+      // (a clearing is [x, y, half width, half height, how far in], in the story's frame, so that it
+      // stays on the words it is for on any screen; the shader takes it in its own units, halves of
+      // the screen's height from its middle)
+      if (SF.clear) {
+        var C = SF.clear;
+        CLEAR[0] = ((VB.ox + C[0] * VB.s) / VB.cw * 2 - 1) * ASPECT; CLEAR[1] = 1 - (VB.oy + C[1] * VB.s) / VB.ch * 2;
+        CLEAR[2] = C[2] * VB.s / VB.ch * 2; CLEAR[3] = C[3] * VB.s / VB.ch * 2;
+        S.clear = CLEAR; S.clearK = C[4];
+      } else S.clearK = 0;
     } else { Q.streak = 0.35; S.clearK = 0; }
     // (a new reel fades up from black, as the canvas moves to it)
     Q.fade = clamp((performance.now() - shownAt) / 350, 0, 1);
