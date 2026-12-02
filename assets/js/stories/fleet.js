@@ -250,16 +250,17 @@
       // the capacity it has, and what the gate does with it
       var cap = k.scene(at(26), at(34));
       k.text(cap, 24, 434, 'CAPACITY', 'st-m st-dim');
-      k.rect(cap, 24, 444, 188, 4, 2, { class: 'st-track' });
+      k.rect(cap, 24, 444, 264, 4, 2, { class: 'st-track' });
       var capb = k.rect(cap, 24, 444, 10, 4, 2, { fill: k.url('acc') });
-      var add = k.text(cap, 288, 449, 'ADDING WORK', 'st-m st-acc-t', { 'text-anchor': 'end' });
-      var hold = k.text(cap, 288, 449, 'HOLDING BACK', 'st-m st-amber', { 'text-anchor': 'end' });
+      // (what the gate is doing, on the same line as the label, over a full-width meter)
+      var add = k.text(cap, 288, 434, 'ADDING WORK', 'st-m st-acc-t', { 'text-anchor': 'end' });
+      var hold = k.text(cap, 288, 434, 'HOLDING BACK', 'st-m st-amber', { 'text-anchor': 'end' });
       k.inn(cap, at(26.2), { y: 8 });
       var capK = [[25 * B, 0.3], [27 * B, 0.7], [29.5 * B, 0.92], [31.4 * B, 0.9], [32 * B, 0.16], [33 * B, 0.2], [33.6 * B, 0.86]];
       k.each(function (t) {
         if (t < at(25.5) || t > at(34)) return;
         var c = k.keys(capK, t), hb = k.keys([[31.4 * B, 0], [31.8 * B, 1], [33.1 * B, 1], [33.5 * B, 0]], t);
-        capb.setAttribute('width', (188 * c).toFixed(1));
+        capb.setAttribute('width', (264 * c).toFixed(1));
         capb.setAttribute('fill', hb > 0.5 ? AMBER : k.url('acc'));
         add.style.opacity = 1 - hb; hold.style.opacity = hb;
       });
@@ -281,7 +282,8 @@
       function result(b, big, label, sub) {
         var g = k.scene(at(b), at(b + 4) - 0.03);
         if (!gl) { var n = k.text(g, 180, 280, big, 'st-num', { 'text-anchor': 'middle' }); k.pop(n, at(b), '180 250', { from: 1.4, ease: 'expo.out' }); }
-        head(b + 0.25, [label], b + 3.55, { parent: g, cls: 'st-h2', y: 362, lh: 26 });
+        // (a label that would run under the like and comment buttons takes two lines)
+        head(b + 0.25, [].concat(label), b + 3.55, { parent: g, cls: 'st-h2', y: 362, lh: 25 });
         if (sub) head(b + 0.5, [sub], b + 3.6, { parent: g, cls: 'st-s', y: 384, lh: 16 });
         return g;
       }
@@ -295,7 +297,7 @@
       k.tl.fromTo(bb, { scaleX: 0, svgOrigin: '84 422' }, { scaleX: 1, svgOrigin: '84 422', duration: 0.9, ease: 'expo.out' }, at(40.6));
       k.inn(bt, at(41.2), { x: -6 }); k.pop(nb2, at(41.5), '86 452', { from: 0.2 }); k.inn(nt2, at(41.6), { x: -6 });
       // ~99%: a hundred alarms, one left
-      var r2 = result(44, '~99%', 'fewer emergency interventions');
+      var r2 = result(44, '~99%', ['fewer emergency', 'interventions']);
       var dots = [];
       for (var i = 0; i < 100; i++) dots.push(k.circle(r2, 28 + (i % 25) * 10.4, 414 + Math.floor(i / 25) * 10.4, 2.7, { class: 'st-dot' }));
       k.text(r2, 24, 470, 'EACH DOT: AN EMERGENCY FIX', 'st-m st-dim st-tiny');
