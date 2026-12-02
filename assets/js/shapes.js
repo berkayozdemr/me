@@ -360,7 +360,7 @@
     return b.done();
   };
 
-  // AI assistants: a small neural network that passes signals layer by layer.
+  // AI assistant: a small neural network that passes signals layer by layer.
   G.network = function (N) {
     var b = new Builder(N, 41), r = b.r, P = [0, 0, 0];
     var layers = [4, 7, 7, 4], nodes = [], links = [];
@@ -808,9 +808,10 @@
   // Points: kind 1 a node's outline, 2 its glyph, 3 a link (a: from 0 at its source to 1 at its
   // target), 4 a node's halo, 5 the fence, 6 a faint grid of dots behind. b: the step / 8.
   // c: the node's or the link's number / 16.
+  // spec.sy: drawn that much taller (a phone held upright), the nodes moved apart up and down.
   G.pipe = function (N, spec) {
-    var b = new Builder(N, spec.seed || 97), r = b.r, P = [0, 0, 0];
-    var nodes = spec.nodes, edges = spec.edges;
+    var b = new Builder(N, spec.seed || 97), r = b.r, P = [0, 0, 0], sy = spec.sy || 1;
+    var nodes = sy === 1 ? spec.nodes : spec.nodes.map(function (nd) { return [nd[0], nd[1] * sy, nd[2], nd[3], nd[4]]; }), edges = spec.edges;
     function rad(nd) { return nd[2] === 1 ? 0.105 : 0.082; }
     // the links: gentle curves from rim to rim
     var L = edges.map(function (e, i) {
@@ -887,14 +888,14 @@
         x = P[0] + gauss(r) * 0.003; y = P[1] + gauss(r) * 0.003; z = 0;
         k = 5; a = (Math.atan2(y - (fy0 + fy1) / 2, x - (fx0 + fx1) / 2) / TAU + 1) % 1; bb = spec.fence / 8; o = 0.85;
       } else {
-        var gx = Math.round((r() * 2 - 1) * 11) / 10, gy = Math.round((r() * 2 - 1) * 7) / 10;
+        var gx = Math.round((r() * 2 - 1) * 11) / 10, gy = Math.round((r() * 2 - 1) * 7 * sy) / 10;
         x = gx + gauss(r) * 0.0045; y = gy + gauss(r) * 0.0045; z = -0.1 + gauss(r) * 0.01;
         k = 6; a = (gx + 1.1) / 2.2; bb = r(); o = r() * 0.25; core = false;
       }
       b.put(x, y, z, o, k, a, bb, c, core);
     }
     // (a fence is drawn round the nodes, so the picture is that much bigger)
-    b.box = fence ? [Math.max(1.02, (fx1 - fx0) / 2 + 0.17), Math.max(0.66, (fy1 - fy0) / 2 + 0.17)] : [1.02, 0.66];
+    b.box = fence ? [Math.max(1.02, (fx1 - fx0) / 2 + 0.17), Math.max(0.66 * sy, (fy1 - fy0) / 2 + 0.17)] : [1.02, 0.66 * sy];
     return b.done();
   };
 

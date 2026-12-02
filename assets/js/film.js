@@ -4,17 +4,22 @@
    and the end card), each one a full screen high. The scroll position is the film's clock: F = 2.5
    means half way between the third and the fourth chapter. From F the film works out which two
    shapes the particles are between and how far along they are, where the camera is, and how far
-   each chapter's text has come in or gone out (GSAP timelines, scrubbed). Explore (or Play) turns
-   the scroll into a timeline that moves by itself, in step with the score.
+   each chapter's text has come in or gone out (GSAP timelines, scrubbed).
 
-   Each project: its shape lands on a beat and its tech stack forms an orbit around it. Then
-   "Built with:" and the stack's names come at you one per beat, big, in the middle of the screen
-   (the spotlight). Then a line of light sweeps across, and the particles redraw themselves as
-   the project's pipeline, in the same place: its steps light up one by one, one keyword and one
-   short sentence at a time, under the part that lights, while light runs along the links. The
-   picture stays in the middle of the screen and the text comes in round it, so the eye never has
-   to leave the middle. Every project is 32 beats (eight bars) of the score, so each one gets a
-   section of the music.
+   One thing at a time: a chapter's text comes in a piece at a time, and the film waits at each
+   piece (a stop) for a click, a tap or a key before the next one. What has been read steps back,
+   the piece being read stays lit, and a hint at the bottom says how to go on. The play button
+   lets it go on by itself instead, at a reading pace. Scrolling still moves a chapter at a time.
+
+   Each project: its shape lands on a beat and its tech stack forms an orbit around it. Its name
+   and sentence, my role and the figures come in, one stop each. Then "Built with:" and the
+   stack's names come at you one per beat, big, in the middle of the screen (the spotlight). Then
+   a line of light sweeps across, and the particles redraw themselves as the project's pipeline,
+   in the same place: its steps light up one stop at a time, one keyword and one short sentence
+   each, under the part that lights, while light runs along the links. The picture stays in the
+   middle of the screen and the text comes in round it, so the eye never has to leave the middle;
+   on a phone held upright the shape fills the screen and the words come in inside it. Every cut
+   and every light lands on a beat of the score.
 
    The music starts as soon as the page opens where the browser allows it, and otherwise on the
    first click, tap or key press anywhere (see audio.js).
@@ -49,13 +54,11 @@
   /* How each chapter is filmed. shape = layer in the engine (see GEN below); style = the
      transition into this chapter (0 swirl, 1 burst, 2 warp, 3 rise; case studies 5, a glide);
      region = where the shape sits, [centre x, centre y, half width, half height] in screen units
-     from -1 to 1 (P = portrait);
-     hold = seconds the reel rests on it when it plays by itself (only the title and the end card
-     have one; a project rests until its spotlight is over); orbit = [ring width, height / width]
+     from -1 to 1 (P = portrait); orbit = [ring width, height / width]
      for the tech stack's ring. A project's case study is its pipeline (PIPE below, drawn by
      Shapes.pipe); see caseFilm. */
   var FILM = {
-    top: { shape: 1, style: 0, sway: 0.06, gain: 0.6, region: [0, 0.14, 0.5, 0.28], regionP: [0, 0.3, 0.84, 0.18], drag: 0.4, hold: 5.2 },
+    top: { shape: 1, style: 0, sway: 0.06, gain: 0.6, region: [0, 0.14, 0.5, 0.28], regionP: [0, 0.3, 0.84, 0.18], drag: 0.4 },
     xsta: { shape: 12, style: 3, sway: 0.3, pitch: 0.04, fit: [1.0, 1.04], orbit: [1.9, 0.24] },
     jobscanner: { shape: 13, style: 0, spin: 0.05, pitch: 0.62, fit: [1.06, 1.0], orbit: [1.1, 0.56] },
     hotelops: { shape: 2, style: 3, spin: 0.16, pitch: 0.16, fit: [1.45, 1] },
@@ -68,7 +71,7 @@
     turkic: { shape: 8, style: 1, spin: 0.14, pitch: 0.05, fit: [1.12, 1] },
     bricktrack: { shape: 9, style: 3, spin: 0.2, pitch: 0.32, fit: [1.45, 1] },
     kg: { shape: 10, style: 2, spin: 0.1, pitch: 0.15, fit: [1.12, 1.12] },
-    contact: { shape: 11, style: 0, sway: 0.16, gain: 0.42, region: [0, 0.5, 0.2, 0.19], regionP: [0, 0.46, 0.4, 0.17], drag: 0.5, hold: 6 }
+    contact: { shape: 11, style: 0, sway: 0.16, gain: 0.42, region: [0, 0.5, 0.2, 0.19], regionP: [0, 0.46, 0.4, 0.17], drag: 0.5 }
   };
 
   /* Each project's pipeline, the second scene of every project: its nodes ([x, y, kind, step,
@@ -88,10 +91,10 @@
       edges: [[0, 3], [1, 3], [2, 3], [5, 3], [3, 4], [4, 6], [4, 7]] },
     support: { seed: 305, fence: 2, nodes: [[-0.92, 0.12, 0, 1, 'Mail server'], [-0.52, 0.12, 2, 1, 'Python sync'], [-0.06, 0.12, 1, 2, 'Ollama, on-prem'], [-0.32, -0.42, 3, 2, 'Database'], [0.2, -0.42, 3, 2, 'Source code'], [0.42, 0.4, 4, 3, 'Engineer'], [0.92, 0.4, 5, 3, 'Reply'], [0.72, -0.22, 2, 4, 'Board']],
       edges: [[0, 1], [1, 2], [3, 2], [4, 2], [2, 5], [5, 6], [5, 7]] },
-    fleet: { seed: 306, nodes: [[-0.92, 0.22, 4, 1, 'Sales team'], [-0.5, 0.22, 2, 1, 'Web platform'], [-0.08, 0.0, 2, 2, 'Concurrency'], [0.34, 0.32, 2, 2, 'Parallel work'], [0.34, -0.32, 3, 2, 'SQL Server'], [-0.1, -0.5, 1, 3, 'Monitoring'], [0.88, 0.0, 5, 4, 'Reports']],
-      edges: [[0, 1], [1, 2], [2, 3], [2, 4], [3, 6], [4, 6], [3, 5]] },
-    assistants: { seed: 307, nodes: [[-0.92, 0.34, 4, 1, 'Employees'], [-0.4, 0.34, 1, 1, 'Assistant'], [0.12, 0.34, 1, 1, 'LLM backend'], [0.64, 0.42, 5, 2, 'Answers'], [-0.92, -0.06, 4, 3, 'New colleagues'], [-0.6, -0.46, 0, 4, 'Excel files'], [0.02, -0.38, 1, 4, 'AI analysis'], [0.62, -0.38, 5, 4, 'Sales insights']],
-      edges: [[0, 1], [1, 2], [2, 3], [4, 1], [5, 6], [6, 7]] },
+    fleet: { seed: 306, nodes: [[-0.92, 0.3, 4, 1, 'Sales team'], [-0.54, 0.3, 2, 1, 'Web platform'], [-0.08, 0.02, 2, 2, 'Concurrency'], [0.2, 0.4, 2, 2, 'Parallel work'], [0.2, -0.2, 3, 2, 'SQL Server'], [-0.46, -0.42, 2, 3, 'Monitoring'], [0.58, 0.14, 5, 2, 'Excel reports'], [0.5, -0.5, 1, 4, 'AI analysis'], [0.92, -0.18, 5, 4, 'Insights']],
+      edges: [[0, 1], [1, 2], [2, 3], [2, 4], [3, 6], [4, 6], [2, 5], [6, 7], [7, 8]] },
+    assistants: { seed: 307, nodes: [[-0.92, 0.26, 4, 1, 'Employees'], [-0.48, 0.26, 0, 1, 'Assistant'], [-0.04, 0.02, 1, 2, 'LLM backend'], [0.46, 0.34, 5, 2, 'Answers'], [0.1, -0.48, 4, 3, 'Support teams'], [0.9, -0.14, 4, 4, 'New colleagues']],
+      edges: [[0, 1], [1, 2], [2, 3], [2, 4], [3, 5]] },
     sitevisit: { seed: 308, nodes: [[-0.92, 0.32, 0, 1, 'Photos'], [-0.92, -0.22, 0, 1, 'Conversation'], [-0.46, 0.05, 1, 2, 'Gemini'], [-0.02, 0.05, 3, 2, 'Facts'], [0.36, 0.4, 2, 3, 'Schema checks'], [0.42, -0.3, 2, 4, 'Rules in code'], [0.9, 0.05, 5, 4, 'Checklist']],
       edges: [[0, 2], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]] },
     icontact: { seed: 309, fence: 4, nodes: [[-0.92, 0.0, 0, 1, 'Webcam'], [-0.5, 0.32, 1, 1, 'MediaPipe'], [-0.12, 0.0, 2, 1, 'Eyes, gaze'], [0.24, 0.34, 1, 2, 'ONNX model'], [0.5, -0.3, 2, 3, 'Virtual camera'], [0.92, 0.12, 5, 3, 'Meeting app']],
@@ -109,16 +112,21 @@
   // camera, in the project's colours the other way round. The particles glide from the shape
   // into the diagram.
   // (landscape: a project's shape and its pipeline sit in the middle of the screen, the text
-  // round them; on a phone the shape is on top and the text under it. The pipeline's height and
-  // centre are set by caseRegion, from the room the text over and under it leaves.)
+  // round them. The pipeline's height and centre are set by caseRegion, from the room the text
+  // over and under it leaves.)
   var PROJ_R = [0, 0.16, 0.36, 0.44], CASE_R = [0, 0.24, 0.62, 0.43];
+  // (a phone held upright: the shape in the middle of the screen, as big as fits, and the piece
+  // being read inside it; a pipeline drawn taller (pipeSY), as wide as the screen and as tall as
+  // the room between its header and its link lets it be. Set by phoneRegions. With reduced motion,
+  // the shape on top and the text under it.)
+  var PROJ_RP = REDUCE ? [0, 0.42, 0.8, 0.34] : [0, 0, 0.96, 0.5], CASE_RP = REDUCE ? [0, 0.33, 0.94, 0.3] : [0, 0, 0.98, 0.42], pipeStretch = 2.2;
   function caseFilm(f) {
     var o = {};
     for (var key in f) o[key] = f[key];
-    o.style = 5; o.hold = 0;
+    o.style = 5;
     o.shape = f.pipe; o.yaw = 0.14; o.pitch = 0.06; o.roll = 0; o.spin = 0; o.sway = 0.05; o.drag = 0.2; o.gain = 1;
     o.fit = [1.02, 1.02];
-    o.region = CASE_R; o.regionP = [0, 0.33, 0.94, 0.3];
+    o.region = CASE_R; o.regionP = CASE_RP;
     return o;
   }
   var num = 0;
@@ -283,7 +291,7 @@
   // The shape is in the middle of the screen. Its name and its sentence go under it (.ch-head);
   // my role and the figures become notes in the corners round it (.ann: upper left, upper right,
   // lower right, lower left), each with a line to the shape. Once the project has landed they
-  // come in one per beat (see buildTimelines and revealFrame).
+  // come in one stop at a time (see buildTimelines, revealFrame and "one thing at a time").
   var SLOTS = ['ul', 'ur', 'lr', 'll'];
   CH.forEach(function (c) {
     if (c.isCase || !c.caseCh) return;
@@ -322,7 +330,19 @@
     function (N) { return Shapes.support(N); }
   ];
   // the pipelines, from layer PIPE_AT on
-  pipeIds.forEach(function (id) { GEN.push(function (N) { return Shapes.pipe(N, PIPE[id]); }); });
+  // (on a phone held upright they are drawn taller: builtSY says how a layer was built)
+  var builtSY = [];
+  function pipeSY() { return PORTRAIT && !REDUCE ? pipeStretch : 1; }
+  pipeIds.forEach(function (id, j) {
+    GEN.push(function (N) {
+      var sp = PIPE[id], sy = pipeSY(), o = {};
+      builtSY[PIPE_AT + j] = sy;
+      if (sy === 1) return Shapes.pipe(N, sp);
+      for (var k in sp) o[k] = sp[k];
+      o.sy = sy;
+      return Shapes.pipe(N, o);
+    });
+  });
   var ready = [], boxes = [], pts = [], namePortrait = PORTRAIT;
   function ensure(i) {
     if (ready[i]) return;
@@ -445,10 +465,11 @@
     PORTRAIT = VW / VH < 0.95;
     html.classList.toggle('portrait', PORTRAIT);
     HH = CAM_D * Math.tan(FOV / 2); HW = HH * ASPECT;
-    projRegion(); caseRegion();
+    projRegion(); caseRegion(); phoneRegions();
     var y = W.scrollY;
     tops = sections.map(function (s) { return s.getBoundingClientRect().top + y; });
     if (wasPortrait !== PORTRAIT && ready[1]) { ready[1] = false; ensure(1); }
+    if (pipeSY() !== (builtSY[PIPE_AT] || pipeSY())) for (var pi = PIPE_AT; pi < GEN.length; pi++) ready[pi] = false;
     CH.forEach(function (c) { c.expo = null; shapeVars(c); if (c.pn) c.pn.forEach(function (L) { L.w = 0; }); });
     measureOrbits();
     CH.forEach(annVars);
@@ -464,7 +485,8 @@
     var hh = 0;
     CH.forEach(function (c) { if (c.head) hh = Math.max(hh, c.head.offsetHeight); });
     if (!hh) return;
-    var bot = 16 + hh + clamp(CHh * 0.034, 14, 36), half = Math.min(0.44 * CHh / 2, (CHh - 60 - bot) / 2);
+    // (under the name and the sentence: the hint)
+    var bot = (CHh < 560 ? 34 : 48) + hh + clamp(CHh * 0.034, 14, 36), half = Math.min(0.44 * CHh / 2, (CHh - 60 - bot) / 2);
     var cy = Math.min(0.42 * CHh, CHh - bot - half);
     PROJ_R[1] = 1 - cy / (CHh / 2); PROJ_R[3] = Math.max(0.2, half / (CHh / 2));
   }
@@ -477,15 +499,62 @@
     CH.forEach(function (c) {
       if (!c.isCase || !c.ol) return;
       var h = c.frame.querySelector('.cs-head'), a = c.frame.querySelector('.cs-cta'), k = c.frame.querySelector('.cs-kpis');
-      hh = Math.max(hh, h ? h.offsetHeight : 0); oh = Math.max(oh, c.ol.offsetHeight);
+      // (the figures beside the last step's words start a line lower and can reach lower than them)
+      hh = Math.max(hh, h ? h.offsetHeight : 0); oh = Math.max(oh, c.ol.offsetHeight, k && !REDUCE ? 31 + k.offsetHeight : 0);
       ah = Math.max(ah, a ? a.offsetHeight : 0); kh = Math.max(kh, k ? k.offsetHeight : 0);
     });
     if (!oh) return;
-    // (with reduced motion the figures go in a row over the link)
-    var top = 64 + hh + clamp(CHh * 0.022, 10, 24), bot = 20 + ah + 26 + (REDUCE ? kh + 14 : 0) + oh + clamp(CHh * 0.026, 14, 30) + 34;
+    // (with reduced motion the figures go in a row over the link; the link sits over the hint)
+    var cta = CH.find(function (c) { return c.isCase && c.ol; }).frame.querySelector('.cs-cta'), cb = cta ? parseFloat(getComputedStyle(cta).bottom) || 20 : 20;
+    var top = 64 + hh + clamp(CHh * 0.022, 10, 24), bot = cb + ah + 26 + (REDUCE ? kh + 14 : 0) + oh + clamp(CHh * 0.026, 14, 30) + 34;
     var half = Math.max(0.16 * CHh, (CHh - top - bot) / 2);
     CASE_R[1] = 1 - (top + half) / (CHh / 2);
     CASE_R[3] = Math.min(0.5, half / (CHh / 2));
+  }
+  // A phone held upright: a project's shape in the free height between the top bar and the hint;
+  // a pipeline between its header and its link.
+  function phoneRegions() {
+    if (!PORTRAIT) return;
+    if (REDUCE) { reduceRegion(); return; }
+    var top = 62, bot = 50, cy = (top + CHh - bot) / 2;
+    PROJ_RP[1] = 1 - cy / (CHh / 2); PROJ_RP[3] = Math.min(0.66, (CHh - top - bot) * 0.45 / (CHh / 2));
+    var hh = 0, ah = 0;
+    CH.forEach(function (c) {
+      if (!c.isCase || !c.ol) return;
+      var h = c.frame.querySelector('.cs-head'), a = c.frame.querySelector('.cs-cta');
+      hh = Math.max(hh, h ? h.offsetHeight : 0); ah = Math.max(ah, a ? a.offsetHeight : 0);
+    });
+    var ct = 62 + hh + 14, cb = 48 + ah + 12, ccy = (ct + CHh - cb) / 2;
+    CASE_RP[1] = 1 - ccy / (CHh / 2); CASE_RP[3] = Math.max(0.2, (CHh - ct - cb) / 2 / (CHh / 2));
+    // (how much taller a pipeline is drawn: as tall as fits while it is as wide as the screen; a
+    // small change is let go, since the pipelines are built again when it changes)
+    var want = clamp(Math.round(CASE_RP[3] / (CASE_RP[2] * ASPECT) * 1.02 / 0.66 * 10) / 10, 1.6, 2.6);
+    if (Math.abs(want - pipeStretch) >= 0.15) pipeStretch = want;
+  }
+  // With reduced motion a phone held upright shows the shape on top and all of the chapter's words
+  // under it: a project's shape, or a pipeline, gets the room that the tallest words leave.
+  function stackH(frame) {
+    var h = parseFloat(getComputedStyle(frame).paddingTop) || 0;
+    [].forEach.call(frame.children, function (el) {
+      var cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.position === 'absolute' || cs.position === 'fixed') return;
+      // (the link's margin over it is the room left over: not counted)
+      h += el.offsetHeight + (el.classList.contains('cs-cta') ? 0 : parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+    });
+    return h;
+  }
+  function reduceRegion() {
+    var needP = 0, needC = 0;
+    CH.forEach(function (c) {
+      if (c.isCase ? !c.ol : !c.head || c.film.regionP) return;
+      var h = stackH(c.frame);
+      if (c.isCase) needC = Math.max(needC, h); else needP = Math.max(needP, h);
+    });
+    [[PROJ_RP, needP], [CASE_RP, needC]].forEach(function (p) {
+      if (!p[1]) return;
+      var half = clamp((CHh - 64 - 56 - p[1]) / 2, 0.12 * CHh, 0.3 * CHh);
+      p[0][1] = 1 - (64 + half) / (CHh / 2); p[0][3] = half / (CHh / 2);
+    });
   }
   // Tell the CSS where a chapter's shape is on screen, so the text can sit around it.
   function shapeVars(c) {
@@ -544,7 +613,7 @@
   measure();
   function region(ch) {
     var f = ch.film;
-    if (PORTRAIT) return f.regionP || [0, 0.42, 0.8, 0.34];
+    if (PORTRAIT) return f.regionP || PROJ_RP;
     return f.region || PROJ_R;
   }
   function fitScale(ch, r) {
@@ -612,11 +681,12 @@
     tl.fromTo(all, { opacity: 0, x: -40, filter: 'blur(6px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.16, stagger: 0.03, ease: 'power3.out' }, 0.06);
     tl.to(all, { opacity: 0, y: -22, duration: 0.13, stagger: 0.018, ease: 'power2.in' }, 0.56);
   }
-  // A project's text, by the beat once its shape has landed: the name under the shape (its
-  // letters flip up), its sentence line by line, then the notes round the shape, one per beat:
-  // a line draws out from the shape and the note comes in along it (a figure counts up).
+  // A project's text, a piece at a time (one stop each, see "one thing at a time"): the name
+  // under the shape (its letters flip up) and its sentence line by line; then my role; then the
+  // figures, one after another. Each note comes in along a line drawn out from the shape (a
+  // figure counts up). ch.seg: where each piece starts and ends on the timeline.
   function reveal(ch) {
-    var fr = ch.frame, tl = gsap.timeline({ paused: true });
+    var fr = ch.frame, tl = gsap.timeline({ paused: true }), seg = [];
     var lead = [fr.querySelector('.ch-n'), fr.querySelector('.ch-ctx')].filter(Boolean);
     var title = fr.querySelector('.ch-title'), pitch = fr.querySelector('.ch-pitch');
     tl.fromTo(lead, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, ease: 'power3.out' }, 0);
@@ -627,19 +697,22 @@
     }
     if (pitch) {
       var sp = W.SplitText.create(pitch, { type: 'lines', mask: 'lines', linesClass: 'line' }); splits.push(sp);
-      tl.fromTo(sp.lines, { yPercent: 105 }, { yPercent: 0, duration: 0.6, stagger: 0.09, ease: 'power3.out' }, BEAT);
+      tl.fromTo(sp.lines, { yPercent: 105 }, { yPercent: 0, duration: 0.6, stagger: 0.09, ease: 'power3.out' }, 0.45);
     }
+    seg.push([0, tl.duration()]);
     // (on a phone the notes are under the name, one after another: they rise into place)
+    var dx = PORTRAIT ? 0 : 1, dy = PORTRAIT ? 1 : 0, figs = -1;
     (ch.anns || []).forEach(function (a, j) {
-      var at = BEAT * (j ? 2 + j * 0.5 : 2), dir = /l$/.test(a.getAttribute('data-slot')) ? 1 : -1, ln = a.querySelector('.ann-line');
-      var dx = PORTRAIT ? 0 : 1, dy = PORTRAIT ? 1 : 0;
+      var dir = /l$/.test(a.getAttribute('data-slot')) ? 1 : -1, ln = a.querySelector('.ann-line'), role = a.classList.contains('ch-role');
+      var at = role ? tl.duration() : figs < 0 ? (figs = tl.duration()) : figs + (j - 1) * 0.32;
       if (ln) tl.fromTo(ln, { scaleX: 0 }, { scaleX: 1, duration: 0.34, ease: 'power3.out' }, at);
-      if (a.classList.contains('ch-role')) {
+      if (role) {
         var rk = a.querySelector('.role-k'), rt = a.querySelector('.role-t');
         var sr = W.SplitText.create(rt, { type: 'words', wordsClass: 'w' }); splits.push(sr);
         tl.fromTo(a, { '--bar': 0 }, { '--bar': 1, duration: 0.45, ease: 'power3.out' }, at + 0.1);
         tl.fromTo(rk, { opacity: 0, x: 16 * dir * dx, y: 8 * dy }, { opacity: 1, x: 0, y: 0, duration: 0.45, ease: 'power3.out' }, at + 0.12);
         tl.fromTo(sr.words, { opacity: 0, y: 9, filter: 'blur(5px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.4, stagger: { amount: 0.4 }, ease: 'power2.out' }, at + 0.2);
+        seg.push([at, tl.duration()]);
       } else {
         var body = [].slice.call(a.children).filter(function (el) { return el !== ln; });
         tl.fromTo(body, { opacity: 0, x: 22 * dir * dx, y: 12 * dy, filter: 'blur(6px)' }, { opacity: 1, x: 0, y: 0, filter: 'blur(0px)', duration: 0.5, stagger: 0.08, ease: 'power3.out' }, at + 0.12);
@@ -647,15 +720,17 @@
         if (num) count(num, tl, at + 0.12, 0.75);
       }
     });
+    if (figs >= 0) seg.push([figs, tl.duration()]);
+    ch.seg = seg;
     return tl;
   }
-  // Each frame: how far each project's text has come in (the time since its shape landed; the
-  // orbit starts on that beat).
+  // Each frame: how far each project's text has come in (its stop, and the time since that began).
   function revealFrame(now) {
     for (var i = 0; i < n; i++) {
       var c = CH[i];
       if (!c.rv) continue;
-      var o = c.orbit, t = clamp(o && o.t0 >= 0 ? now - o.t0 : 0, 0, c.rv.duration());
+      var t = 0, sg = c.seg && c.seg[c.at];
+      if (c.at >= 0) t = c.full || !sg ? c.rv.duration() : clamp(sg[0] + now - c.atT, sg[0], sg[1]);
       if (t !== c.rvT) { c.rvT = t; c.rv.time(t); }
     }
   }
@@ -725,28 +800,15 @@
       fr.classList.toggle('off', ch.i !== Math.round(Fv));
       return tl;
     });
+    buildStops();
   }
 
   /* ---------- scrolling ---------- */
-  var lenis = null, F = 0, Fv = 0, jump = null, playing = false, hold = 0, gliding = false, introOn = false, introTL = null;
-  var GLIDE = 2.2, GLIDE_CASE = 1.8, BEAT = 0.6, SPOT_AT = 8 * BEAT, PROJ_BEATS = 32, scrollTween = null, START = [], acc = 0;
-  // How long the reel rests on chapter k when it plays by itself, how long it then takes to move
-  // on, and when each chapter starts. The score is 100 BPM, a beat is 0.6 s, and the cut into a
-  // project lands 1.42 s into the glide (0.78 s before it ends). From that cut: "Built with:"
-  // lands on beat 7 and the stack's names on beats 8, 9, 10 ... (one per name); the turn to the
-  // pipeline takes three beats; the pipeline gets the rest of the project's 32 beats (eight bars,
-  // one section of the score), which ends on the next project's cut.
-  function names(c) { return c && c.orbit ? c.orbit.labels.length : 0; }
-  function caseBeats(c) { return PROJ_BEATS - 11 - names(c.proj); }
-  function holdOf(k) {
-    var c = CH[clamp(k, 0, n - 1)];
-    if (c.film.hold) return c.film.hold;
-    if (c.caseCh) return SPOT_AT + names(c) * BEAT - 0.78;
-    if (c.isCase) return caseBeats(c) * BEAT - 1.42;
-    return 5.6;
-  }
-  function glideOf(k) { return CH[clamp(k, 0, n - 1)].caseCh ? GLIDE_CASE : GLIDE; }
-  for (var kk = 0; kk < n; kk++) { START[kk] = acc; acc += holdOf(kk) + glideOf(kk); }
+  var lenis = null, F = 0, Fv = 0, jump = null, playing = false, gliding = false, introOn = false, introTL = null;
+  // The score is 100 BPM: a beat is 0.6 s. The cut into a project lands 0.645 of the way into its
+  // glide (1.42 s of 2.2 s); when the music plays, the glide is stretched or shortened a little so
+  // that the cut lands on a beat (onBeat).
+  var GLIDE = 2.2, GLIDE_CASE = 1.8, BEAT = 0.6, CUT = 0.645, scrollTween = null;
   if (!TOUCH && !REDUCE && W.Lenis) {
     lenis = new W.Lenis({ lerp: 0.085, wheelMultiplier: 0.85, smoothWheel: true, syncTouch: false, autoRaf: false });
   }
@@ -773,6 +835,13 @@
     var o = { y: W.scrollY };
     scrollTween = gsap.to(o, { y: y, duration: dur, ease: soft ? 'sine.inOut' : 'power3.inOut', onUpdate: function () { W.scrollTo(0, o.y); }, onComplete: function () { scrollTween = null; html.classList.remove('no-snap'); if (done) done(); } });
   }
+  // A glide of about d seconds whose cut lands on the music's beat (as it is, without music).
+  function onBeat(d) {
+    var x = Sound.position;
+    if (!(x >= 0)) return d;
+    var cut = CUT * d, ph = ((x + cut) % BEAT + BEAT) % BEAT;
+    return (cut + (ph < BEAT / 2 ? -ph : BEAT - ph)) / CUT;
+  }
   // Move to chapter k. Neighbours glide; far chapters cut straight there with a direct morph.
   function go(k, opts) {
     opts = opts || {};
@@ -783,9 +852,11 @@
     Sound.tick();
     if (REDUCE || opts.instant) { scrollToY(tops[k], 0); Fv = k; return; }
     if (dist <= 1.05) {
-      // between a project and its case study: the turn, as slow and even as when the reel plays
+      // between a project and its case study: the turn, slow and even. Going on through the reel
+      // (opts.flow): the full glide, its cut on the beat; a key or the index: a quicker one.
       var here = CH[Math.round(Fv)], turn = CH[k].proj === here || here.proj === CH[k];
-      gliding = true; scrollToY(tops[k], opts.dur || (turn ? GLIDE_CASE : 1.5), function () { gliding = false; hold = 0; }, turn);
+      var dur = opts.dur || (turn ? GLIDE_CASE : opts.flow ? onBeat(GLIDE) : 1.5);
+      gliding = true; scrollToY(tops[k], dur, function () { gliding = false; }, turn);
       return;
     }
     startJump(chapterAt(Fv), CH[k], 1.5);
@@ -849,67 +920,71 @@
   d.addEventListener('pointerdown', function (e) {
     if (e.button > 0 || isUI(e.target) || introOn && e.pointerType !== 'mouse') return;
     var p = toScreen(e, [0, 0]), sh = shocks[shockI++ % 2];
-    if (!REDUCE) { sh.x = p[0]; sh.y = p[1]; sh.r = 0; sh.s = 1; Sound.shock(); }
+    if (!REDUCE) { sh.x = p[0]; sh.y = p[1]; sh.r = 0; sh.s = 1; }
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, on: false };
     if (eyeOn > 0.5 && Math.hypot(p[0] - eyeScreen[0], p[1] - eyeScreen[1]) < 0.4) blink.t = 0.001;
   });
-  W.addEventListener('pointerup', function () { drag = null; html.classList.remove('dragging'); });
+  W.addEventListener('pointerup', function () { if (drag && drag.on) dragged = performance.now(); drag = null; html.classList.remove('dragging'); });
   W.addEventListener('pointercancel', function () { drag = null; html.classList.remove('dragging'); });
 
-  /* ---------- playing ---------- */
-  var playBtns = [].slice.call(d.querySelectorAll('[data-play]')), playClock = 0;
-  // (quiet: the caller moves the clock itself, then brings the music into step)
-  function setPlaying(v, quiet) {
+  /* ---------- playing by itself ---------- */
+  // The reel waits for the viewer at every stop (see "one thing at a time" below). The play
+  // button lets it go on by itself instead: each stop stays for as long as it takes to read,
+  // and the next one starts on the beat.
+  var playBtns = [].slice.call(d.querySelectorAll('[data-play]'));
+  function setPlaying(v) {
     if (v === playing) return;
     playing = v;
     html.classList.toggle('playing', v);
-    playBtns.forEach(function (b) { b.setAttribute('aria-label', v ? 'Pause the reel' : 'Play the reel'); });
+    playBtns.forEach(function (b) { b.setAttribute('aria-label', v ? 'Stop playing by itself' : 'Play by itself'); });
     if (v) {
       if (introOn) skipIntro();
-      hold = 0;
       if (Fv > n - 1.02) go(0, { instant: true });
-      playClock = clockNow();
-      if (!quiet) syncScore();
     }
-  }
-  // Bring the score to the reel's clock (a short crossfade on the beat), and the clock to the
-  // score: the beat is kept by moving the reel up to half a beat. Returns that move.
-  function syncScore() {
-    var eps = Sound.sync ? Sound.sync() : 0;
-    playClock += eps;
-    return eps;
   }
   function stopPlay() { if (playing) setPlaying(false); }
   playBtns.forEach(function (b) { b.addEventListener('click', function () { setPlaying(!playing); }); });
-  // Explore: the reel starts with sound. A riser builds, and the first cut lands on its peak and
-  // on the score's drop (SCORE_AT below lines the music up with this moment).
-  var exploreBtn = d.querySelector('[data-explore]'), LEAD = 0.58;
+  // Explore (or the first tap on the title): the music comes in, a riser builds, and the cut into
+  // the first project lands on the riser's peak and on the score's drop.
+  var exploreBtn = d.querySelector('[data-explore]'), LEAD = 0.58, DROP = 19.2;
+  // (where the score should be, and since when: Sound.clock; until Explore, the drop)
+  var aim = { at: DROP, t: 0 };
+  Sound.clock = function () { return aim.t ? aim.at + (performance.now() / 1000 - aim.t) : DROP; };
+  function explore() {
+    if (introOn) skipIntro();
+    if (Math.round(Fv) !== 0 || jump || gliding) return;
+    aim = { at: DROP - CUT * GLIDE - LEAD, t: performance.now() / 1000 };
+    var eps = Sound.sync ? Sound.sync() : 0, t0 = performance.now();
+    // (if the recording takes a moment to get ready, start it that much further in, so its peak
+    // still lands on the cut)
+    Sound.ready('riser').then(function () {
+      var late = (performance.now() - t0) / 1000;
+      if (Math.round(Fv) === 0 && late < 1.4) Sound.riser({ offset: late + eps });
+    });
+    exploring = setTimeout(function () {
+      exploring = 0;
+      if (Math.round(Fv) === 0 && !jump && !gliding) go(1, { dur: GLIDE });
+    }, Math.max(0, LEAD - eps) * 1000);
+  }
+  var exploring = 0;
   if (exploreBtn) exploreBtn.addEventListener('click', function (e) {
     e.preventDefault();
     if (Sound.supported && !(Sound.on && !Sound.blocked)) toggleSound(true);
-    var was = playing;
-    if (!playing) setPlaying(true, true);
-    if (Math.round(Fv) === 0 && !jump && !gliding) {
-      hold = holdOf(0) - LEAD; playClock = clockNow();
-      var eps = syncScore();
-      // if the recording takes a moment to get ready, start it that much further in, so its
-      // peak still lands on the cut
-      var t0 = performance.now();
-      Sound.ready('riser').then(function () {
-        var late = (performance.now() - t0) / 1000;
-        if (playing && Math.round(Fv) === 0 && late < 1.4) Sound.riser({ offset: late + eps });
-      });
-    } else if (!was) syncScore();
+    if (!exploring) explore();
   });
-  // Any scrolling by hand takes over from the autoplay (and from a glide in progress).
-  ['wheel', 'touchstart'].forEach(function (ev) {
+  // Scrolling by hand takes over from playing by itself (and from a glide in progress); a tap
+  // during the intro skips it.
+  ['wheel', 'touchmove'].forEach(function (ev) {
     W.addEventListener(ev, function (e) {
-      if (ev === 'touchstart' && e.target.closest && e.target.closest('.top, button, a, dialog')) return;
+      if (ev === 'touchmove' && e.target.closest && e.target.closest('.top, dialog')) return;
       if (introOn) skipIntro();
       stopPlay();
       if (gliding) { gliding = false; if (scrollTween) { scrollTween.kill(); scrollTween = null; html.classList.remove('no-snap'); } }
     }, { passive: true });
   });
+  W.addEventListener('touchstart', function (e) {
+    if (introOn && !(e.target.closest && e.target.closest('.top, button, a, dialog'))) skipIntro();
+  }, { passive: true });
 
   /* ---------- sound ---------- */
   // The music is on from the start (see start()); where the browser holds it back until the first
@@ -953,22 +1028,12 @@
   }
   d.addEventListener('fullscreenchange', function () { html.classList.toggle('full', !!d.fullscreenElement); });
 
-  /* ---------- the reel's clock ---------- */
-  // Seconds into the reel as if it had played by itself to this point. The score starts here
-  // when sound is turned on; while the reel plays, the clock simply runs. SCORE_AT puts the first
-  // cut on the score's drop, the downbeat of bar 9 at 19.2 s (100 BPM, bars of 2.4 s from 0).
-  var lastCur = -1, filmTime = 0, SCORE_AT = 12.53;
-  function clockNow() {
-    var k = clamp(Math.floor(Fv + 1e-4), 0, n - 1), f = Fv - k;
-    return START[k] + (f > 0.001 && k < n - 1 ? holdOf(k) + f * glideOf(k) : Math.min(hold, holdOf(k)));
-  }
-  Sound.clock = function () { return (playing ? playClock : filmTime) + SCORE_AT; };
-  var fresh = true;
+  /* ---------- the chapter on screen ---------- */
+  // (the score keeps to its calm bars on the title, until the film moves on: Sound.landing)
+  var lastCur = -1, fresh = true;
   Sound.landing = function () { return fresh; };
-  function updateClock(dt) {
+  function updateLive() {
     var cur = Math.round(Fv);
-    filmTime = clockNow();
-    if (playing) playClock += dt; else playClock = filmTime;
     if (cur !== lastCur) {
       lastCur = cur;
       CH.forEach(function (c) { c.frame.classList.toggle('live', c.i === cur); });
@@ -979,13 +1044,17 @@
   d.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if ((caseDlg && caseDlg.open) || (indexDlg && indexDlg.open)) return;
-    // Space on a focused button or link is that control's own (except Explore, which has started the reel)
-    var tag = (e.target.tagName || '').toLowerCase(), onControl = (tag === 'button' || tag === 'a' || tag === 'input') && !e.target.hasAttribute('data-explore');
+    // Space and Enter on a focused button or link are that control's own (Explore's included)
+    var tag = (e.target.tagName || '').toLowerCase(), onControl = tag === 'button' || tag === 'a' || tag === 'input';
     var k = Math.round(Fv), key = e.key;
-    if (introOn && key !== 'Tab') skipIntro();
-    if (key === ' ' && !onControl || key === 'k') { e.preventDefault(); setPlaying(!playing); return; }
-    if (key === 'ArrowDown' || key === 'ArrowRight' || key === 'PageDown' || key === 'j' || key === 'l') { e.preventDefault(); stopPlay(); go(k + 1); }
-    else if (key === 'ArrowUp' || key === 'ArrowLeft' || key === 'PageUp' || key === 'h') { e.preventDefault(); stopPlay(); go(k - 1); }
+    if (introOn && key !== 'Tab') { skipIntro(); if (key === ' ' || key === 'Enter' || key === 'ArrowRight') { e.preventDefault(); return; } }
+    // on through the reel, a stop at a time (back with the left arrow); a whole chapter with
+    // the up and down arrows; K plays it by itself
+    if ((key === ' ' || key === 'Enter') && !onControl || key === 'ArrowRight' || key === 'l') { e.preventDefault(); advance(1); return; }
+    if (key === 'ArrowLeft' || key === 'h') { e.preventDefault(); advance(-1); return; }
+    if (key === 'k') { setPlaying(!playing); return; }
+    if (key === 'ArrowDown' || key === 'PageDown' || key === 'j') { e.preventDefault(); stopPlay(); go(k + 1); }
+    else if (key === 'ArrowUp' || key === 'PageUp') { e.preventDefault(); stopPlay(); go(k - 1); }
     else if (key === 'Home') { e.preventDefault(); stopPlay(); go(0); }
     else if (key === 'End') { e.preventDefault(); stopPlay(); go(n - 1); }
     else if (key === 'm') toggleSound();
@@ -1155,22 +1224,23 @@
   }
 
   /* ---------- the spotlight: each frame ---------- */
-  // Once a project has been on screen for seven beats, the names of its stack leave the orbit one
-  // per beat: each flies from its place to the middle of the screen, growing as it comes, lands
-  // on the beat (a tick and a kick of light), pushes in slowly, then goes past the camera while the
-  // next one comes in. The rest of the picture steps back meanwhile. Then the case study turns in.
+  // At a project's last stop (spotT, set by setStop), "Built with:" lands, then the names of its
+  // stack leave the orbit one per beat: each flies from its place to the middle of the screen,
+  // growing as it comes, lands on the beat (a tick and a kick of light), pushes in slowly, then
+  // goes past the camera while the next one comes in. The rest of the picture steps back
+  // meanwhile, and comes back when the last name has gone.
   var SP_IN = 0.34, SP_HOLD = 0.28, SP_OUT = 0.32, spotOf = null, spotTint = null;
   function spotFrame(now, dt) {
     var c = null, fade = 0;
     if (!introOn && !REDUCE && !jump) {
       var k = Math.round(Fv), ck = CH[k], off = Fv - k;
-      if (ck && ck.caseCh && ck.orbit && ck.orbit.t0 >= 0 && off > -0.05 && off < 0.3) { c = ck; fade = clamp(1 - (off - 0.02) / 0.16, 0, 1); }
+      if (ck && ck.caseCh && ck.orbit && ck.spotT >= 0 && off > -0.05 && off < 0.3) { c = ck; fade = clamp(1 - (off - 0.02) / 0.16, 0, 1); }
     }
     if (spotOf && spotOf !== c) { spotOf.frame.style.opacity = ''; spotOf.frame.style.filter = ''; spotOf.orbit.labels.forEach(function (L) { L.hide = 0; }); }
     spotOf = c;
     var target = 0, cnt = 0, start = 0, o = null;
     if (c) {
-      o = c.orbit; cnt = o.labels.length; start = o.t0 + SPOT_AT;
+      o = c.orbit; cnt = o.labels.length; start = c.spotT + BEAT;
       if (now > start - BEAT - SP_IN - 0.25 && now < start + (cnt - 1) * BEAT + SP_HOLD + SP_OUT * 0.6) target = fade;
       if (spotTint !== c) { spotTint = c; spot.style.setProperty('--c1', c.el.style.getPropertyValue('--c1')); spot.style.setProperty('--c2', c.el.style.getPropertyValue('--c2')); }
     }
@@ -1257,18 +1327,18 @@
   }
 
   /* ---------- the case study: the pipeline, one step at a time ---------- */
-  // When a case study comes to rest, its pipeline lights up step by step, on the beat: the step's
-  // nodes and the links into them light (uPipe in the shader) and their names appear, while one
-  // keyword and one short sentence come in for it and the last ones leave. A rail of the steps'
-  // keywords shows where in the flow it is, and the numbers come with the last step. While the
-  // reel plays, the steps share out the beats the case study has; scrolled to by hand, each step
-  // gets five beats, then the whole flow stays lit and the rail's keywords show a step again.
+  // When a case study comes to rest, its pipeline lights up a step at a time, one stop each (see
+  // "one thing at a time"), on the beat: the step's nodes and the links into them light (uPipe in
+  // the shader) and their names appear, while one keyword and one short sentence come in for it
+  // and the last ones leave. A rail of the steps' keywords shows where in the flow it is (a click
+  // on one shows that step), and the numbers come with the last step. Come back to from further
+  // on, the whole flow is lit.
   function caseInit(c) {
     var fr = c.frame;
     c.ol = fr.querySelector('.cs-steps');
     if (!c.ol) return;
     c.lis = [].slice.call(c.ol.children); c.cnt = c.lis.length;
-    c.act = 0; c.lit = -1; c.pipeV = 0; c.runT = null; c.pick = -1; c.done = false;
+    c.act = 0; c.lit = -1; c.pipeV = 0; c.pick = -1; c.wasDone = false;
     var flow = d.createElement('div');
     flow.className = 'cs-flow'; flow.setAttribute('aria-hidden', 'true');
     c.flowB = c.lis.map(function (li, j) {
@@ -1276,7 +1346,7 @@
       b.type = 'button'; b.tabIndex = -1;
       b.innerHTML = '<i></i><span></span>';
       b.lastChild.textContent = key ? key.textContent : pad2(j + 1);
-      b.addEventListener('click', function () { stopPlay(); c.pick = j; Sound.tick({ gain: 0.12, rate: 1.2 + j * 0.1 }); });
+      b.addEventListener('click', function () { stopPlay(); c.pick = j; });
       flow.appendChild(b);
       return b;
     });
@@ -1342,6 +1412,8 @@
     if (!spec || !c.ol || !ready[c.film.shape] || !HH) return;
     var e = shapeExt(c);
     if (!e) return;
+    if (PORTRAIT && !REDUCE) { caseVarsP(c, spec, e); return; }
+    c.ay = null;
     var st = c.frame.style, cw = c.ol.offsetWidth || 440, m = 24;
     // (the bottom: under the lowest node's name too)
     var lb = e.cy + e.b;
@@ -1377,40 +1449,81 @@
     st.setProperty('--kx', (left ? last - half - 48 : last + half + 48).toFixed(1) + 'px');
     placeStep(c, c.act || 0);
   }
+  // A case study on a phone held upright: the pipeline fills the screen, and each step's words go
+  // inside it where they cover the least of it, as near as they can be to the part that lights
+  // (and off it, wherever there is room). --ay: where the words of the step on screen begin; --kt: where the figures,
+  // which come with the last step, begin.
+  function caseVarsP(c, spec, e) {
+    var st = c.frame.style, sy = builtSY[c.film.shape] || 1;
+    var head = c.frame.querySelector('.cs-head'), cta = c.frame.querySelector('.cs-cta'), kp = c.frame.querySelector('.cs-kpis');
+    var y0 = 62 + (head ? head.offsetHeight : 0) + 8, y1 = CHh - 48 - (cta ? cta.offsetHeight : 0) - 10;
+    // (each node's box on screen, and with its name under it: on a phone a node's name shows
+    // only while its step is being read)
+    var nb = spec.nodes.map(function (nd) {
+      var R = nd[2] === 1 ? 0.105 : 0.082, q = { st: nd[3] }, lw = nd[4].length * 7 + 16;
+      projRest(c, nd[0] - R * 1.35, nd[1] * sy + R * 1.35, gP); q.t = gP[1]; q.l = gP[0];
+      projRest(c, nd[0] + R * 1.35, nd[1] * sy - R * 1.35, gP); q.b = gP[1]; q.r = gP[0];
+      projRest(c, nd[0], nd[1] * sy - R * 1.5, gP); q.bn = gP[1] + 19; q.ln = Math.min(q.l, gP[0] - lw / 2); q.rn = Math.max(q.r, gP[0] + lw / 2);
+      return q;
+    });
+    var kh = kp ? kp.offsetHeight + 12 : 0, kw = 0, nt = 1e9, nbt = -1e9;
+    if (kp && kh) { gR.selectNodeContents(kp); kw = gR.getBoundingClientRect().width; }
+    nb.forEach(function (q) { nt = Math.min(nt, q.t); nbt = Math.max(nbt, q.bn); });
+    c.ay = []; c.bh = [];
+    for (var k = 1; k <= c.cnt; k++) {
+      var li = c.lis[k - 1], h = li.offsetHeight + (k === c.cnt ? kh : 0), lt = 1e9, lb = -1e9, best = y0, bestC = 1e18;
+      // (the words are centred: how wide they are)
+      var w = k === c.cnt ? kw : 0;
+      [].forEach.call(li.children, function (el) { gR.selectNodeContents(el); w = Math.max(w, gR.getBoundingClientRect().width); });
+      var xl = CW / 2 - w / 2 - 12, xr = CW / 2 + w / 2 + 12;
+      nb.forEach(function (q) { if (q.st === k) { lt = Math.min(lt, q.t); lb = Math.max(lb, q.bn); } });
+      var mid = lt < 1e9 ? (lt + lb) / 2 : (y0 + y1) / 2;
+      // (inside the picture: the words' middle within the nodes' reach, and on screen)
+      var ya = Math.max(y0, nt + 0.2 * h - h / 2), yb = Math.min(y1 - h, nbt - 0.2 * h - h / 2);
+      if (yb < ya) { ya = y0; yb = Math.max(y0, y1 - h); }
+      for (var y = ya; y <= yb; y += 4) {
+        var cost = Math.abs(y + h / 2 - mid) * 0.5;
+        for (var j = 0; j < nb.length; j++) {
+          var q = nb[j], cur = q.st === k, ov = Math.min(y + h, cur ? q.bn : q.b) - Math.max(y, q.t),
+            xo = Math.min(xr, cur ? q.rn : q.r) - Math.max(xl, cur ? q.ln : q.l);
+          if (ov > 0 && xo > 0) cost += ov * Math.min(1, xo / 24) * (cur ? 40 : q.st < k ? 1.5 : 1);
+        }
+        if (cost < bestC) { bestC = cost; best = y; }
+      }
+      c.ay.push(best); c.bh.push(h);
+    }
+    st.setProperty('--pt', (e.cy - e.t).toFixed(1) + 'px');
+    st.setProperty('--kt', (c.ay[c.cnt - 1] + c.lis[c.cnt - 1].offsetHeight + 12).toFixed(1) + 'px');
+    placeStep(c, c.act || 0);
+  }
   function placeStep(c, act) {
+    if (c.ay) { c.frame.style.setProperty('--ay', c.ay[act].toFixed(1) + 'px'); return; }
     if (!c.ax || !c.ax.length) return;
     c.frame.style.setProperty('--ax', c.ax[act].toFixed(1) + 'px');
     c.frame.style.setProperty('--nx', c.nx[act].toFixed(1) + 'px');
   }
   function caseReset(c) {
-    c.runT = null; c.lit = -1; c.pick = -1; c.pipeV = 0; c.done = false;
+    c.lit = -1; c.pick = -1; c.pipeV = 0;
     if (c.act !== 0 || c.wasDone) { c.act = 0; c.wasDone = false; showStep(c, 0, false); }
   }
+  // Each case study shows the step it has got to (its stop); seen again on the way back, the
+  // whole flow is lit and its last step shows.
   function caseFrame(now, dt) {
     for (var i = 0; i < n; i++) {
       var c = CH[i];
       if (!c.isCase || !c.lis) continue;
       if (REDUCE) { c.pipeV = c.cnt + 1; continue; }
-      var away = Math.abs(Fv - i), at = !jump && !introOn && away < 0.1;
-      if (!at) {
-        if (away > 0.98 && (c.runT != null || c.pipeV > 0)) caseReset(c);
-        continue;
-      }
-      // the steps keep the reel's clock while it plays (the case study begins at START[i]),
-      // and their own once it has been scrolled to by hand
-      if (c.runT == null) c.runT = now;
-      var el = playing ? playClock - START[i] : now - c.runT;
-      if (el < 0) continue;
-      var len = (playing ? Math.max(2, Math.floor((caseBeats(c) - 4.87) / Math.max(1, c.cnt - 1))) : 5) * BEAT;
-      var act = c.pick >= 0 ? c.pick : Math.min(c.cnt - 1, Math.floor(el / len));
-      var done = c.pick < 0 && !playing && el >= c.cnt * len;
+      if (c.at < 0) { if (c.pipeV > 0 || c.act !== 0 || c.wasDone) caseReset(c); continue; }
+      // (a keyword in the rail picked: that step)
+      if (c.pick >= 0) { setStop(c, Math.min(c.pick, c.stops.length - 1), now); c.pick = -1; }
+      var act = clamp(c.at, 0, c.cnt - 1), done = !!c.full;
       if (act !== c.act || done !== c.wasDone) { c.act = act; c.wasDone = done; showStep(c, act, done); }
       if (act !== c.lit) {
         c.lit = act;
-        if (Sound.on && !gliding) Sound.tick({ gain: 0.14, rate: 1.1 + act * 0.12 });
+        if (Sound.on && !gliding) Sound.tick({ gain: 0.12, rate: 1.1 + act * 0.12 });
       }
       // the light: step s is lit through when uPipe reaches s, and is the current one while uPipe
-      // is s (between, it hands over); after the last step all of it stays lit
+      // is s (between, it hands over); seen again, all of it stays lit
       var target = done ? c.cnt + 1 : act + 1;
       c.pipeV += (target - c.pipeV) * (1 - Math.exp(-dt * (target > c.pipeV ? 9 : 5)));
       if (Math.abs(target - c.pipeV) < 1e-3) c.pipeV = target;
@@ -1458,18 +1571,20 @@
       }
       if (vis <= 0.002) { if (c.pnOn) { c.pnOn = false; c.pnBox.style.display = 'none'; } continue; }
       if (!c.pnOn) { c.pnOn = true; c.pnBox.style.display = ''; }
-      // each name under its node; two side by side on one row are pushed apart till they clear
+      // each name under its node; two side by side on one row are pushed apart till they clear,
+      // and kept on the screen (on a phone only one step's names show at a time, so only those)
       var j, L, P = c.pn;
       for (j = 0; j < P.length; j++) {
         L = P[j];
         if (!L.w) L.w = L.el.offsetWidth;
-        px(E.project(toWorld(m, L.x, L.y - L.r * 1.5, 0.03, pw), pq));
+        px(E.project(toWorld(m, L.x, L.y * (builtSY[c.film.shape] || 1) - L.r * 1.5, 0.03, pw), pq));
         L.px = pq[0]; L.py = pq[1];
       }
-      for (var it = 0; it < 3; it++) {
+      for (var it = 0; it < 6; it++) {
+        for (j = 0; j < P.length; j++) P[j].px = clamp(P[j].px, P[j].w / 2 + 8, CW - P[j].w / 2 - 8);
         for (j = 0; j < P.length; j++) for (var q = j + 1; q < P.length; q++) {
           var A = P[j], B = P[q], dx = B.px - A.px, need = (A.w + B.w) / 2 + 6;
-          if (Math.abs(A.py - B.py) > 22 || Math.abs(dx) >= need) continue;
+          if (PORTRAIT && A.st !== B.st || Math.abs(A.py - B.py) > 22 || Math.abs(dx) >= need) continue;
           var push = (need - Math.abs(dx)) / 2 * (dx < 0 ? -1 : 1);
           A.px -= push; B.px += push;
         }
@@ -1487,11 +1602,12 @@
       }
     }
   }
-  // While the reel plays: how long until the next beat of the score (negative when one went by
-  // less than `back` seconds ago). Scrolling by hand has no beat to keep: 0.
+  // How long until the music's next beat (negative when one went by less than `back` seconds
+  // ago). Without music there is no beat to keep: 0.
   function toBeat(back) {
-    if (!playing) return 0;
-    var ph = ((playClock + SCORE_AT) % BEAT + BEAT) % BEAT;
+    var x = Sound.position;
+    if (!(x >= 0)) return 0;
+    var ph = (x % BEAT + BEAT) % BEAT;
     return ph < back ? -ph : BEAT - ph;
   }
 
@@ -1519,6 +1635,188 @@
     sweepOn = on;
   }
   function clearClips() { clipped.forEach(function (f) { f.style.clipPath = ''; }); clipped = []; }
+
+  /* ---------- one thing at a time: the reel waits for the viewer ---------- */
+  // Each chapter is a few stops, one piece of text each: a project's name and sentence, my role,
+  // its figures, then its stack ("Built with:"); a case study's steps, one by one. The reel shows
+  // a stop, lights it (what came before steps back) and waits for a click, a tap or a key (the
+  // right arrow, space or enter) before it goes on; after the last one it moves on to the next
+  // chapter. A chapter seen again on the way back shows all of it at once. Scrolling still moves
+  // from chapter to chapter, and the play button lets the reel go on by itself, at a reading pace.
+  function words(els) { return els.reduce(function (s, el) { var t = el ? el.textContent.trim() : ''; return s + (t ? t.split(/\s+/).length : 0); }, 0); }
+  function buildStops() {
+    CH.forEach(function (c) {
+      var st = [], fr = c.frame;
+      if (!REDUCE && c.rv && c.seg) {
+        var kp = [].slice.call(fr.querySelectorAll('.ch-kpis li')), role = fr.querySelector('.ch-role');
+        st.push({ kind: 'head', els: [c.head], n: words([fr.querySelector('.ch-title'), fr.querySelector('.ch-pitch')]) });
+        if (role) st.push({ kind: 'role', els: [role], n: words([role]) });
+        if (kp.length) st.push({ kind: 'figs', els: kp, n: words(kp) });
+        if (c.orbit) st.push({ kind: 'spot', els: [], n: 0 });
+      } else if (!REDUCE && c.isCase && c.lis) {
+        c.lis.forEach(function (li) { st.push({ kind: 'step', els: [li], n: words([li.querySelector(':scope > b'), li.querySelector(':scope > span')]) }); });
+      } else st.push({ kind: c.i === 0 ? 'title' : c.i === n - 1 ? 'end' : 'all', els: [], n: words([fr]) });
+      c.stops = st;
+      if (c.at == null) { c.at = -1; c.atT = 0; c.full = false; c.spotT = -1; }
+      if (c.at >= st.length) c.at = st.length - 1;
+      mark(c);
+    });
+  }
+  // (from a later chapter, the way back, it is all there at once)
+  var lastRest = 0;
+  function arrive(c, now) {
+    c.full = lastRest > c.i;
+    c.at = c.full ? c.stops.length - 1 : 0;
+    c.atT = now + toBeat(BEAT / 2); c.spotT = -1;
+    mark(c);
+  }
+  // Go to stop s of chapter c (quick: back to one already seen, which shows at once).
+  function setStop(c, s, now, quick) {
+    var sg = c.seg && c.seg[s], o = c.orbit;
+    c.full = false; c.at = s; c.atT = quick && sg ? now - (sg[1] - sg[0]) : now; c.spotT = -1;
+    if (c.stops[s].kind === 'spot' && !quick && o) { c.spotT = now + toBeat(0.12); o.spun = -1; o.titled = false; }
+    mark(c);
+  }
+  // What has been read steps back; the stop being read, and all of it once the stack has come, stay
+  // lit (g-cur: the piece being read; on a phone the only one that shows, and then the name).
+  function mark(c) {
+    var cur = c.stops[c.at], all = c.full || !cur || cur.kind === 'spot';
+    c.stops.forEach(function (st, j) {
+      st.els.forEach(function (el) {
+        if (!el) return;
+        el.classList.toggle('g-seen', c.at >= 0 && !all && j < c.at);
+        el.classList.toggle('g-cur', c.at >= 0 && (all ? st.kind === 'head' : j === c.at));
+      });
+    });
+    if (CLR) CLR.key = '';
+  }
+  // When a stop has finished coming in, and how long it then stays when the reel plays by itself.
+  function readyAt(c) {
+    var st = c.stops[c.at], sg = c.seg && c.seg[c.at];
+    if (!st) return Infinity;
+    if (c.full) return c.atT;
+    if (sg) return c.atT + (sg[1] - sg[0]);
+    if (st.kind === 'spot') return c.spotT < 0 ? c.atT : c.spotT + c.orbit.labels.length * BEAT + SP_HOLD + SP_OUT;
+    return c.atT + (st.kind === 'step' ? 1.1 : 0.6);
+  }
+  function readTime(c) {
+    var st = c.stops[c.at];
+    if (!st || st.kind === 'end') return Infinity;
+    if (st.kind === 'spot') return 1.5;
+    if (st.kind === 'title') return 2.4;
+    return clamp(1.4 + st.n * 0.26, 2.6, st.kind === 'all' ? 14 : 7);
+  }
+  // On (dir 1) or back (-1) a stop: past the last stop, to the next chapter. A piece still coming
+  // in is shown whole first (the next click goes on), so nothing goes by unread.
+  function advance(dir, auto) {
+    if (introOn) { skipIntro(); return; }
+    var k = Math.round(Fv), c = CH[k], now = performance.now() / 1000;
+    if (jump || gliding || Math.abs(Fv - k) > 0.03 || (caseDlg && caseDlg.open) || (indexDlg && indexDlg.open)) return;
+    if (c.at < 0) arrive(c, now);
+    var st = c.stops[c.at], sg = c.seg && c.seg[c.at];
+    if (dir > 0) {
+      if (k === 0) { if (!exploring) explore(); return; }
+      if (!auto && sg && !c.full && now < readyAt(c) - 0.15) { c.atT = now - (sg[1] - sg[0]); return; }
+      if (!c.full && c.at < c.stops.length - 1) setStop(c, c.at + 1, now);
+      else if (k < n - 1) go(k + 1, { flow: true });
+      else return;
+    } else {
+      if (!c.full && c.at > 0) setStop(c, c.at - 1, now, true);
+      else if (k > 0) go(k - 1);
+      else return;
+    }
+    if (!auto) Sound.tick({ gain: 0.09, rate: dir > 0 ? 1.3 : 1.1 });
+  }
+  hooks.next = function () { advance(1); };
+  // Each frame: chapters that come on screen start at their first stop (or, on the way back, show
+  // all of it), and forget it once they have gone; the reel playing by itself goes on when a stop
+  // has had its time (on the beat); the hint shows once a stop has come in.
+  var gHint = d.createElement('div');
+  gHint.className = 'g-hint'; gHint.setAttribute('aria-hidden', 'true');
+  gHint.innerHTML = '<span class="g-dots"></span><span class="g-txt"><span class="h-mouse">Click or press →</span><span class="h-touch">Tap</span> to continue</span>';
+  d.body.appendChild(gHint);
+  var gDots = gHint.firstChild, hintOn = false, hintKey = '';
+  function guideFrame(now) {
+    var k = Math.round(Fv), rest = !introOn && !jump && !gliding && Math.abs(Fv - k) < 0.02;
+    for (var i = 0; i < n; i++) {
+      var c = CH[i];
+      if (!c.stops) continue;
+      var dist = introOn ? 9 : jump ? (c === jump.b && jump.t >= 0.86 ? 0 : 9) : Math.abs(Fv - i);
+      if (c.at >= 0 && dist > 0.62) { c.at = -1; c.spotT = -1; c.full = false; mark(c); }
+      else if (c.at < 0 && dist < 0.22) arrive(c, now);
+    }
+    var cr = CH[k], show = false;
+    if (rest) {
+      lastRest = k;
+      if (cr.at >= 0) {
+        var ready = readyAt(cr);
+        if (playing) {
+          if (readTime(cr) === Infinity) stopPlay();
+          else if (now >= ready + readTime(cr) && toBeat(0.08) <= 0) advance(1, true);
+        }
+        show = !playing && now >= ready + 0.35 && k > 0 && k < n - 1 && !(caseDlg && caseDlg.open);
+      }
+    }
+    if (show !== hintOn) { hintOn = show; gHint.classList.toggle('on', show); }
+    if (!show) return;
+    var key = cr.i + ':' + cr.at + (cr.full ? 'f' : '');
+    if (key === hintKey) return;
+    hintKey = key;
+    gHint.style.setProperty('--c1', cr.el.style.getPropertyValue('--c1'));
+    // (a dot for each stop of the chapter; lit up to the one on screen)
+    var h = '';
+    for (var j = 0; j < cr.stops.length; j++) h += '<i' + (j <= cr.at || cr.full ? ' class="on"' : '') + '></i>';
+    gDots.innerHTML = cr.stops.length > 1 ? h : '';
+    html.classList.toggle('g-case', !!cr.isCase);
+  }
+  // A click or a tap anywhere but on a control goes on (a drag to turn the shape does not).
+  var dragged = 0;
+  d.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button > 0 || performance.now() - dragged < 120) return;
+    if (e.target.closest && e.target.closest('a, button, input, select, textarea, label, dialog, .top')) return;
+    advance(1);
+  });
+
+  /* ---------- a clearing in the picture for the words over it (phones) ---------- */
+  // On a phone held upright the words go inside the picture: the particles under the piece being
+  // read fade and draw back (uClear in the engine), and the clearing follows the words as they
+  // come and go.
+  var CLR = { x: 0, y: 0, w: 0, h: 0, k: 0, key: '', box: null }, clearV = new Float32Array(4);
+  function clearBox(c) {
+    if (c.isCase) {
+      if (!c.ay) return null;
+      var act = clamp(c.at, 0, c.cnt - 1), li = c.lis[act], kb = li.querySelector(':scope > b'), ks = li.querySelector(':scope > span'), w = 0;
+      if (ks) { gR.selectNodeContents(ks); w = gR.getBoundingClientRect().width; }
+      if (kb) w = Math.max(w, kb.scrollWidth * 0.8);
+      return { x: CW / 2, y: c.ay[act] + c.bh[act] / 2, w: Math.min(CW - 16, w + 36), h: c.bh[act] + 18 };
+    }
+    var st = c.stops[c.at], els = c.full || st.kind === 'spot' ? [c.head] : st.els, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    els.forEach(function (el) {
+      var b = el && el.getBoundingClientRect();
+      if (!b || !b.width) return;
+      x0 = Math.min(x0, b.left); x1 = Math.max(x1, b.right); y0 = Math.min(y0, b.top); y1 = Math.max(y1, b.bottom);
+    });
+    return x0 < x1 ? { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0 + 30, h: y1 - y0 + 22 } : null;
+  }
+  function clearFrame(dt) {
+    var k = Math.round(Fv), c = CH[k], tk = 0;
+    if (PORTRAIT && !REDUCE && !introOn && c && c.stops && c.at >= 0 && c.stops[0].kind !== 'all' && c.stops[0].kind !== 'title') {
+      var key = c.i + ':' + c.at + ':' + (c.full ? 1 : 0) + ':' + CW + 'x' + CHh;
+      if (key !== CLR.key) { CLR.key = key; CLR.box = clearBox(c); }
+      var b = CLR.box;
+      if (b) {
+        // (with the chapter's words: out as the film moves away, and while the stack's names come)
+        tk = clamp(1 - Math.abs(Fv - k) / 0.3, 0, 1) * (1 - spotDim);
+        var e = CLR.k < 0.02 ? 1 : 1 - Math.exp(-dt * 6);
+        CLR.x += (b.x - CLR.x) * e; CLR.y += (b.y - CLR.y) * e; CLR.w += (b.w - CLR.w) * e; CLR.h += (b.h - CLR.h) * e;
+      }
+    }
+    CLR.k += (tk - CLR.k) * (1 - Math.exp(-dt * 5));
+    S.clearK = CLR.k > 0.003 ? CLR.k : 0;
+    var u = CHh / 2;
+    clearV[0] = (CLR.x - CW / 2) / u; clearV[1] = (u - CLR.y) / u; clearV[2] = CLR.w / 2 / u; clearV[3] = CLR.h / 2 / u;
+    S.clear = clearV;
+  }
 
   /* ---------- the frame loop ---------- */
   var lastM = 0, lastPair = '', lastT = -1, hashTimer = 0, hashK = -1, restK = -1, gov = { t: 0, n: 0, slow: 0, fast: 0 };
@@ -1650,36 +1948,17 @@
     var pc = A.isCase ? A : B.isCase ? B : null;
     S.pipe = pc ? pc.pipeV || 0 : 0;
 
+    clearFrame(dt);
     E.render(S);
 
     // sound follows the film
     var onEnds = (k === 0 && m < 0.5) || k >= n - 1;
     Sound.intensity(introOn ? 0.25 : onEnds ? (k === 0 ? 0.3 : 0.45) : 0.72 + arc * K * 0.25 + spotDim * 0.08);
 
-    // autoplay: hold, then glide to the next chapter. The glides start on the reel's own clock
-    // (START), not a hold counted from the last arrival, so a late frame here and there never adds
-    // up over the reel and the cuts stay on the beat to the end.
-    // (with the music on, the music keeps the time: a late frame, or a slow device, would
-    // otherwise leave the cuts behind the beat; a gap of more than a few seconds is the score
-    // starting over, not a delay)
-    if (playing && Sound.on) {
-      var at = Sound.position, lag = at - SCORE_AT - playClock;
-      if (at >= 0 && Math.abs(lag) < 6) playClock += lag * Math.min(1, dt * 3);
-    }
-    if (playing && !jump && !gliding && !introOn) {
-      hold += dt;
-      var hk = Math.round(Fv);
-      if (playClock >= START[hk] + holdOf(hk) - 1e-3) {
-        var nk = hk + 1;
-        if (nk > n - 1) setPlaying(false);
-        else { gliding = true; scrollToY(tops[nk], glideOf(hk), function () { gliding = false; hold = 0; }, !!CH[hk].caseCh); }
-      }
-    }
-    if (!playing && !gliding && Math.abs(Fv - Math.round(Fv)) < 0.01) { /* resting */ }
-
-    updateClock(dt);
+    updateLive();
     if (fresh && (playing || jump || Fv > 0.5)) { fresh = false; if (Sound.release) Sound.release(); }
     var now = performance.now() / 1000;
+    guideFrame(now);
     spotFrame(now, dt);
     orbitFrame(t, now);
     revealFrame(now);
