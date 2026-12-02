@@ -1,0 +1,565 @@
+/* reels-data.js: what the reels say. One entry per project, in feed order.
+   word: the particle headline the reel opens on; hook: the first caption (<b> = stands out).
+   kpis: [shown, count up to, prefix, suffix, label]; steps: the four steps of its pipeline
+   (keyword, sentence); figs: figures that come with the last step. The rest is the
+   project page (details panel). FILM and PIPE say how the particles draw it. */
+(function () {
+  'use strict';
+  var REELS = [
+    {
+      id: "xsta",
+      title: "xsta",
+      c1: "#f472b6",
+      c2: "#fb923c",
+      ctx: "AI video studio · 2026",
+      tag: "Now building",
+      word: ["AI", "REELS"],
+      hook: "Funny posts in. <b>Voiced Reels</b> out.",
+      pitch: "Turns the funniest posts on X into voiced, captioned Instagram Reels.",
+      role: "<b>My own product, end to end.</b> Pipeline, AI, voices, video and the review bot.",
+      kpis: [
+        ["10", 10, "", "", "kinds of channel"],
+        ["3", 3, "", "", "audiences: US, UK and Turkish"],
+        ["990+", 990, "", "+", "automated tests"]
+      ],
+      stack: ["Python", "Claude API", "Chatterbox TTS", "Remotion", "Wan 2.1", "Telegram Bot API", "Instagram API"],
+      how: "An AI studio for Instagram Reels, with me in the loop.",
+      steps: [
+        ["Pick", "Claude picks the funniest posts and writes the script."],
+        ["Voice", "A voice model reads it, on my own GPU."],
+        ["Render", "Remotion builds the Reel. Wan 2.1 draws the acted scenes."],
+        ["Publish", "I press Publish in Telegram. It posts at peak hours."]
+      ],
+      figs: [
+        ["3", "kinds of video: text, voiced and acted"]
+      ],
+      links: [],
+      note: "Private repo",
+      full: "xsta: an AI studio for Instagram Reels",
+      meta: "My own product · 2026 · Private repository",
+      about: "xsta turns the funniest posts on X into voiced, captioned Instagram Reels. Every Instagram account is a channel with its own audience, language, voices, time zone and posting hours. One PC runs them all, and one Telegram chat is where I review every video before it goes out.",
+      more: [
+        ["How it works", [
+          "A worker and a Telegram bot share one SQLite database. Every post becomes a job that moves through clear states, and a step that fails is retried, so stopping and starting is always safe.",
+          "Claude picks the posts, judges their pictures with privacy rules, and writes a short script in the channel's own voice.",
+          "A Chatterbox voice model reads the script on my GPU, and Remotion renders the Reel: the post as a card, the best replies, burned-in captions and music.",
+          "For acted videos, Claude plans the characters and the shots, and Wan 2.1 draws them as 3D cartoon scenes.",
+          "In Telegram I press Publish, Redo (with notes) or Skip. Approved videos go out in each audience's best hours through the official Instagram API, and an admin page shows every channel at a glance.",
+          "Every video credits the author of the post it tells."
+        ]]
+      ],
+      fullStack: "Python, Claude API, Chatterbox TTS, PyTorch with CUDA, Remotion (React), Wan 2.1, Telegram Bot API, Instagram API, SQLite, Cloudflare Tunnel",
+      caseNote: "Private repository: happy to show it running."
+    },
+    {
+      id: "jobscanner",
+      title: "JobScanner",
+      c1: "#2dd4bf",
+      c2: "#fde047",
+      ctx: "AI job search · 2026",
+      tag: "Now building",
+      word: ["15"],
+      hook: "<b>15</b> job boards. <b>1</b> ranked shortlist.",
+      pitch: "An AI job-search platform that ranks openings and tailors every application.",
+      role: "<b>Founder and only engineer.</b> Sources, LLM ranking, CV tailoring and the extension.",
+      kpis: [
+        ["8,600+", 8600, "", "+", "automated tests"],
+        ["15", 15, "", "", "job boards and hiring systems"],
+        ["11", 11, "", "", "countries with visa rules"]
+      ],
+      stack: ["Python", "FastAPI", "Claude API", "Multilingual E5", "ONNX Runtime", "SQLite", "Chrome extension"],
+      how: "AI job search with a person in the loop.",
+      steps: [
+        ["Gather", "<b>15</b> job boards and hiring systems feed one job model."],
+        ["Filter", "Embeddings drop duplicates. A visa gate checks <b>11</b> countries."],
+        ["Rank", "Claude ranks the shortlist and gives its reasons."],
+        ["Tailor", "A tailored CV and cover letter for each job. A person submits."]
+      ],
+      figs: [
+        ["Multi-user", "one shared corpus, a queue per person"]
+      ],
+      links: [],
+      note: "Private repo",
+      full: "JobScanner: AI job search with a person in the loop",
+      meta: "Founder · 2026 · Private repository",
+      about: "JobScanner reads job openings from job boards and company career sites, keeps the ones where the visa and language rules fit, ranks them with an LLM, and prepares a tailored CV, a cover letter and answers for the application form. Nothing is sent on its own: a person reviews every application and presses submit.",
+      more: [
+        ["What I built", [
+          "Adapters for job boards and applicant-tracking systems (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Personio and more) that bring every opening into one job model.",
+          "Deduplication with multilingual-e5-small embeddings on ONNX Runtime, hard filters, and a visa gate that runs on researched rule packs for Europe, Japan, Australia and New Zealand.",
+          "An LLM layer, Claude first with OpenAI as a backup, for triage and ranking with readable reasons, CV tailoring, cover letters and form answers. Every reply is checked against a schema.",
+          "Several profiles with rolling queues, so each person gets their own shortlist from one shared corpus.",
+          "A FastAPI web app, a CV studio, and a browser extension that keeps track of the applications a person sends."
+        ]]
+      ],
+      fullStack: "Python 3.12, FastAPI, Jinja, SQLite, Claude API, OpenAI API, multilingual E5 on ONNX Runtime, pypdf, APScheduler, Sentry, a Chrome extension",
+      caseNote: "Private repository: happy to walk through it."
+    },
+    {
+      id: "hotelops",
+      title: "HotelOps",
+      c1: "#fbbf24",
+      c2: "#fb7185",
+      ctx: "Hotel operations · 2026",
+      tag: "",
+      word: ["196"],
+      hook: "<b>196</b> rooms. One system watching them.",
+      pitch: "A hotel operations platform that turns PMS, building and security signals into incidents and tasks.",
+      role: "<b>Sole developer.</b> Requirements, architecture, build and deployment.",
+      kpis: [
+        ["2,000+", 2000, "", "+", "automated tests"],
+        ["39", 39, "", "", "security findings fixed"],
+        ["196", 196, "", "", "rooms simulated at 60× speed"]
+      ],
+      stack: ["TypeScript", "NestJS", "React", "PostgreSQL", "Prisma", "Docker", "Playwright"],
+      how: "From requirements to production, for a 196-room hotel in Riyadh.",
+      steps: [
+        ["Connect", "Adapters link Oracle OPERA and the building's devices."],
+        ["Decide", "A rules engine turns signals into incidents and tasks."],
+        ["Protect", "<b>4</b> roles. No guest identities or footage stored."],
+        ["Prove", "Whole-hotel simulations, and end-to-end tests in CI/CD."]
+      ],
+      figs: [
+        ["~1,200", "devices simulated at 60× speed"],
+        ["3", "languages: English, Turkish, Arabic"]
+      ],
+      links: [],
+      note: "Client project",
+      full: "HotelOps",
+      meta: "Client project for German Cyber-Systems · 2026 · Sole developer",
+      about: "A hotel operations platform for a 196-room hotel pilot in Riyadh. It combines Oracle OPERA reservation and occupancy context with building and security signals, and turns them into incidents and housekeeping tasks. I built it as the sole developer and led it end to end: requirements, architecture, full-stack implementation, and staging and self-hosted production deployment.",
+      more: [
+        ["What I built", [
+          "Ports-and-adapters interfaces to integrate the PMS and devices, with mock-adapter isolation enforced in CI.",
+          "A rules engine with grace periods and duplicate suppression that generates incidents and housekeeping tasks, enforces the incident lifecycle, and keeps a full audit trail.",
+          "RBAC for four roles, time-limited emergency access, and PDPL-focused data minimization: no guest identities or camera footage stored.",
+          "Reproducible simulations of the whole hotel, and CI/CD with production-image boot checks and end-to-end testing."
+        ]]
+      ],
+      fullStack: "TypeScript, Node.js, NestJS, React, PostgreSQL, Prisma, REST/OpenAPI, Docker, GitHub Actions, Vitest, Playwright, Tailwind",
+      caseNote: "Client project: the code is private, but I'm happy to walk through the architecture."
+    },
+    {
+      id: "logistics",
+      title: "AI logistics platform",
+      c1: "#22d3ee",
+      c2: "#3b82f6",
+      ctx: "Logistics AI · Stealth startup, Hamburg · 2026",
+      tag: "",
+      word: ["3 IN 1"],
+      hook: "<b>3</b> carriers. <b>1</b> shipment model.",
+      pitch: "One shipment model for several carriers, so logistics teams see delays early.",
+      role: "<b>Founding engineer.</b> Pipelines, carrier adapters, dashboards and alerts.",
+      kpis: [
+        ["3", 3, "", "", "carrier and tracking APIs unified"],
+        ["Full stack", null, "", "", "pipelines, dashboards, alerts"]
+      ],
+      stack: ["TypeScript", "Node.js", "React", "PostgreSQL", "Redis", "Docker", "LLM integration"],
+      how: "Shipments from several carriers in one view, so delays show early.",
+      steps: [
+        ["Ingest", "<b>3</b> carrier and tracking APIs flow in."],
+        ["Adapt", "Carrier adapters turn them into one shipment model."],
+        ["Sync", "Scheduled syncs and retries, even when a carrier is down."],
+        ["Alert", "Delays raise alerts. Clean data feeds the AI."]
+      ],
+      figs: [],
+      links: [],
+      note: "Under NDA",
+      full: "AI logistics intelligence platform",
+      meta: "Stealth startup, Hamburg · 2026 · Founding engineer",
+      about: "An AI-powered platform that consolidates shipment and container-tracking data from several carriers into one operational and analytical system, so logistics teams see delays and anomalies early.",
+      more: [
+        ["What I built", [
+          "Data-ingestion pipelines that pull shipment data from Evergreen, Hapag-Lloyd and ShipsGo and convert inconsistent provider responses into one standardized shipment model.",
+          "Carrier adapters that isolate provider-specific logic, so new shipping lines and tracking providers are simpler to add.",
+          "The structured data foundation for the AI features: normalized milestones, container movements, estimated arrivals, delays and status changes.",
+          "Scheduled synchronization, background processing, retries and data reconciliation for when third-party services are inconsistent or down.",
+          "Operational dashboards and notification workflows for delayed shipments, tracking anomalies and exceptions."
+        ]]
+      ],
+      fullStack: "TypeScript, Node.js, React, REST APIs, AI/LLM Integration, PostgreSQL, Docker, Redis",
+      caseNote: "Under NDA: no code or company name can be shared."
+    },
+    {
+      id: "support",
+      title: "Support copilot",
+      c1: "#fb923c",
+      c2: "#a5b4fc",
+      ctx: "Insurance · Sompo · 2023 – 2026",
+      tag: "",
+      word: ["ON", "PREM"],
+      hook: "Support emails, debugged by <b>AI</b>. Nothing leaves.",
+      pitch: "An AI copilot that debugs B2B support emails and helps write the replies.",
+      role: "<b>I built it end to end:</b> React, .NET, the mail sync and the AI.",
+      kpis: [
+        ["On-prem", null, "", "", "no email or code leaves the company"],
+        ["10 min", 10, "", " min", "mail sync: new emails in, replies out"]
+      ],
+      stack: ["React", ".NET", "Python", "Ollama", "RAG"],
+      how: "Every support email debugged, answered and tracked, by an AI that stays inside the company.",
+      steps: [
+        ["Sync", "Every <b>10</b> minutes, a Python job syncs the mail."],
+        ["Debug", "On-prem AI debugs each email against our data and code."],
+        ["Answer", "It suggests a fix and a reply in corporate language."],
+        ["Track", "Every email gets an owner and a reminder."]
+      ],
+      figs: [
+        ["0", "emails or code sent outside the company"]
+      ],
+      links: [],
+      note: "Internal system",
+      full: "Support copilot",
+      meta: "Sompo, insurance · 2023 – 2026 · Built end to end",
+      about: "B2B customers write to support by email, and each email can mean digging through data and code. The support copilot reads every email, investigates it against database records and source code, suggests the engineer a solution and helps them answer faster, in corporate language. A board like Jira makes sure no email is missed and no two people work on the same one. The model runs on the company's own Ollama server, so no email and no code leaves the company.",
+      more: [
+        ["What I built", [
+          "A React app and a .NET backend for the support engineers.",
+          "A Python job that runs every 10 minutes: it reads the inbox and outbox tables and checks the mail server for new emails and for replies waiting to be sent.",
+          "The investigation: for each email the AI retrieves the matching database records and the relevant source code (RAG) and suggests likely causes, debugging steps and a solution.",
+          "Help with the answer: the reply is rewritten in corporate language before it goes out.",
+          "A board like Jira: every email has an owner and a status, reminders make sure none is missed, and everyone sees who is working on what, so no email is handled twice."
+        ]]
+      ],
+      fullStack: "React, .NET, Python, Ollama (hosted by the company), RAG over database records and source code",
+      caseNote: "Internal system: the code is private."
+    },
+    {
+      id: "fleet",
+      title: "Fleet reporting",
+      c1: "#34d399",
+      c2: "#22d3ee",
+      ctx: "Insurance · Sompo · 2023 – 2026",
+      tag: "",
+      word: ["MINUTES"],
+      hook: "Sales reports: hours → <b>minutes</b>.",
+      pitch: "Sales-critical reporting, rebuilt to run in minutes instead of hours, with AI analysis on top.",
+      role: "<b>I led the redesign end to end:</b> a web platform with adaptive concurrency, then AI that analyzes the reports.",
+      kpis: [
+        ["98%", 98, "", "%", "faster report generation"],
+        ["~99%", 99, "~", "%", "fewer emergency interventions"],
+        ["+50%", 50, "+", "%", "fleet-insurance revenue it contributed to"]
+      ],
+      stack: ["C#", ".NET", "SQL Server", "Redis", "Azure DevOps", "Dynatrace", "Grafana", "AI analysis"],
+      how: "Reports that took hours, rebuilt to run in minutes, then analyzed by AI.",
+      steps: [
+        ["Rebuild", "Hours-long reports, rebuilt as a scalable web platform."],
+        ["Throttle", "Adaptive concurrency adds or holds back work by capacity."],
+        ["Watch", "Monitoring in Sentry, Dynatrace and Grafana."],
+        ["Analyze", "AI finds patterns, anomalies and insights in the Excel reports for sales."]
+      ],
+      figs: [
+        ["3–4 / week", "crashes eliminated"],
+        ["80%", "sales-team growth without more engineering support"]
+      ],
+      links: [],
+      note: "Internal system",
+      full: "Fleet reporting platform",
+      meta: "Sompo, insurance · 2023 – 2026 · Led the redesign end to end",
+      about: "Sales-critical fleet-insurance reporting ran for hours, failed regularly and needed manual engineering intervention. I led the end-to-end redesign and rebuilt it as a scalable web platform with adaptive concurrency control that throttles or increases parallel workloads based on available capacity. Then I added AI analysis of the Excel reports for the sales teams.",
+      more: [
+        ["Why it mattered", [
+          "Resilient workload management, failure handling and monitoring replaced the weekly crashes.",
+          "The sales team could grow by 80% without proportional engineering support.",
+          "AI analysis of the Excel reports surfaces patterns, anomalies and actionable insights for the sales teams.",
+          "Recognized by senior stakeholders."
+        ]]
+      ],
+      fullStack: "C#, .NET Framework, .NET Core, ASP.NET MVC, SQL Server, REST APIs, Redis, IIS, Azure DevOps CI/CD, Sentry, Dynatrace, Grafana, Kibana, AI-powered Excel analysis",
+      caseNote: "Internal system: the code is private."
+    },
+    {
+      id: "assistants",
+      title: "AI assistant",
+      c1: "#c084fc",
+      c2: "#f472b6",
+      ctx: "Insurance · Sompo · 2023 – 2026",
+      tag: "",
+      word: ["1,000+"],
+      hook: "<b>1,000+</b> users. <b>~30%</b> faster onboarding.",
+      pitch: "A privacy-aware internal assistant for an insurer with thousands of employees.",
+      role: "<b>Backend and AI.</b> I built the assistant's backend.",
+      kpis: [
+        ["1,000+", 1000, "", "+", "users"],
+        ["~30%", 30, "~", "%", "faster onboarding"]
+      ],
+      stack: ["LLM integration", "Python", ".NET"],
+      how: "An internal assistant for an insurer with thousands of employees.",
+      steps: [
+        ["Ask", "Employees bring their everyday questions to the assistant."],
+        ["Answer", "A privacy-aware LLM backend, which I built, answers them."],
+        ["Relieve", "Fewer repetitive questions reach the support teams."],
+        ["Onboard", "New colleagues ramp up about <b>30%</b> faster."]
+      ],
+      figs: [
+        ["1,000+", "users"]
+      ],
+      links: [],
+      note: "Internal system",
+      full: "Internal AI assistant",
+      meta: "Sompo, insurance · 2023 – 2026 · LLM backend",
+      about: "A privacy-aware internal AI assistant for an insurer with thousands of employees: it answers their everyday questions.",
+      more: [
+        ["What I built", [
+          "The backend of a privacy-aware internal AI assistant, which reduced repetitive support questions."
+        ]]
+      ],
+      fullStack: "",
+      caseNote: "Internal system: the code is private."
+    },
+    {
+      id: "sitevisit",
+      title: "Site Visit Copilot",
+      c1: "#facc15",
+      c2: "#34d399",
+      ctx: "Big Berlin Hack · Reonic track · Nov 2026",
+      tag: "",
+      word: ["98.3%"],
+      hook: "Site-visit checklists, filled from <b>photos</b>.",
+      pitch: "A phone and tablet app that fills energy consultants' site-visit checklists from photos and conversation.",
+      role: "<b>Solo build.</b> App, evidence pipeline, evaluation and deployment.",
+      kpis: [
+        ["490", 490, "", "", "unit tests, CI on every PR"],
+        ["8", 8, "", "", "step evidence pipeline"],
+        ["Cloud Run", null, "", "", "deployed, autoscaling"]
+      ],
+      stack: ["TypeScript", "Hono", "React 19", "Gemini", "ClickHouse", "Cloud Run", "Vonage"],
+      how: "The checklist filled on site, with the evidence behind every answer.",
+      steps: [
+        ["Capture", "A guided camera and voice notes, even offline."],
+        ["Extract", "<b>8</b> steps turn photos and talk into sourced facts."],
+        ["Check", "Every model reply is checked against a schema."],
+        ["Decide", "Code, not the model, sets each answer and the verdict."]
+      ],
+      figs: [
+        ["98.3%", "of 2,353 checks on my own test set"],
+        ["80 / 80", "hard photos handled right"]
+      ],
+      links: [
+        ["Live demo", "https://site-visit-copilot-xb7tutvdia-ey.a.run.app"],
+        ["Code", "https://github.com/berkayozdemr/onSiteAssist"]
+      ],
+      note: "",
+      full: "Site Visit Copilot",
+      meta: "Big Berlin Hack, Reonic track · November 2026 · Solo build",
+      about: "Energy consultants fill a checklist of about 64 items after each site visit, at a desk and from memory, so gaps are found when closing them needs a second trip. Site Visit Copilot is a phone and tablet web app that fills the checklist on site from unsorted photos and the conversation transcript, shows where every answer came from, and closes gaps before the consultant leaves.",
+      more: [
+        ["What it does", [
+          "An eight-step pipeline turns photos and transcript into small facts with one source each, then fills the checklist only from those facts. Only four steps call a model.",
+          "Code, not the model, decides each answer's status, nine risk flags and the feasibility verdict. Every model reply is checked against a Zod schema and every quote against the transcript.",
+          "A guided camera, voice notes, offline mode, and a WhatsApp/SMS chatbot that asks the homeowner for what only they can give.",
+          "A CRM integration API with signed webhooks, roles and SMS sign-in, plus ops and accuracy pages with cost per visit."
+        ]]
+      ],
+      fullStack: "TypeScript, Node 22, Hono, React 19, Vite, Tailwind, Zod, Gemini, ClickHouse, Google Cloud Run & Cloud Storage, Vonage, Vitest, PWA",
+      caseNote: "The eval numbers come from one run on test visits I wrote, with generated photos: a regression set, not a benchmark. The live demo runs on the hackathon's cloud account and may go offline later."
+    },
+    {
+      id: "icontact",
+      title: "Icontact",
+      c1: "#60a5fa",
+      c2: "#e0f2fe",
+      ctx: "Open source · Nov 2026",
+      tag: "",
+      word: ["EYE", "CONTACT"],
+      hook: "Look at your screen. They see you <b>look at them</b>.",
+      pitch: "Eye-contact correction for your webcam, running on your own processor.",
+      role: "<b>My open-source project.</b> Written in Rust, on ONNX models.",
+      kpis: [
+        ["Rust", null, "", "", "with ONNX vision models"],
+        ["2", 2, "", "", "platforms, seen working in Teams"]
+      ],
+      stack: ["Rust", "ONNX Runtime", "MediaPipe", "macOS camera API", "Windows camera API"],
+      how: "Eye contact on video calls, worked out on your own processor.",
+      steps: [
+        ["Find", "Each frame: the face, the eyes and where they look."],
+        ["Shift", "A small model shifts each eye's pixels."],
+        ["Appear", "It shows up as a camera in meeting apps."],
+        ["Local", "No networking code: no telemetry, no account."]
+      ],
+      figs: [
+        ["2", "platforms: macOS and Windows 11"]
+      ],
+      links: [
+        ["Code", "https://github.com/berkayozdemr/icontact"]
+      ],
+      note: "Early stage",
+      full: "Icontact",
+      meta: "Open source · November 2026",
+      about: "Open-source eye-contact correction for your webcam, on macOS and Windows. You look at your screen; the people you talk to see you looking at them. It runs on the processor alone, keeps everything on your machine, and is set up with one command.",
+      more: [
+        ["How it works", [
+          "Each camera frame goes through four steps: find the face, find the eyes and where they look, ask a small model how to shift the pixels of each eye, and lay the corrected eyes back into the frame. The rest of the picture passes through untouched.",
+          "Shows up as a camera in meeting apps: through OBS's virtual camera on macOS, and with its own camera on Windows 11. Seen working in Microsoft Teams on both.",
+          "No networking code at all: no telemetry, no update check, no account.",
+          "A CLI with measuring tools to time the camera and each pipeline stage."
+        ]]
+      ],
+      fullStack: "Rust, ONNX Runtime, Google MediaPipe face models, macOS and Windows camera APIs, GitHub Actions",
+      caseNote: "Early stage: tested by one person on one Mac and one Windows 11 PC so far."
+    },
+    {
+      id: "turkic",
+      title: "turkic-git",
+      c1: "#f87171",
+      c2: "#fbbf24",
+      ctx: "Side project · 2026",
+      tag: "",
+      word: ["GIT", "LOG"],
+      hook: "Turkic history, told as a <b>git repo</b>.",
+      pitch: "The history of the Turkic peoples, told as a git repository.",
+      role: "<b>My side project.</b> The history, commit by commit, and the graph.",
+      kpis: [
+        ["28", 28, "", "", "history branches"],
+        ["Live", null, "", "", "interactive graph"]
+      ],
+      stack: ["Git", "Branches & merges", "Commit trailers", "GitHub Pages", "Interactive graph"],
+      how: "The history of the Turkic peoples, told as a git repository.",
+      steps: [
+        ["Trunk", "main is the common trunk. Peoples branch off by language."],
+        ["Merge", "Merge commits mark peoples of mixed origin."],
+        ["Octopus", "An octopus merge: the Organization of Turkic States."],
+        ["Date", "Years live in commit messages, since git starts at <b>1970</b>."]
+      ],
+      figs: [
+        ["28", "history branches"]
+      ],
+      links: [
+        ["Open the graph", "https://berkayozdemr.github.io/turkic/"],
+        ["Repository", "https://github.com/berkayozdemr/turkic"]
+      ],
+      note: "",
+      full: "turkic-git",
+      meta: "Side project · 2026",
+      about: "The history of the Turkic peoples, told as a git repository. main is the common trunk; peoples are branches that follow the linguistic grouping (Oghur, Oghuz, Kipchak, Karluk, Siberian); merge commits mark peoples that formed from more than one line, and an octopus merge stands for the Organization of Turkic States.",
+      more: [
+        ["Details", [
+          "Every branch has its own README with a short summary of that people and links to sources.",
+          "Git cannot store dates before 1970, so each commit's historical year is in its subject and a Historical-Date: trailer, while the git timestamps are a scaled stand-in that keeps the order right."
+        ]]
+      ],
+      fullStack: "",
+      caseNote: "A teaching metaphor: peoples don't split as cleanly as branches."
+    },
+    {
+      id: "bricktrack",
+      title: "BrickTrack",
+      c1: "#ef4444",
+      c2: "#facc15",
+      ctx: "University project · Hochschule Hof · 2026",
+      tag: "",
+      word: ["STEP ?"],
+      hook: "Which LEGO step is this? <b>One photo</b> tells.",
+      pitch: "Recognising from a photo which LEGO instruction step a build is on.",
+      role: "<b>University project.</b> I'm developing the recognition approach.",
+      kpis: [],
+      stack: ["Python", "OpenCV", "Vision models", "PyTorch (evaluating)"],
+      how: "Which instruction step a LEGO build is on, from one photo.",
+      steps: [
+        ["Extract", "Step images come out of the instructions, cleaned with OpenCV."],
+        ["Match", "Pretrained vision models compare the photo with each step."],
+        ["Suggest", "It names the current step and the next pieces."],
+        ["Measure", "To be tested on labeled photos, in varied light and angles."]
+      ],
+      figs: [],
+      links: [],
+      note: "In progress",
+      full: "BrickTrack: LEGO Assembly Progress Recognition",
+      meta: "University project, Hochschule Hof · 2026 – ongoing",
+      about: "Developing an approach to identify LEGO assembly progress from photos, determine the current instruction step, and suggest the next pieces.",
+      more: [],
+      fullStack: "Python, OpenCV, and pretrained vision models (evaluating PyTorch) for image segmentation, feature extraction, and comparison against instruction steps.",
+      caseNote: ""
+    },
+    {
+      id: "kg",
+      title: "Knowledge graph",
+      c1: "#a78bfa",
+      c2: "#38bdf8",
+      ctx: "University project · Hochschule Hof · 2026",
+      tag: "",
+      word: ["10 YRS"],
+      hook: "A decade of <b>AI papers</b>. One graph.",
+      pitch: "A research explorer for a decade of AI papers on arXiv.",
+      role: "<b>University project.</b> I'm designing the system and its retrieval.",
+      kpis: [],
+      stack: ["Python", "Neo4j", "Vector search", "RAG", "Electron", "React"],
+      how: "A research explorer for ten years of AI papers on arXiv.",
+      steps: [
+        ["Connect", "Time, topic and citation graphs over the same papers."],
+        ["Search", "Semantic and full-text search, with citation links."],
+        ["Ask", "Plain-language questions, answered by RAG."],
+        ["Measure", "Relevance and latency, to be measured."]
+      ],
+      figs: [],
+      links: [],
+      note: "In progress",
+      full: "Multi-Perspective Knowledge Graph for AI Research",
+      meta: "University project, Hochschule Hof · 2026 – ongoing",
+      about: "Designing a research-exploration system for arXiv AI publications from the past decade, combining time-based, content-based, and citation-based knowledge graphs.",
+      more: [],
+      fullStack: "Python for arXiv data ingestion and text processing, embedding-based vector search and a graph database (Neo4j) for temporal, topical and citation relationships; Electron and React for the desktop interface.",
+      caseNote: ""
+    }
+  ];
+
+  /* How each project is drawn in particles (layer numbers: see GEN in reels.js). */
+  var FILM = {
+    top: { shape: 1, style: 0, sway: 0.06, gain: 0.6, region: [0, 0.14, 0.5, 0.28], regionP: [0, 0.3, 0.84, 0.18], drag: 0.4 },
+    xsta: { shape: 12, style: 3, sway: 0.3, pitch: 0.04, fit: [1.0, 1.04], orbit: [1.9, 0.24] },
+    jobscanner: { shape: 13, style: 0, spin: 0.05, pitch: 0.62, fit: [1.06, 1.0], orbit: [1.1, 0.56] },
+    hotelops: { shape: 2, style: 3, spin: 0.16, pitch: 0.16, fit: [1.45, 1] },
+    logistics: { shape: 3, style: 0, spin: 0.12, pitch: 0.3, roll: -0.41 },
+    support: { shape: 14, style: 1, yaw: -0.22, pitch: 0.24, sway: 0.1, fit: [1.06, 1.06], orbit: [1.08, 0.3] },
+    fleet: { shape: 4, style: 2, yaw: -0.2, fit: [1.05, 1.7], gain: 0.85, drag: 0.5 },
+    assistants: { shape: 5, style: 1, sway: 0.45, pitch: 0.12 },
+    sitevisit: { shape: 6, style: 3, spin: 0.1, pitch: 0.2, fit: [1.25, 1.1] },
+    icontact: { shape: 7, style: 0, fit: [1.05, 1.05], drag: 0.35 },
+    turkic: { shape: 8, style: 1, spin: 0.14, pitch: 0.05, fit: [1.12, 1] },
+    bricktrack: { shape: 9, style: 3, spin: 0.2, pitch: 0.32, fit: [1.45, 1] },
+    kg: { shape: 10, style: 2, spin: 0.1, pitch: 0.15, fit: [1.12, 1.12] },
+    contact: { shape: 11, style: 0, sway: 0.16, gain: 0.42, region: [0, 0.5, 0.2, 0.19], regionP: [0, 0.46, 0.4, 0.17], drag: 0.5 }
+  };
+
+  /* Each project's pipeline: nodes [x, y, kind, step, name], links [from, to]. */
+  var PIPE = {
+    xsta: { seed: 301, nodes: [[-0.92, 0.2, 0, 1, 'X posts'], [-0.5, -0.1, 1, 1, 'Claude'], [-0.06, 0.32, 1, 2, 'Chatterbox'], [-0.06, -0.48, 1, 3, 'Wan 2.1'], [0.36, -0.06, 2, 3, 'Remotion'], [0.7, 0.36, 4, 4, 'Telegram'], [0.93, -0.32, 5, 4, 'Instagram']],
+      edges: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [5, 6]] },
+    jobscanner: { seed: 302, nodes: [[-0.92, 0.22, 0, 1, 'Job boards'], [-0.56, -0.12, 2, 1, 'Adapters'], [-0.16, 0.3, 1, 2, 'E5 embeddings'], [0.08, -0.34, 2, 2, 'Visa gate'], [0.44, 0.12, 1, 3, 'Claude'], [0.72, -0.36, 5, 4, 'CV + letter'], [0.94, 0.32, 4, 4, 'Person']],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]] },
+    hotelops: { seed: 303, nodes: [[-0.92, 0.34, 0, 1, 'Oracle OPERA'], [-0.92, -0.22, 0, 1, 'Devices'], [-0.5, 0.06, 2, 1, 'Adapters'], [-0.06, 0.06, 2, 2, 'Rules engine'], [0.4, 0.38, 5, 2, 'Incidents'], [0.4, -0.28, 5, 2, 'Tasks'], [0.9, 0.06, 4, 3, '4 roles'], [-0.5, -0.54, 2, 4, 'Simulator']],
+      edges: [[0, 2], [1, 2], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [7, 1]] },
+    logistics: { seed: 304, nodes: [[-0.92, 0.44, 0, 1, 'Evergreen'], [-0.92, 0.02, 0, 1, 'Hapag-Lloyd'], [-0.92, -0.4, 0, 1, 'ShipsGo'], [-0.42, 0.02, 2, 2, 'Adapters'], [0.08, 0.14, 3, 2, 'Shipment model'], [-0.06, -0.46, 2, 3, 'Sync · retries'], [0.66, 0.42, 5, 4, 'Alerts'], [0.74, -0.24, 1, 4, 'AI features']],
+      edges: [[0, 3], [1, 3], [2, 3], [5, 3], [3, 4], [4, 6], [4, 7]] },
+    support: { seed: 305, fence: 2, nodes: [[-0.92, 0.12, 0, 1, 'Mail server'], [-0.52, 0.12, 2, 1, 'Python sync'], [-0.06, 0.12, 1, 2, 'Ollama, on-prem'], [-0.32, -0.42, 3, 2, 'Database'], [0.2, -0.42, 3, 2, 'Source code'], [0.42, 0.4, 4, 3, 'Engineer'], [0.92, 0.4, 5, 3, 'Reply'], [0.72, -0.22, 2, 4, 'Board']],
+      edges: [[0, 1], [1, 2], [3, 2], [4, 2], [2, 5], [5, 6], [5, 7]] },
+    fleet: { seed: 306, nodes: [[-0.92, 0.3, 4, 1, 'Sales team'], [-0.54, 0.3, 2, 1, 'Web platform'], [-0.08, 0.02, 2, 2, 'Concurrency'], [0.2, 0.4, 2, 2, 'Parallel work'], [0.2, -0.2, 3, 2, 'SQL Server'], [-0.46, -0.42, 2, 3, 'Monitoring'], [0.58, 0.14, 5, 2, 'Excel reports'], [0.5, -0.5, 1, 4, 'AI analysis'], [0.92, -0.18, 5, 4, 'Insights']],
+      edges: [[0, 1], [1, 2], [2, 3], [2, 4], [3, 6], [4, 6], [2, 5], [6, 7], [7, 8]] },
+    assistants: { seed: 307, nodes: [[-0.92, 0.26, 4, 1, 'Employees'], [-0.48, 0.26, 0, 1, 'Assistant'], [-0.04, 0.02, 1, 2, 'LLM backend'], [0.46, 0.34, 5, 2, 'Answers'], [0.1, -0.48, 4, 3, 'Support teams'], [0.9, -0.14, 4, 4, 'New colleagues']],
+      edges: [[0, 1], [1, 2], [2, 3], [2, 4], [3, 5]] },
+    sitevisit: { seed: 308, nodes: [[-0.92, 0.32, 0, 1, 'Photos'], [-0.92, -0.22, 0, 1, 'Conversation'], [-0.46, 0.05, 1, 2, 'Gemini'], [-0.02, 0.05, 3, 2, 'Facts'], [0.36, 0.4, 2, 3, 'Schema checks'], [0.42, -0.3, 2, 4, 'Rules in code'], [0.9, 0.05, 5, 4, 'Checklist']],
+      edges: [[0, 2], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]] },
+    icontact: { seed: 309, fence: 4, nodes: [[-0.92, 0.0, 0, 1, 'Webcam'], [-0.5, 0.32, 1, 1, 'MediaPipe'], [-0.12, 0.0, 2, 1, 'Eyes, gaze'], [0.24, 0.34, 1, 2, 'ONNX model'], [0.5, -0.3, 2, 3, 'Virtual camera'], [0.92, 0.12, 5, 3, 'Meeting app']],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]] },
+    turkic: { seed: 310, nodes: [[-0.92, 0.0, 2, 1, 'main'], [-0.4, 0.56, 0, 1, 'Oghur'], [-0.4, 0.28, 0, 1, 'Oghuz'], [-0.4, 0.0, 0, 1, 'Kipchak'], [-0.4, -0.28, 0, 1, 'Karluk'], [-0.4, -0.56, 0, 1, 'Siberian'], [0.16, -0.16, 2, 2, 'Merge'], [0.6, 0.2, 5, 3, 'Turkic States'], [0.92, -0.42, 3, 4, 'Historical-Date']],
+      edges: [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [3, 6], [4, 6], [2, 7], [6, 7], [7, 8]], bend: [0.06, 0.06, 0.04, 0.06, 0.06] },
+    bricktrack: { seed: 311, nodes: [[-0.92, 0.36, 0, 1, 'Instructions'], [-0.5, 0.36, 2, 1, 'OpenCV'], [-0.08, 0.36, 3, 1, 'Step images'], [-0.92, -0.3, 0, 2, 'Build photo'], [-0.08, -0.22, 1, 2, 'Vision model'], [0.42, 0.04, 5, 3, 'Current step'], [0.9, 0.04, 5, 3, 'Next pieces'], [0.42, -0.5, 3, 4, 'Labeled photos']],
+      edges: [[0, 1], [1, 2], [2, 4], [3, 4], [4, 5], [5, 6], [7, 4]] },
+    kg: { seed: 312, nodes: [[-0.92, 0.0, 0, 1, 'arXiv papers'], [-0.54, 0.0, 2, 1, 'Ingestion'], [-0.12, 0.34, 3, 1, 'Neo4j graphs'], [-0.12, -0.34, 3, 2, 'Vector search'], [0.34, 0.0, 1, 3, 'RAG layer'], [0.88, 0.0, 5, 3, 'Answers'], [0.6, -0.46, 2, 4, 'Relevance, latency']],
+      edges: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [4, 6]] }
+  };
+
+  /* The profile: the header, the first reel and the last one. */
+  var PROFILE = {
+    name: 'Berkay Özdemir',
+    handle: 'berkayozdemr',
+    title: 'AI Engineer · 7+ years',
+    bio: 'I build RAG pipelines, agentic workflows, LLM apps, MCP integrations and full-stack platforms.',
+    build: ['RAG pipelines', 'agentic workflows', 'LLM applications', 'MCP integrations', 'AI automation', 'distributed systems', 'full-stack platforms'],
+    email: 'berkayozdemir764@gmail.com',
+    links: [['GitHub', 'https://github.com/berkayozdemr'], ['LinkedIn', 'https://www.linkedin.com/in/berkayyozdemirr/']],
+    // a CV to download (leave empty for no CV button)
+    cv: ''
+  };
+
+  window.REELS_DATA = { profile: PROFILE, reels: REELS, film: FILM, pipe: PIPE };
+})();

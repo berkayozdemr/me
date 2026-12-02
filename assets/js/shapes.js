@@ -799,7 +799,7 @@
   };
 
   // A project's pipeline as a flow diagram: the second scene of every project. Built at its
-  // final size (x -1..1, y about -0.62..0.62), so film.js can put the names of the nodes next to
+  // final size (x -1..1, y about -0.62..0.62), so reels.js can put the names of the nodes next to
   // them. spec.nodes: [x, y, kind, step]. Kinds: 0 a source (a card with lines), 1 a model (an
   // orb in a ring), 2 code (a hexagon), 3 a store (a cylinder), 4 a person (head and shoulders in
   // a ring), 5 a result (a screen with bars). step: when the node lights (1 to 4).
