@@ -954,6 +954,9 @@
     if (introOn) skipIntro();
     if (Math.round(Fv) !== 0 || jump || gliding) return;
     aim = { at: DROP - CUT * GLIDE - LEAD, t: performance.now() / 1000 };
+    // (the film moves on from the title now: if the music only starts with this click, it starts
+    // at the clock, not on the title's calm bars)
+    if (fresh) { fresh = false; if (Sound.release) Sound.release(); }
     var eps = Sound.sync ? Sound.sync() : 0, t0 = performance.now();
     // (if the recording takes a moment to get ready, start it that much further in, so its peak
     // still lands on the cut)

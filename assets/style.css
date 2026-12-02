@@ -697,7 +697,7 @@ html.film.portrait.sound-wait .sound-hint { font-size: 0.6rem; }
   html.film.portrait .ch:not(.ch-case) .frame > :is(.ch-head, .ch-role, .ch-kpis) { grid-area: 1 / 1; max-width: 100%; }
   html.film.portrait .ch:not(.ch-case) :is(.ch-head, .ch-role, .ch-kpis li) { transition: filter 0.45s var(--ease); }
   html.film.portrait .ch:not(.ch-case) :is(.ch-head, .ch-role, .ch-kpis li):not(.g-cur) { filter: opacity(0); }
-  html.film.portrait .ch-title { font-size: clamp(2.2rem, 11vw, 3.3rem); margin-bottom: 0.7rem; }
+  html.film.portrait .ch-title { font-size: clamp(1.9rem, 9.6vw, 3.3rem); margin-bottom: 0.7rem; }  /* (JOBSCANNER fits on one line) */
   html.film.portrait .ch-pitch { max-width: 21em; font-size: 1.02rem; line-height: 1.5; }
   html.film.portrait .ch-role { max-width: 20em; margin: 0; padding: 0.85rem 0 0; }
   html.film.portrait .role-k { font-size: 0.68rem; margin-bottom: 0.45rem; }
