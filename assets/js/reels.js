@@ -144,7 +144,7 @@
   LIST.forEach(function (r) { r.plan = plan(r); });
 
   /* ---------- the page ---------- */
-  var feed = $('#feed'), panel = $('#panel'), profile = $('#profile'), gate = $('#gate'), toastEl = $('#toast');
+  var feed = $('#feed'), panel = $('#panel'), profile = $('#profile'), toastEl = $('#toast');
   var soundBtns = [], live = $('#live');
 
   // a caption's words (or letters), each in its own span, keeping <b>
@@ -602,6 +602,8 @@
     if (!cur || d.hidden) return;
     var r = cur, dur = r.plan.dur;
     if (playingNow()) {
+      // a view: two seconds of the reel playing (once per reel and visit)
+      if (!r.viewed && (r.watched = (r.watched || 0) + dt) >= 2) { r.viewed = true; Social.view(r.id); }
       var e = musicOn ? Sound.elapsed() : null;
       if (e != null) t = musicT0 + e; else t += dt;
       if (t >= dur) {
@@ -691,19 +693,20 @@
   }, { passive: false });
 
   /* ---------- tap, double-tap, hold, scrub ---------- */
-  var tapTimer = 0, lastTap = 0, holdTimer = 0, downAt = null;
+  var tapTimer = 0, lastTap = 0, skipTap = 0, holdTimer = 0, downAt = null;
   function onTap(r, e) {
     var now = performance.now(), rect = r.media.getBoundingClientRect();
     var x = e.clientX - rect.left, y = e.clientY - rect.top;
     if (now - lastTap < 300) {
-      clearTimeout(tapTimer); lastTap = 0;
+      clearTimeout(tapTimer); lastTap = 0; skipTap = 0;
       heartBurst(r, x, y);
       if (E) likeShock = { x: (x / rect.width * 2 - 1) * ASPECT, y: 1 - y / rect.height * 2, at: now };
       like(r, true);
       return;
     }
     lastTap = now;
-    tapTimer = setTimeout(function () { if (!started) return begin(); setPaused(!userPaused); }, 260);
+    // (a tap that only turned the sound on, or closed the name box, doesn't pause)
+    tapTimer = setTimeout(function () { if (performance.now() - skipTap < 700) { skipTap = 0; return; } setPaused(!userPaused); }, 260);
   }
   feed.addEventListener('pointerdown', function (e) {
     var tap = e.target.closest('.tap');
@@ -780,8 +783,12 @@
       $('.n', lb).textContent = short(s.likes);
       $('.act-comment .n', r.el).textContent = short(s.comments);
       $('.act-comment', r.el).setAttribute('aria-label', 'Comments (' + s.comments + ')');
-      var tile = $('.tile[data-i="' + r.i + '"] .tl-likes', profile);
-      if (tile) tile.innerHTML = ICON.heart + short(s.likes);
+      var tile = $('.tile[data-i="' + r.i + '"]', profile);
+      if (tile) {
+        var v = $('.tl-views', tile);
+        v.hidden = s.views == null;
+        if (s.views != null) { $('b', v).textContent = short(s.views); tile.setAttribute('aria-label', 'Watch ' + r.title + ', ' + s.views + (s.views === 1 ? ' view' : ' views')); }
+      }
     });
     var tl = 0, tc = 0;
     LIST.forEach(function (r) { var s = Social.stat(r.id); tl += s.likes; tc += s.comments; });
@@ -789,6 +796,7 @@
     $$('[data-stat="comments"]').forEach(function (e) { e.textContent = short(tc); });
     if (cur && (!id || id === cur.id)) $('.pn-ccount', panel).textContent = Social.stat(cur.id).comments ? '(' + Social.stat(cur.id).comments + ')' : '';
     $$('.me-name').forEach(function (e) { e.textContent = Social.me.name; });
+    paintMe();
   }
   Social.on(paint);
 
@@ -805,7 +813,7 @@
     var b = e.target.closest('button, a');
     if (!b) return;
     var r = LIST[+b.closest('.reel').getAttribute('data-i')];
-    if (b.classList.contains('act-like')) { if (!started) begin(true); like(r); }
+    if (b.classList.contains('act-like')) { if (!started) begin(); like(r); }
     else if (b.classList.contains('act-comment')) openPanel(r, 'comments');
     else if (b.classList.contains('act-share')) share(r);
     else if (b.classList.contains('act-info') || b.classList.contains('more')) openPanel(r, 'details');
@@ -892,7 +900,7 @@
   }
 
   function openPanel(r, mode) {
-    if (!started) begin(true);
+    if (!started) begin();
     if (!wide && cur !== r) activate(r);
     fillPanel(r);
     panel.setAttribute('data-mode', mode);
@@ -965,13 +973,13 @@
       b.type = 'button'; b.setAttribute('data-i', r.i);
       b.style.setProperty('--c1', r.c1); b.style.setProperty('--c2', r.c2);
       b.setAttribute('aria-label', 'Watch ' + r.title);
-      b.innerHTML = '<span class="tl-word">' + esc(r.word.join(' ')) + '</span><span class="tl-title">' + esc(r.title) + '</span><span class="tl-likes">' + ICON.heart + '0</span>';
+      b.innerHTML = '<span class="tl-word">' + esc(r.word.join(' ')) + '</span><span class="tl-title">' + esc(r.title) + '</span><span class="tl-views" hidden>' + ICON.play + '<b>0</b></span>';
       g.appendChild(b);
     });
     g.addEventListener('click', function (e) {
       var b = e.target.closest('.tile'); if (!b) return;
       closeProfile(); goTo(+b.getAttribute('data-i'));
-      if (!started) begin(true);
+      if (!started) begin();
     });
   })();
   function openProfile() { if (wide) return; html.classList.add('profile-open'); $('.pf-close', profile).focus({ preventScroll: true }); }
@@ -983,55 +991,95 @@
   $('.nav-next').addEventListener('click', function () { step(1); });
 
   /* ---------- sound ---------- */
+  // Browsers play sound only after the visitor's first tap, click or key press. Until then the
+  // reel plays silently, the sound button shows "off" and a small hint offers the sound.
+  var hint = $('.unmute');
+  hint.innerHTML = ICON.off + '<span>Tap for sound</span>';
   function paintSound() {
+    var on = started && !Sound.muted;
     soundBtns.forEach(function (b) {
-      b.innerHTML = Sound.muted ? ICON.off : ICON.on;
-      b.setAttribute('aria-label', Sound.muted ? 'Sound off. Turn it on' : 'Sound on. Turn it off');
-      b.setAttribute('aria-pressed', Sound.muted ? 'false' : 'true');
+      b.innerHTML = on ? ICON.on : ICON.off;
+      b.setAttribute('aria-label', on ? 'Sound on. Turn it off' : 'Sound off. Turn it on');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    hint.hidden = started || Sound.muted || !Sound.supported;
+  }
+  function soundOn() {
+    Sound.unlock();
+    if (Sound.muted) Sound.setMuted(false);
+    if (started) { paintSound(); startMusic(); } else begin();
   }
   soundBtns = $$('.sound');
   soundBtns.forEach(function (b) {
     b.addEventListener('click', function () {
-      Sound.unlock(); Sound.setMuted(!Sound.muted); paintSound();
-      if (!Sound.muted) startMusic();
-      if (!started) begin(true);
+      if (!started || Sound.muted) { soundOn(); return; }
+      Sound.setMuted(true); paintSound(); stopMusic();
     });
   });
-  paintSound();
+  hint.addEventListener('click', soundOn);
 
-  /* ---------- the welcome card ---------- */
-  function begin(keepGate) {
-    if (started) return;
-    started = true;
+  function begin() {
     Sound.unlock();
-    html.classList.remove('gated');
-    gate.hidden = true;
-    if (!keepGate) feed.focus({ preventScroll: true });
+    if (!started) { started = true; paintSound(); }
     startMusic();
   }
-  (function welcome() {
-    var me = Social.me, back = me.visits > 1;
-    $('.g-title', gate).textContent = back ? 'Welcome back' : 'Welcome';
-    $('.g-name', gate).textContent = me.name;
-    $('.g-guest', gate).hidden = !me.guest;
-    var form2 = $('.g-form', gate), inp = $('input', form2);
-    inp.value = me.guest ? '' : me.name;
-    form2.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var v = inp.value.trim();
-      if (v && v !== me.name && !Social.setName(v)) { toast('Please use at least 2 characters.'); return; }
-      begin();
-    });
-    $('.g-skip', gate).addEventListener('click', function () { begin(); });
-  })();
+  // the first tap, click or key press anywhere turns the sound on (and if the browser didn't
+  // allow it then, the next one tries again)
+  function wake(e) {
+    if (started && (Sound.unlocked || Sound.muted || !Sound.supported)) return;
+    var x = e.target && e.target.closest ? e.target : null;
+    if (x && x.closest('.sound, .unmute')) return;
+    if (!started && x && x.closest('.tap')) skipTap = performance.now();
+    begin();
+  }
+  ['pointerup', 'touchend', 'keydown'].forEach(function (k) { d.addEventListener(k, wake, true); });
+  paintSound();
+
+  /* ---------- your name (optional, from the button at the top) ---------- */
+  var meBtn = $('.me-btn'), mePop = $('#me-pop'), meIn = $('#me-input');
+  function paintMe() {
+    var me = Social.me;
+    $('.me-label', meBtn).textContent = me.guest ? 'Your name' : me.name;
+    $('.me-ini', meBtn).textContent = me.guest ? '' : initials(me.name);
+    meBtn.style.setProperty('--h', hue(me.name));
+    meBtn.classList.toggle('set', !me.guest);
+    meBtn.setAttribute('aria-label', me.guest ? 'Add your name (optional)' : 'Your name: ' + me.name + '. Change it');
+    $('.me-note', mePop).hidden = !me.guest;
+    $('.me-now', mePop).textContent = me.name;
+    $('.me-guest', mePop).hidden = me.guest;
+  }
+  function openMe() {
+    mePop.hidden = false; meBtn.setAttribute('aria-expanded', 'true');
+    meIn.value = Social.me.guest ? '' : Social.me.name;
+    meIn.focus({ preventScroll: true });
+  }
+  function closeMe(back) {
+    if (mePop.hidden) return;
+    mePop.hidden = true; meBtn.setAttribute('aria-expanded', 'false');
+    if (back) meBtn.focus({ preventScroll: true });
+  }
+  meBtn.addEventListener('click', function () { if (mePop.hidden) openMe(); else closeMe(); });
+  mePop.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = meIn.value.trim();
+    if (!v || v === Social.me.name) { closeMe(true); return; }
+    if (!Social.setName(v)) { toast('Please use at least 2 characters.'); return; }
+    closeMe(true); toast('Hi ' + Social.me.name + '! Your comments show this name.');
+  });
+  $('.me-guest', mePop).addEventListener('click', function () { Social.newGuest(); closeMe(true); toast('You are ' + Social.me.name + ' now'); });
+  mePop.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); closeMe(true); } });
+  // a tap outside closes it (and only closes it)
+  d.addEventListener('pointerdown', function (e) {
+    if (mePop.hidden || e.target.closest('#me-pop, .me-btn')) return;
+    closeMe();
+    if (e.target.closest('.tap')) skipTap = performance.now();
+  }, true);
 
   /* ---------- keys ---------- */
   d.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) { if (e.key === 'Escape') e.target.blur(); return; }
-    if (!started) { if (e.key === 'Escape') begin(); return; }
     var k = e.key;
     if (k === 'Escape') { closePanel(); closeProfile(); return; }
     if (k === 'ArrowDown' || k === 'PageDown' || k === 'j' || k === 'J') { e.preventDefault(); step(1); }
@@ -1067,8 +1115,6 @@
   function boot() {
     startEngine();
     var first = fromHash(location.hash) || LIST[0];
-    html.classList.add('gated');
-    gate.hidden = false;
     feed.scrollTop = first.el.offsetTop;
     booted = true;
     activate(first);

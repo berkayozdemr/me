@@ -49,7 +49,11 @@
     unlock: function () {
       if (!AC) return;
       if (!ctx) build();
-      if (ctx.state !== 'running') ctx.resume();
+      if (ctx.state !== 'running') {
+        var p = ctx.resume();
+        // (music asked for before the browser allowed sound starts as soon as it does)
+        if (p && p.then) p.then(function () { if (want && buf.score && !node) API.play(want.pos + (performance.now() - want.at) / 1000); }, function () { /* not allowed yet */ });
+      }
       fetchAll();
     },
     setMuted: function (m) {
