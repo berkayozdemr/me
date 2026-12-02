@@ -1,11 +1,13 @@
-/* social.js: who is watching, likes and comments.
+/* social.js: who is watching, views, likes and comments.
 
    Every visitor gets a guest name on their first visit ("Curious Falcon 42") and an id, both
    kept in their browser; they can change the name to their real one at any time.
 
-   Likes and comments go to Supabase through the functions in supabase/setup.sql, which check
-   everything (known reel, length, no links, a word list, rate limits). Without a key in
-   config.js, they stay in this browser only. The owner (?owner=<key> once) can delete any
+   Views, likes and comments go to Supabase through the functions in supabase/setup.sql, which
+   check everything (known reel, length, no links, a word list, rate limits). Without a key in
+   config.js, they stay in this browser only. A view is two seconds of a reel playing; the same
+   visitor watching the same reel again within 30 minutes counts once, and automated browsers
+   (navigator.webdriver, ?debug) don't count. The owner (?owner=<key> once) can delete any
    comment and gets an "Author" badge. */
 (function () {
   'use strict';
@@ -49,7 +51,9 @@
 
   var stats = {}, listeners = [];
   function emit(reel) { listeners.forEach(function (fn) { fn(reel); }); }
-  function stat(reel) { return stats[reel] || (stats[reel] = { likes: 0, comments: 0, liked: false }); }
+  // (views stay null until the server says how many, so nothing is shown before that)
+  function stat(reel) { return stats[reel] || (stats[reel] = { likes: 0, comments: 0, liked: false, views: null }); }
+  var countViews = !W.navigator.webdriver && !/[?&]debug\b/.test(location.search), viewed = {};
 
   function rpc(fn, args) {
     var h = { 'Content-Type': 'application/json', apikey: KEY };
@@ -71,6 +75,7 @@
 
   // this browser only (no key)
   var local = load('reels.local', { likes: {}, comments: {}, next: 1 });
+  local.views = local.views || {}; local.seen = local.seen || {};
   function saveLocal() { save('reels.local', local); }
 
   var API = {
@@ -92,13 +97,32 @@
       if (!remote) {
         Object.keys(local.likes).forEach(function (r) { var s = stat(r); s.liked = !!local.likes[r]; s.likes = s.liked ? 1 : 0; });
         Object.keys(local.comments).forEach(function (r) { stat(r).comments = local.comments[r].length; });
+        Object.keys(local.views).forEach(function (r) { stat(r).views = local.views[r]; });
         emit(null);
         return Promise.resolve();
       }
       return rpc('reel_stats', { p_visitor: me.id }).then(function (rows) {
-        (rows || []).forEach(function (x) { var s = stat(x.reel); s.likes = +x.likes; s.comments = +x.comments; s.liked = !!x.liked; });
+        (rows || []).forEach(function (x) {
+          var s = stat(x.reel); s.likes = +x.likes; s.comments = +x.comments; s.liked = !!x.liked;
+          if (x.views != null) s.views = Math.max(+x.views, s.views || 0);
+        });
         emit(null);
       });
+    },
+    // a view (once per reel and visit)
+    view: function (reel) {
+      if (!countViews || viewed[reel]) return;
+      viewed[reel] = true;
+      var s = stat(reel);
+      if (!remote) {
+        if (!(Date.now() - (local.seen[reel] || 0) < 30 * 60e3)) local.views[reel] = (local.views[reel] || 0) + 1;
+        local.seen[reel] = Date.now(); saveLocal();
+        s.views = local.views[reel]; emit(reel);
+        return;
+      }
+      rpc('add_view', { p_reel: reel, p_visitor: me.id }).then(function (n) {
+        if (typeof n === 'number') { s.views = n; emit(reel); }
+      }, function () { /* (not set up yet, or offline: the count just isn't shown) */ });
     },
     // like or unlike (the count changes at once, and goes back if the server says no)
     like: function (reel, on) {
