@@ -10,9 +10,11 @@
    Each project: its shape lands on a beat and its tech stack forms an orbit around it. Then
    "Built with:" and the stack's names come at you one per beat, big, in the middle of the screen
    (the spotlight). Then a line of light sweeps across, and the particles redraw themselves as
-   the project's pipeline on the other side: its steps light up one by one, one keyword and one
-   short sentence at a time, while light runs along the links. Every project is 32 beats (eight
-   bars) of the score, so each one gets a section of the music.
+   the project's pipeline, in the same place: its steps light up one by one, one keyword and one
+   short sentence at a time, under the part that lights, while light runs along the links. The
+   picture stays in the middle of the screen and the text comes in round it, so the eye never has
+   to leave the middle. Every project is 32 beats (eight bars) of the score, so each one gets a
+   section of the music.
 
    The music starts as soon as the page opens where the browser allows it, and otherwise on the
    first click, tap or key press anywhere (see audio.js).
@@ -103,16 +105,20 @@
   };
   var PIPE_AT = 15, pipeIds = Object.keys(PIPE);
   pipeIds.forEach(function (id, j) { if (FILM[id]) FILM[id].pipe = PIPE_AT + j; });
-  // A case study is filmed as its project's pipeline, on the other side of the screen, facing
-  // the camera, in the project's colours the other way round. The particles glide over from the
-  // project's shape into the diagram.
+  // A case study is filmed as its project's pipeline, where the project's shape was, facing the
+  // camera, in the project's colours the other way round. The particles glide from the shape
+  // into the diagram.
+  // (landscape: a project's shape and its pipeline sit in the middle of the screen, the text
+  // round them; on a phone the shape is on top and the text under it. The pipeline's height and
+  // centre are set by caseRegion, from the room the text over and under it leaves.)
+  var PROJ_R = [0, 0.16, 0.36, 0.44], CASE_R = [0, 0.24, 0.62, 0.43];
   function caseFilm(f) {
     var o = {};
     for (var key in f) o[key] = f[key];
     o.style = 5; o.hold = 0;
     o.shape = f.pipe; o.yaw = 0.14; o.pitch = 0.06; o.roll = 0; o.spin = 0; o.sway = 0.05; o.drag = 0.2; o.gain = 1;
     o.fit = [1.02, 1.02];
-    o.region = [-0.43, 0.01, 0.47, 0.72]; o.regionP = [0, 0.33, 0.94, 0.3];
+    o.region = CASE_R; o.regionP = [0, 0.33, 0.94, 0.3];
     return o;
   }
   var num = 0;
@@ -131,9 +137,8 @@
   });
   var n = CH.length;
   var byId = {};
-  // side: where the shape sits (1 right, -1 left); the text takes the other half. Projects have
-  // their text on the left, case studies on the right.
-  CH.forEach(function (c) { byId[c.id] = c; c.el.setAttribute('data-text', c.side > 0 ? 'left' : 'right'); });
+  // (side: which way the camera leans on the way in)
+  CH.forEach(function (c) { byId[c.id] = c; });
   CH.forEach(function (c, i) {
     if (!c.isCase || !CH[i - 1]) return;
     c.proj = CH[i - 1]; CH[i - 1].caseCh = c;
@@ -274,6 +279,28 @@
   if (!E) { liteMode(); return; }
   html.classList.add('film');
 
+  /* ---------- a project's text, round its shape ---------- */
+  // The shape is in the middle of the screen. Its name and its sentence go under it (.ch-head);
+  // my role and the figures become notes in the corners round it (.ann: upper left, upper right,
+  // lower right, lower left), each with a line to the shape. Once the project has landed they
+  // come in one per beat (see buildTimelines and revealFrame).
+  var SLOTS = ['ul', 'ur', 'lr', 'll'];
+  CH.forEach(function (c) {
+    if (c.isCase || !c.caseCh) return;
+    var fr = c.frame, parts = ['.ch-n', '.ch-ctx', '.ch-title', '.ch-pitch'].map(function (q) { return fr.querySelector(q); }).filter(Boolean);
+    if (!parts.length) return;
+    var head = d.createElement('div');
+    head.className = 'ch-head';
+    fr.insertBefore(head, parts[0]);
+    parts.forEach(function (el) { head.appendChild(el); });
+    var anns = [].slice.call(fr.querySelectorAll('.ch-role, .ch-kpis li'));
+    anns.forEach(function (a, j) {
+      a.classList.add('ann'); a.setAttribute('data-slot', SLOTS[j % SLOTS.length]);
+      var ln = d.createElement('i'); ln.className = 'ann-line'; ln.setAttribute('aria-hidden', 'true'); a.appendChild(ln);
+    });
+    c.head = head; c.anns = anns;
+  });
+
   /* ---------- shapes ---------- */
   var FONT = "900 {px} Archivo, 'Arial Black', 'Helvetica Neue', Arial, sans-serif";
   var PORTRAIT = W.innerWidth / W.innerHeight < 0.95;
@@ -296,13 +323,18 @@
   ];
   // the pipelines, from layer PIPE_AT on
   pipeIds.forEach(function (id) { GEN.push(function (N) { return Shapes.pipe(N, PIPE[id]); }); });
-  var ready = [], boxes = [], namePortrait = PORTRAIT;
+  var ready = [], boxes = [], pts = [], namePortrait = PORTRAIT;
   function ensure(i) {
     if (ready[i]) return;
     var s = GEN[i](E.N);
     boxes[i] = s.box; E.setShape(i, s); ready[i] = true;
+    // a few thousand of its points, to work out how far it reaches on screen (shapeExt)
+    // (only the points that make the shape itself: not its trails, dust or sparks)
+    var P = s.pos, C = s.core, step = Math.max(1, Math.floor(P.length / 4 / 3000)), q = [];
+    for (var j = 0; j < P.length / 4; j += step) if (!C || C[j]) q.push(P[j * 4], P[j * 4 + 1], P[j * 4 + 2]);
+    pts[i] = q;
     if (i === 1) namePortrait = PORTRAIT;
-    CH.forEach(function (c) { if (c.film.shape === i) { c.expo = null; shapeVars(c); measureOrbit(c); } });
+    CH.forEach(function (c) { if (c.film.shape === i) { c.expo = null; shapeVars(c); measureOrbit(c); annVars(c); caseVars(c); } });
   }
   E.onRestore = function () { ready = []; };
   // Build the rest in the background, one per frame, nearest chapter first.
@@ -363,9 +395,11 @@
     o.el.style.display = shown; o.el.style.visibility = '';
     measureSpot(c);
   }
+  // (where the text starts, on a phone: the ring keeps above it; and the frame's left and right,
+  // for the light's wipe)
   function measureEdge(c) {
     var fr = c.frame.getBoundingClientRect(), first = c.frame.querySelector('.ch-n, .cs-k') || c.frame.firstElementChild;
-    c.edge = PORTRAIT ? fr.top + (first ? first.offsetTop : 0) : c.side > 0 ? fr.right : fr.left;
+    c.edge = fr.top + (first ? first.offsetTop : 0);
     c.fl = fr.left; c.fR = fr.right;
   }
   function measureOrbits() { CH.forEach(function (c) { measureOrbit(c, true); }); }
@@ -411,13 +445,47 @@
     PORTRAIT = VW / VH < 0.95;
     html.classList.toggle('portrait', PORTRAIT);
     HH = CAM_D * Math.tan(FOV / 2); HW = HH * ASPECT;
+    projRegion(); caseRegion();
     var y = W.scrollY;
     tops = sections.map(function (s) { return s.getBoundingClientRect().top + y; });
     if (wasPortrait !== PORTRAIT && ready[1]) { ready[1] = false; ensure(1); }
     CH.forEach(function (c) { c.expo = null; shapeVars(c); if (c.pn) c.pn.forEach(function (L) { L.w = 0; }); });
     measureOrbits();
+    CH.forEach(annVars);
+    CH.forEach(caseVars);
     titleWord.measure();
     if (typeof placeHint === 'function') placeHint();
+  }
+  // A project's shape (landscape) sits in the middle, a little high, with room under it for its
+  // name and its sentence (the tallest of any project's); on a short screen it moves up, under the
+  // top bar, and gets smaller.
+  function projRegion() {
+    if (PORTRAIT) return;
+    var hh = 0;
+    CH.forEach(function (c) { if (c.head) hh = Math.max(hh, c.head.offsetHeight); });
+    if (!hh) return;
+    var bot = 16 + hh + clamp(CHh * 0.034, 14, 36), half = Math.min(0.44 * CHh / 2, (CHh - 60 - bot) / 2);
+    var cy = Math.min(0.42 * CHh, CHh - bot - half);
+    PROJ_R[1] = 1 - cy / (CHh / 2); PROJ_R[3] = Math.max(0.2, half / (CHh / 2));
+  }
+  // A pipeline (landscape) gets the height left between its header, under the top bar, and what
+  // goes under it: its names, the step's words and the link (as tall as the page makes them, the
+  // tallest of any case study, so every pipeline is drawn the same size).
+  function caseRegion() {
+    if (PORTRAIT) return;
+    var hh = 0, oh = 0, ah = 0, kh = 0;
+    CH.forEach(function (c) {
+      if (!c.isCase || !c.ol) return;
+      var h = c.frame.querySelector('.cs-head'), a = c.frame.querySelector('.cs-cta'), k = c.frame.querySelector('.cs-kpis');
+      hh = Math.max(hh, h ? h.offsetHeight : 0); oh = Math.max(oh, c.ol.offsetHeight);
+      ah = Math.max(ah, a ? a.offsetHeight : 0); kh = Math.max(kh, k ? k.offsetHeight : 0);
+    });
+    if (!oh) return;
+    // (with reduced motion the figures go in a row over the link)
+    var top = 64 + hh + clamp(CHh * 0.022, 10, 24), bot = 20 + ah + 26 + (REDUCE ? kh + 14 : 0) + oh + clamp(CHh * 0.026, 14, 30) + 34;
+    var half = Math.max(0.16 * CHh, (CHh - top - bot) / 2);
+    CASE_R[1] = 1 - (top + half) / (CHh / 2);
+    CASE_R[3] = Math.min(0.5, half / (CHh / 2));
   }
   // Tell the CSS where a chapter's shape is on screen, so the text can sit around it.
   function shapeVars(c) {
@@ -427,11 +495,57 @@
     c.frame.style.setProperty('--shape-top', (cy - hh).toFixed(1) + 'px');
     c.frame.style.setProperty('--shape-bottom', (cy + hh).toFixed(1) + 'px');
   }
+  // How far a chapter's shape reaches on screen from its centre (px: left, right, up, down), at
+  // rest: its points turned the way the chapter shows them (all the way round if it spins, both
+  // ways if it sways) and seen from the camera. The text round it keeps clear of that.
+  var YAWS8 = [0, 0.785, 1.571, 2.356, 3.142, 3.927, 4.712, 5.498];
+  function shapeExt(c) {
+    var f = c.film, P = pts[f.shape];
+    if (!P || !HH) return null;
+    var r = region(c), s = fitScale(c, r), X0 = r[0] * HW, Y0 = r[1] * HH, tn = Math.tan(FOV / 2);
+    var yaws = f.spin ? YAWS8 : f.sway ? [-f.sway, 0, f.sway] : [0];
+    var pc = Math.cos(f.pitch || 0), ps = Math.sin(f.pitch || 0), rc = Math.cos(f.roll || 0), rs = Math.sin(f.roll || 0);
+    var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (var a = 0; a < yaws.length; a++) {
+      var yw = yaws[a] + (f.yaw || 0), yc = Math.cos(yw), ys = Math.sin(yw);
+      for (var j = 0; j < P.length; j += 3) {
+        var x = P[j], y = P[j + 1], z = P[j + 2];
+        var xa = yc * x + ys * z, za = -ys * x + yc * z;          // turn (yaw)
+        var xb = rc * xa - rs * y, yb = rs * xa + rc * y;        // roll
+        var yd = pc * yb - ps * za, zd = ps * yb + pc * za;      // tilt (pitch)
+        var k = 1 / ((CAM_D - zd * s) * tn);
+        var sx = (X0 + xb * s) * k / ASPECT, sy = (Y0 + yd * s) * k;
+        if (sx < x0) x0 = sx; if (sx > x1) x1 = sx; if (sy < y0) y0 = sy; if (sy > y1) y1 = sy;
+      }
+    }
+    var cx = (r[0] + 1) * CW / 2, cy = (1 - r[1]) * CHh / 2;
+    return { cx: cx, cy: cy, l: cx - (x0 + 1) * CW / 2, r: (x1 + 1) * CW / 2 - cx, t: cy - (1 - y1) * CHh / 2, b: (1 - y0) * CHh / 2 - cy };
+  }
+  // Where the notes round a project's shape go (landscape): beside the shape, above and below the
+  // band the ring's names pass through, so they never cross.
+  var gN = {};
+  function annVars(c) {
+    var sh = c.film.shape;
+    if (!c.anns || !ready[sh] || !HH) return;
+    var e = shapeExt(c), r = region(c), s = fitScale(c, r), hw = boxes[sh][0] * s / HW * CW / 2;
+    if (!e) return;
+    var gap = clamp(CW * 0.036, 28, 60), band = 0, o = c.orbit, side = Math.max(e.l, e.r);
+    if (o && o.maxW && !PORTRAIT) {
+      ringSize(c, o, e.cx, e.cy, hw, gN);
+      var dx = Math.max(0, side + gap - o.maxW * 0.5);
+      if (dx < gN.rx) band = gN.ry * Math.sqrt(1 - dx * dx / (gN.rx * gN.rx)) + o.maxH * 0.5 + 10;
+    }
+    var st = c.frame.style;
+    st.setProperty('--cx', e.cx.toFixed(1) + 'px'); st.setProperty('--cy', e.cy.toFixed(1) + 'px');
+    st.setProperty('--hw', (side + gap).toFixed(1) + 'px'); st.setProperty('--gap', gap.toFixed(1) + 'px');
+    st.setProperty('--band', Math.max(band, 16).toFixed(1) + 'px');
+    st.setProperty('--sb', (e.cy + e.b).toFixed(1) + 'px');
+  }
   measure();
   function region(ch) {
     var f = ch.film;
     if (PORTRAIT) return f.regionP || [0, 0.42, 0.8, 0.34];
-    return f.region || [ch.side * 0.45, 0.02, 0.4, 0.62];
+    return f.region || PROJ_R;
   }
   function fitScale(ch, r) {
     var f = ch.film, box = boxes[f.shape] || [1, 1], fit = f.fit || [1, 1];
@@ -494,13 +608,61 @@
   // A case study comes in behind the light: everything slides along with it (left to right) and
   // comes into focus; the steps inside change by themselves (caseFrame). It leaves like a project.
   function caseTimeline(ch, tl) {
-    var fr = ch.frame, all = ['.cs-k', '.cs-flow', '.cs-steps', '.cs-kpis', '.cs-cta'].map(function (q) { return fr.querySelector(q); }).filter(Boolean);
+    var fr = ch.frame, all = ['.cs-k', '.cs-flow', '.cs-pin', '.cs-steps', '.cs-kpis', '.cs-cta'].map(function (q) { return fr.querySelector(q); }).filter(Boolean);
     tl.fromTo(all, { opacity: 0, x: -40, filter: 'blur(6px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.16, stagger: 0.03, ease: 'power3.out' }, 0.06);
     tl.to(all, { opacity: 0, y: -22, duration: 0.13, stagger: 0.018, ease: 'power2.in' }, 0.56);
+  }
+  // A project's text, by the beat once its shape has landed: the name under the shape (its
+  // letters flip up), its sentence line by line, then the notes round the shape, one per beat:
+  // a line draws out from the shape and the note comes in along it (a figure counts up).
+  function reveal(ch) {
+    var fr = ch.frame, tl = gsap.timeline({ paused: true });
+    var lead = [fr.querySelector('.ch-n'), fr.querySelector('.ch-ctx')].filter(Boolean);
+    var title = fr.querySelector('.ch-title'), pitch = fr.querySelector('.ch-pitch');
+    tl.fromTo(lead, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, ease: 'power3.out' }, 0);
+    if (title) {
+      var st = W.SplitText.create(title, { type: 'words,chars', charsClass: 'char' }); splits.push(st);
+      gsap.set(title, { perspective: 600 });
+      tl.fromTo(st.chars, { opacity: 0, yPercent: 115, rotateX: -85 }, { opacity: 1, yPercent: 0, rotateX: 0, duration: 0.7, stagger: { amount: 0.28 }, ease: 'power4.out' }, 0.04);
+    }
+    if (pitch) {
+      var sp = W.SplitText.create(pitch, { type: 'lines', mask: 'lines', linesClass: 'line' }); splits.push(sp);
+      tl.fromTo(sp.lines, { yPercent: 105 }, { yPercent: 0, duration: 0.6, stagger: 0.09, ease: 'power3.out' }, BEAT);
+    }
+    // (on a phone the notes are under the name, one after another: they rise into place)
+    (ch.anns || []).forEach(function (a, j) {
+      var at = BEAT * (j ? 2 + j * 0.5 : 2), dir = /l$/.test(a.getAttribute('data-slot')) ? 1 : -1, ln = a.querySelector('.ann-line');
+      var dx = PORTRAIT ? 0 : 1, dy = PORTRAIT ? 1 : 0;
+      if (ln) tl.fromTo(ln, { scaleX: 0 }, { scaleX: 1, duration: 0.34, ease: 'power3.out' }, at);
+      if (a.classList.contains('ch-role')) {
+        var rk = a.querySelector('.role-k'), rt = a.querySelector('.role-t');
+        var sr = W.SplitText.create(rt, { type: 'words', wordsClass: 'w' }); splits.push(sr);
+        tl.fromTo(a, { '--bar': 0 }, { '--bar': 1, duration: 0.45, ease: 'power3.out' }, at + 0.1);
+        tl.fromTo(rk, { opacity: 0, x: 16 * dir * dx, y: 8 * dy }, { opacity: 1, x: 0, y: 0, duration: 0.45, ease: 'power3.out' }, at + 0.12);
+        tl.fromTo(sr.words, { opacity: 0, y: 9, filter: 'blur(5px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.4, stagger: { amount: 0.4 }, ease: 'power2.out' }, at + 0.2);
+      } else {
+        var body = [].slice.call(a.children).filter(function (el) { return el !== ln; });
+        tl.fromTo(body, { opacity: 0, x: 22 * dir * dx, y: 12 * dy, filter: 'blur(6px)' }, { opacity: 1, x: 0, y: 0, filter: 'blur(0px)', duration: 0.5, stagger: 0.08, ease: 'power3.out' }, at + 0.12);
+        var num = a.querySelector('[data-count]');
+        if (num) count(num, tl, at + 0.12, 0.75);
+      }
+    });
+    return tl;
+  }
+  // Each frame: how far each project's text has come in (the time since its shape landed; the
+  // orbit starts on that beat).
+  function revealFrame(now) {
+    for (var i = 0; i < n; i++) {
+      var c = CH[i];
+      if (!c.rv) continue;
+      var o = c.orbit, t = clamp(o && o.t0 >= 0 ? now - o.t0 : 0, 0, c.rv.duration());
+      if (t !== c.rvT) { c.rvT = t; c.rv.time(t); }
+    }
   }
   function buildTimelines() {
     splits.forEach(function (s) { s.revert(); }); splits = [];
     TL.forEach(function (t) { t.kill(); });
+    CH.forEach(function (c) { if (c.rv) { c.rv.kill(); c.rv = null; c.rvT = -1; } });
     TL = CH.map(function (ch) {
       var fr = ch.frame, tl = gsap.timeline({ paused: true });
       var title = fr.querySelector('.ch-title, .end-title'), pitch = fr.querySelector('.ch-pitch, .end-line'), big = fr.querySelector('.ch-big');
@@ -513,7 +675,15 @@
         tl.fromTo(all, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' }, 0.2);
         tl.to(all, { opacity: 0, duration: 0.2, ease: 'none' }, 0.6);
       } else if (ch.isCase) caseTimeline(ch, tl);
-      else {
+      else if (ch.head) {
+        // A project: the scroll only brings its text in and out as a whole (for the turn to its
+        // pipeline, a drift into the light, which wipes it away); what is in it comes by the beat
+        // once the shape has landed (ch.rv, run by revealFrame).
+        var outer = [ch.head, fr.querySelector('.ch-role'), fr.querySelector('.ch-kpis')].filter(Boolean);
+        tl.fromTo(outer, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'none' }, 0.32);
+        tl.to(outer, { x: -26, duration: 0.34, ease: 'power1.in' }, 0.64);
+        ch.rv = reveal(ch);
+      } else {
         tl.fromTo(others, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.16, stagger: 0.028, ease: 'power3.out' }, 0.14);
         if (!turn) tl.to(others, { opacity: 0, y: -22, duration: 0.13, stagger: 0.018, ease: 'power2.in' }, 0.56);
         if (title) {
@@ -548,7 +718,7 @@
         if (idText) tl.fromTo(idText, { letterSpacing: '0.75em', opacity: 0 }, { letterSpacing: '0.24em', opacity: 1, duration: 0.26, ease: 'power3.out' }, 0.15);
       }
       // the numbers count up, and land before the chapter comes to rest (progress 0.5)
-      [].forEach.call(fr.querySelectorAll('[data-count]'), function (el, j) { count(el, tl, 0.26 + j * 0.03, 0.16); });
+      if (!ch.rv) [].forEach.call(fr.querySelectorAll('[data-count]'), function (el, j) { count(el, tl, 0.26 + j * 0.03, 0.16); });
       tl.set({}, {}, 1);
       tl.progress(0);
       ch.p = -1;
@@ -906,24 +1076,27 @@
     L.el.classList.remove('lit'); void L.el.offsetWidth; L.el.classList.add('lit');
     if (Sound.on && !gliding && !jump) Sound.tick({ gain: 0.12, rate: 0.9 + j * 0.07 });
   }
-  // Where a chapter's shape is on screen and how big a ring fits around it, clear of the text.
+  // Where a chapter's shape is on screen and how big a ring fits around it (on a phone, clear
+  // of the text under it).
   var gA = {};
-  function ringGeom(ch, o, out) {
-    var f = ch.film, r = region(ch), s = fitScale(ch, r), box = boxes[f.shape] || [1, 1], shape = f.orbit || [1.12, 0.28];
-    op[0] = r[0] * HW; op[1] = r[1] * HH; op[2] = 0; px(E.project(op, oc));
-    op[0] += box[0] * s; px(E.project(op, oe));
-    var cx = oc[0], cy = oc[1], half = Math.abs(oe[0] - cx), lw = o.maxW * 0.5;
+  function ringSize(ch, o, cx, cy, half, out) {
+    var shape = ch.film.orbit || [1.12, 0.28], lw = o.maxW * 0.5;
     var rx = Math.max(half * shape[0], Math.min(CW * 0.17, 250)), ry;
     if (PORTRAIT) {
       rx = Math.min(rx, CW * 0.5 - lw - 8);
       ry = Math.min(rx * 0.62, Math.max(24, ch.edge - cy - o.maxH - 6));
     } else {
-      var room = ch.side > 0 ? cx - ch.edge : ch.edge - cx, far = ch.side > 0 ? CW - cx : cx;
-      rx = Math.min(rx, room - lw - 22, far - lw - 14);
+      rx = Math.min(rx, CW * 0.5 - lw - 18);
       ry = rx * shape[1];
     }
     out.cx = cx; out.cy = cy; out.rx = Math.max(rx, 40); out.ry = ry;
     return out;
+  }
+  function ringGeom(ch, o, out) {
+    var f = ch.film, r = region(ch), s = fitScale(ch, r), box = boxes[f.shape] || [1, 1];
+    op[0] = r[0] * HW; op[1] = r[1] * HH; op[2] = 0; px(E.project(op, oc));
+    op[0] += box[0] * s; px(E.project(op, oe));
+    return ringSize(ch, o, oc[0], oc[1], Math.abs(oe[0] - oc[0]), out);
   }
   function orbitFrame(t, now) {
     for (var i = 0; i < n; i++) {
@@ -1108,6 +1281,17 @@
       return b;
     });
     c.ol.parentNode.insertBefore(flow, c.ol);
+    // (landscape: the header over the pipeline; the step's words under the part of it that
+    // lights, with a pin up to it: see caseVars)
+    var k = fr.querySelector('.cs-k'), head = d.createElement('div');
+    head.className = 'cs-head';
+    fr.insertBefore(head, k || flow);
+    if (k) head.appendChild(k);
+    var sum = fr.querySelector('.cs-title');
+    if (sum) head.appendChild(sum);
+    head.appendChild(flow);
+    c.pin = d.createElement('i'); c.pin.className = 'cs-pin'; c.pin.setAttribute('aria-hidden', 'true');
+    fr.appendChild(c.pin);
     // each step: its number, and its sentence word by word (a number, marked <strong> in the
     // page, stays one piece and stands out)
     c.lis.forEach(function (li, j) {
@@ -1136,8 +1320,67 @@
   }
   function showStep(c, act, done) {
     c.lis.forEach(function (li, j) { li.classList.toggle('on', j === act); li.classList.toggle('past', j !== act && (j < act || done)); });
+    placeStep(c, act);
     c.flowB.forEach(function (b, j) { b.classList.toggle('on', j === act && !done); b.classList.toggle('past', j < act || done); });
     c.frame.classList.toggle('fin', act === c.cnt - 1 || done);
+  }
+  // A case study (landscape): where its pipeline reaches on screen (the header goes over it, the
+  // step's words under it), and where each step's nodes are across the screen: the words come in
+  // under them (kept on screen), and a pin points up at them. The figures, which come with the
+  // last step, go on the other side of its words.
+  var gP = [0, 0], gR = d.createRange();
+  function projRest(c, x, y, out) {
+    var f = c.film, r = region(c), s = fitScale(c, r), tn = Math.tan(FOV / 2);
+    var yc = Math.cos(f.yaw || 0), ys = Math.sin(f.yaw || 0), pc = Math.cos(f.pitch || 0), ps = Math.sin(f.pitch || 0);
+    var xa = yc * x, za = -ys * x, yd = pc * y - ps * za, zd = ps * y + pc * za, k = 1 / ((CAM_D - zd * s) * tn);
+    out[0] = ((r[0] * HW + xa * s) * k / ASPECT + 1) * CW / 2;
+    out[1] = (1 - (r[1] * HH + yd * s) * k) * CHh / 2;
+    return out;
+  }
+  function caseVars(c) {
+    var spec = c.proj && PIPE[c.proj.id];
+    if (!spec || !c.ol || !ready[c.film.shape] || !HH) return;
+    var e = shapeExt(c);
+    if (!e) return;
+    var st = c.frame.style, cw = c.ol.offsetWidth || 440, m = 24;
+    // (the bottom: under the lowest node's name too)
+    var lb = e.cy + e.b;
+    for (var i = 0; i < spec.nodes.length; i++) {
+      var nd = spec.nodes[i];
+      projRest(c, nd[0], nd[1] - (nd[2] === 1 ? 0.105 : 0.082) * 1.5, gP);
+      lb = Math.max(lb, gP[1] + 21);
+    }
+    st.setProperty('--pt', (e.cy - e.t).toFixed(1) + 'px');
+    st.setProperty('--pb', (lb + 10).toFixed(1) + 'px');
+    c.ax = []; c.nx = [];
+    for (var k = 1; k <= c.cnt; k++) {
+      var lo = 1e9, hi = -1e9;
+      for (var j = 0; j < spec.nodes.length; j++) {
+        if (spec.nodes[j][3] !== k) continue;
+        projRest(c, spec.nodes[j][0], spec.nodes[j][1], gP);
+        lo = Math.min(lo, gP[0]); hi = Math.max(hi, gP[0]);
+      }
+      var nx = lo < 1e9 ? (lo + hi) / 2 : CW / 2;
+      c.nx.push(nx); c.ax.push(clamp(nx, cw / 2 + m, CW - cw / 2 - m));
+    }
+    // (the figures keep a little way off the last step's words: as wide as its keyword, once its
+    // letters have closed up, or its sentence)
+    var last = c.ax[c.cnt - 1], left = last >= CW / 2, half = cw / 2, li = c.lis[c.cnt - 1];
+    var kb = li.querySelector(':scope > b'), ks = li.querySelector(':scope > span');
+    if (kb && ks && kb.offsetWidth) {
+      var cs = getComputedStyle(kb), fs = parseFloat(cs.fontSize) || 0, ls = parseFloat(cs.letterSpacing) || 0;
+      gR.selectNodeContents(ks);
+      var tw = Math.max(kb.offsetWidth - (ls + 0.01 * fs) * kb.textContent.length, gR.getBoundingClientRect().width);
+      if (tw > 0) half = Math.min(half, tw / 2);
+    }
+    c.frame.setAttribute('data-k', left ? 'l' : 'r');
+    st.setProperty('--kx', (left ? last - half - 48 : last + half + 48).toFixed(1) + 'px');
+    placeStep(c, c.act || 0);
+  }
+  function placeStep(c, act) {
+    if (!c.ax || !c.ax.length) return;
+    c.frame.style.setProperty('--ax', c.ax[act].toFixed(1) + 'px');
+    c.frame.style.setProperty('--nx', c.nx[act].toFixed(1) + 'px');
   }
   function caseReset(c) {
     c.runT = null; c.lit = -1; c.pick = -1; c.pipeV = 0; c.done = false;
@@ -1215,16 +1458,31 @@
       }
       if (vis <= 0.002) { if (c.pnOn) { c.pnOn = false; c.pnBox.style.display = 'none'; } continue; }
       if (!c.pnOn) { c.pnOn = true; c.pnBox.style.display = ''; }
-      for (var j = 0; j < c.pn.length; j++) {
-        var L = c.pn[j], on = clamp(c.pipeV - L.st + 1, 0, 1), cur = on * (1 - clamp(c.pipeV - L.st, 0, 1));
+      // each name under its node; two side by side on one row are pushed apart till they clear
+      var j, L, P = c.pn;
+      for (j = 0; j < P.length; j++) {
+        L = P[j];
+        if (!L.w) L.w = L.el.offsetWidth;
+        px(E.project(toWorld(m, L.x, L.y - L.r * 1.5, 0.03, pw), pq));
+        L.px = pq[0]; L.py = pq[1];
+      }
+      for (var it = 0; it < 3; it++) {
+        for (j = 0; j < P.length; j++) for (var q = j + 1; q < P.length; q++) {
+          var A = P[j], B = P[q], dx = B.px - A.px, need = (A.w + B.w) / 2 + 6;
+          if (Math.abs(A.py - B.py) > 22 || Math.abs(dx) >= need) continue;
+          var push = (need - Math.abs(dx)) / 2 * (dx < 0 ? -1 : 1);
+          A.px -= push; B.px += push;
+        }
+      }
+      for (j = 0; j < P.length; j++) {
+        L = P[j];
+        var on = clamp(c.pipeV - L.st + 1, 0, 1), cur = on * (1 - clamp(c.pipeV - L.st, 0, 1));
         var a = vis * on * (PORTRAIT ? cur : 0.6 + 0.4 * cur);
         if (on > 0.5 !== L.lit) { L.lit = on > 0.5; L.el.classList.toggle('lit', L.lit); }
         L.el.classList.toggle('cur', cur > 0.5);
         if (a < 0.003) { if (L.a !== 0) { L.a = 0; L.el.style.opacity = 0; } continue; }
-        if (!L.w) L.w = L.el.offsetWidth;
-        px(E.project(toWorld(m, L.x, L.y - L.r * 1.5, 0.03, pw), pq));
-        var x = clamp(pq[0], L.w / 2 + 8, CW - L.w / 2 - 8);
-        L.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + pq[1].toFixed(1) + 'px,0) translate(-50%,0)';
+        var x = clamp(L.px, L.w / 2 + 8, CW - L.w / 2 - 8);
+        L.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + L.py.toFixed(1) + 'px,0) translate(-50%,0)';
         L.a = a; L.el.style.opacity = a.toFixed(3);
       }
     }
@@ -1424,6 +1682,7 @@
     var now = performance.now() / 1000;
     spotFrame(now, dt);
     orbitFrame(t, now);
+    revealFrame(now);
     caseFrame(now, dt);
     pipeFrame();
     sweepFrame();
@@ -1508,6 +1767,9 @@
     d.fonts.load("800 40px Archivo"), d.fonts.load("400 18px Archivo")
   ]) : Promise.resolve();
   Promise.race([fontsReady, new Promise(function (r) { setTimeout(r, 1800); })]).then(start, start);
+  // (the case studies' words are measured, to size the pipelines and place what goes beside them:
+  // again once every font is in)
+  if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { measure(); });
 
   /* ---------- the plain page (no WebGL2) ---------- */
   function liteMode() {

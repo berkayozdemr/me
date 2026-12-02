@@ -315,14 +315,48 @@ html.film .frame { position: fixed; z-index: 3; max-width: none; pointer-events:
 html.film:not(.ready) .frame, html.film .frame.off { opacity: 0; }
 html.film .frame.live > * { pointer-events: auto; }
 html.film .frame.live .ch-big { pointer-events: none; }
-html.film .ch:not(.ch-open):not(.ch-end) .frame { top: 50%; width: min(40vw, 610px); transform: translateY(-48%); }
-html.film .ch:not(.ch-open):not(.ch-end)[data-text="left"] .frame { left: max(5.2vw, 30px); }
-html.film .ch:not(.ch-open):not(.ch-end)[data-text="right"] .frame { right: max(5.2vw, 30px); }
-html.film .ch[data-text="right"] .ch-big { left: auto; right: -0.08em; }
-html.film .ch-big { top: -0.3em; text-shadow: none; -webkit-text-stroke-color: rgba(255, 255, 255, 0.085); }
+/* (the rows that run the width of the screen catch the pointer only on what is in them: round
+   them it still stirs, drags and sends a shockwave through the particles) */
+html.film:not(.portrait) .frame.live > :is(.ch-head, .cs-head, .cs-cta) { pointer-events: none; }
+html.film:not(.portrait) .frame.live > :is(.ch-head, .cs-head, .cs-cta) > * { pointer-events: auto; }
+html.film .ch:not(.ch-open):not(.ch-end) .frame { inset: 0; }
+html.film .ch-big { display: none; }
 /* the figures stay on one row: long labels wrap instead (the number never does) */
 html.film .ch-kpis { flex-wrap: nowrap; column-gap: 1.8rem; }
 html.film .ch-kpis li { flex: 0 1 auto; min-width: auto; }
+/* A project (landscape): the shape in the middle of the screen; its name and its sentence under
+   it; my role and its figures as notes in the corners round it, each with a line to the shape,
+   above and below the band the ring's names pass through (film.js sets --cx, --cy: the shape's
+   centre; --hw: its half width and the gap; --band; --sb: its bottom) */
+html.film:not(.portrait) .ch-head { position: absolute; left: 0; right: 0; top: calc(var(--sb, 66vh) + clamp(14px, 3.4vh, 36px)); display: flex; flex-direction: column; align-items: center; padding: 0 24px; text-align: center; }
+html.film:not(.portrait) .ch-head .ch-ctx { margin: 0.5rem 0 0.45rem; }
+html.film:not(.portrait) .ch-head .ch-title { max-width: 21em; margin: 0 0 0.5rem; font-size: clamp(1.9rem, min(3.5vw, 6.2vh), 3.8rem); }
+html.film:not(.portrait) .ch-head .ch-pitch { max-width: 36em; text-wrap: balance; }
+html.film:not(.portrait) .ch-kpis { position: static; display: block; margin: 0; }
+html.film:not(.portrait) .ann { position: absolute; margin: 0; width: max-content; min-width: 0; max-width: min(15em, calc(50vw - var(--hw) - 30px)); }
+html.film:not(.portrait) .ann[data-slot$="l"] { right: calc(100% - var(--cx) + var(--hw)); text-align: right; }
+html.film:not(.portrait) .ann[data-slot$="r"] { left: calc(var(--cx) + var(--hw)); text-align: left; }
+html.film:not(.portrait) .ann[data-slot^="u"] { bottom: calc(100% - var(--cy) + var(--band)); }
+html.film:not(.portrait) .ann[data-slot^="l"] { top: calc(var(--cy) + var(--band)); }
+html.film:not(.portrait) .ch-role.ann[data-slot$="l"] { padding: 0.1rem 1rem 0.1rem 0; }
+html.film:not(.portrait) .ch-role.ann[data-slot$="l"]::before { left: auto; right: 0; }
+html.film:not(.portrait) .ch-role.ann { max-width: min(17em, calc(50vw - var(--hw) - 30px)); }
+html.film:not(.portrait) .ch-role.ann .role-t { font-size: clamp(0.92rem, 1vw, 1.04rem); }
+html.film:not(.portrait) .ch-kpis .ann strong { font-size: clamp(1.6rem, min(2.5vw, 4.4vh), 2.6rem); }
+html.film:not(.portrait) .ch-kpis .ann span { max-width: 12em; margin-top: 0.3rem; }
+html.film:not(.portrait) .ann[data-slot$="l"] span { margin-left: auto; }
+/* the line from a note to the shape (it draws out from the shape) */
+.ann-line { display: none; }
+html.film:not(.portrait) .ann-line {
+  display: block; position: absolute; width: calc(var(--gap, 30px) - 12px); height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c1) 20%, transparent), var(--c1));
+}
+html.film:not(.portrait) .ann-line::after { content: ''; position: absolute; top: -2px; right: -2px; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px 2px var(--c1); }
+html.film:not(.portrait) .ann[data-slot$="l"] .ann-line { left: calc(100% + 12px); transform-origin: 100% 50%; }
+html.film:not(.portrait) .ann[data-slot$="r"] .ann-line { right: calc(100% + 12px); transform-origin: 0 50%; background: linear-gradient(270deg, color-mix(in srgb, var(--c1) 20%, transparent), var(--c1)); }
+html.film:not(.portrait) .ann[data-slot$="r"] .ann-line::after { right: auto; left: -2px; }
+html.film:not(.portrait) .ann[data-slot^="u"] .ann-line { bottom: 0.5em; }
+html.film:not(.portrait) .ann[data-slot^="l"] .ann-line { top: 0.6em; }
 
 html.film .ch-open .frame { inset: 0; text-align: center; }
 html.film .ch-open .ch-kicker { position: absolute; left: 0; right: 0; top: calc(var(--shape-top, 40vh) - 2.6rem); }
@@ -436,6 +470,44 @@ html.film .ch:not(.ch-case) .ch-cta { display: none; }
   html.film .frame.fin .cs-kpis li { opacity: 1; transform: none; transition-delay: 0.45s; }
   html.film .frame.fin .cs-kpis li + li { transition-delay: 0.6s; }
 }
+/* A case study (landscape): the pipeline in the middle; over it the kicker and the rail of the
+   steps; under it the step's keyword and sentence, under the part that lights (they move along
+   with the light, kept on screen), with a pin up to it; the figures, which come with the last
+   step, beside its words; the link at the bottom. film.js sets --pt, --pb (where the pipeline
+   reaches, up and down), --ax (the middle of the step's words), --nx (of the step's nodes), --kx
+   and data-k (the figures' edge, and on which side of the words they go). */
+.cs-pin { display: none; }
+html.film:not(.portrait) .cs-head { position: absolute; left: 0; right: 0; bottom: calc(100% - var(--pt, 20vh) + clamp(10px, 2.2vh, 24px)); display: flex; flex-direction: column; align-items: center; padding: 0 24px; text-align: center; }
+html.film:not(.portrait) .cs-head .cs-flow { justify-content: center; margin: 0.6rem 0 0; }
+html.film:not(.portrait) .ch-case .cs-steps { --cw: min(30rem, 46vw); position: absolute; left: var(--ax, 50%); top: calc(var(--pb, 64vh) + clamp(14px, 2.6vh, 30px)); width: var(--cw); margin: 0 0 0 calc(var(--cw) / -2); text-align: center; }
+html.film:not(.portrait) .ch-case .cs-kpis { position: absolute; margin: 0; }
+html.film:not(.portrait) .ch-case .cs-cta { position: absolute; left: 0; right: 0; bottom: calc(20px + env(safe-area-inset-bottom)); justify-content: center; margin: 0; }
+/* (with reduced motion: the title over the pipeline, the four steps side by side under it, the
+   figures in a row over the link) */
+@media (prefers-reduced-motion: reduce) {
+  html.film:not(.portrait) .ch-case .cs-title { max-width: 30em; margin: 0.5rem 0 0; }
+  html.film:not(.portrait) .ch-case .cs-steps { --cw: min(66rem, 92vw); left: 50%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0 1.8rem; padding: 0; }
+  html.film:not(.portrait) .ch-case .cs-steps li { padding: 0; }
+  html.film:not(.portrait) .ch-case .cs-steps li::before, html.film:not(.portrait) .ch-case .cs-steps li::after { display: none; }
+  html.film:not(.portrait) .ch-case .cs-steps li > span { margin-top: 0.35rem; font-size: 0.95rem; line-height: 1.45; }
+  html.film:not(.portrait) .ch-case .cs-kpis { left: 0; right: 0; bottom: calc(20px + 44px + 14px + env(safe-area-inset-bottom)); justify-content: center; gap: 0.6rem 2.6rem; text-align: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.film:not(.portrait) .ch-case .cs-steps { transition: left 0.8s var(--ease); }
+  html.film:not(.portrait) .ch-case .cs-kpis { top: calc(var(--pb, 64vh) + clamp(14px, 2.6vh, 30px) + 1.9rem); flex-direction: column; gap: 0.9rem; width: max-content; }
+  html.film:not(.portrait) .ch-case .cs-kpis li { max-width: 13em; }
+  html.film:not(.portrait) .ch-case .frame[data-k="l"] .cs-kpis { right: calc(100% - var(--kx)); align-items: flex-end; text-align: right; }
+  html.film:not(.portrait) .ch-case .frame[data-k="r"] .cs-kpis { left: var(--kx); }
+  html.film:not(.portrait) .ch-case .cs-n { margin-bottom: 0.5rem; }
+  html.film:not(.portrait) .ch-case .cs-steps li > b { width: fit-content; margin: 0 auto; font-size: clamp(2.2rem, min(4vw, 7.4vh), 4.4rem); }
+  html.film:not(.portrait) .ch-case .cs-steps li > span { margin: 0.75rem auto 0; font-size: clamp(1.05rem, min(1.45vw, 2.7vh), 1.5rem); }
+  html.film:not(.portrait) .ch-case .cs-kpis strong { font-size: clamp(1.7rem, min(2.5vw, 4.4vh), 2.6rem); }
+  html.film:not(.portrait) .cs-pin {
+    display: block; position: absolute; left: var(--nx, 50%); top: calc(var(--pb, 64vh) - 0.5rem); width: 1px; height: calc(clamp(14px, 2.6vh, 30px) + 0.3rem); margin-left: -0.5px; pointer-events: none;
+    background: linear-gradient(to bottom, var(--c1), color-mix(in srgb, var(--c1) 10%, transparent)); transition: left 0.8s var(--ease);
+  }
+  html.film:not(.portrait) .cs-pin::before { content: ''; position: absolute; top: -3px; left: -2.5px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 2px var(--c1); }
+}
 
 /* the spotlight: the stack's names, one per beat, big in the middle (moved by film.js) */
 .spot, .sweep { display: none; }
@@ -512,6 +584,24 @@ html.film.portrait .ch:not(.ch-open):not(.ch-end) .frame {
   display: flex; flex-direction: column; justify-content: flex-end;
 }
 html.film.portrait .ch-big { display: none; }
+/* (the text is centred under the shape, and comes in one piece at a time: see reveal in film.js) */
+html.film.portrait .ch:not(.ch-open):not(.ch-end) .frame { align-items: center; text-align: center; }
+html.film.portrait .ch-head { display: flex; flex-direction: column; align-items: center; }
+html.film.portrait .ch-pitch { text-wrap: balance; }
+html.film.portrait .ch-role { padding: 0.6rem 0 0; }
+html.film.portrait .ch-role::before { left: 50%; top: 0; bottom: auto; width: 2rem; height: 2px; margin-left: -1rem; transform-origin: 50% 50%; transform: scaleX(var(--bar, 1)); }
+html.film.portrait .ch-kpis, html.film.portrait .cs-kpis, html.film.portrait .cs-flow, html.film.portrait .cs-cta { justify-content: center; }
+html.film.portrait .cs-head { display: flex; flex-direction: column; align-items: center; }
+/* (a case study's words go right under its pipeline, the link stays at the bottom) */
+html.film.portrait .ch-case:not(.ch-open):not(.ch-end) .frame { justify-content: flex-start; padding-top: 0.6rem; }
+html.film.portrait .ch-case .cs-cta { margin-top: auto; padding-top: 0.85rem; }
+html.film.portrait .ch-case .cs-steps li > span { margin-left: auto; margin-right: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  html.film.portrait .ch-case .cs-steps li > b { width: fit-content; margin-left: auto; margin-right: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.film.portrait .ch-case .cs-steps { align-self: stretch; text-align: left; }
+}
 html.film.portrait .ch-ctx { margin: 0.55rem 0 0.45rem; font-size: 0.66rem; letter-spacing: 0.14em; }
 html.film.portrait .ch-n { font-size: 0.7rem; }
 html.film.portrait .ch-title { font-size: clamp(1.75rem, 8.2vw, 2.6rem); margin-bottom: 0.6rem; }
@@ -564,37 +654,32 @@ html.film.portrait.sound-wait .sound-hint { font-size: 0.6rem; }
 }
 @media (max-height: 700px) {
   html.film.portrait .ch-pitch { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-  html.film .ch-kpis span { font-size: 0.66rem; }
+  html.film.portrait .ch-kpis span { font-size: 0.66rem; }
   html.film.portrait .cs-kpis { display: none; }
   html.film.portrait .cs-steps li > span { font-size: 0.78rem; }
 }
-/* laptops with short screens: tighten the project text */
+/* laptops with short screens: a little less type */
 @media (min-aspect-ratio: 1/1) and (max-height: 820px) {
-  html.film .ch-title { font-size: clamp(2rem, 3.6vw, 3.5rem); margin-bottom: 0.8rem; }
-  html.film .ch-ctx { margin: 0.7rem 0 0.5rem; }
   html.film .ch-pitch { font-size: 1rem; line-height: 1.55; }
-  html.film .ch-kpis { margin: 1.1rem 0 0.9rem; gap: 0.8rem 2rem; }
-  html.film .ch-kpis strong { font-size: clamp(1.4rem, 2vw, 2rem); }
-  html.film .ch-cta { margin-top: 1.05rem; }
-  html.film .ch:not(.ch-open):not(.ch-end) .frame { transform: translateY(-52%); }
-  html.film .cs-title { margin-bottom: 1rem; font-size: clamp(1.35rem, 2.1vw, 2rem); }
-  html.film .cs-steps { --dot: 0.92rem; }
-  html.film .cs-kpis { margin-top: 1rem; }
-  html.film .cs-cta { margin-top: 1.1rem; }
+  html.film .cs-title { font-size: clamp(1.35rem, 2.1vw, 2rem); }
 }
-@media (min-aspect-ratio: 1/1) and (max-height: 820px) and (prefers-reduced-motion: reduce) {
-  html.film .cs-steps li { padding: 0.38rem 0 0.45rem; }
-  html.film .cs-steps li > span { font-size: 0.95rem; line-height: 1.45; }
+/* (a pipeline drawn small has small names) */
+@media (min-aspect-ratio: 1/1) and (max-height: 700px) {
+  html.film .pn { padding: 3px 7px; font-size: 9px; letter-spacing: 0.1em; }
 }
-@media (min-aspect-ratio: 1/1) and (max-height: 820px) and (prefers-reduced-motion: no-preference) {
-  html.film .cs-flow { margin: 0.85rem 0 1.3rem; }
-  html.film .cs-steps li > b { font-size: clamp(2.3rem, 4.2vw, 4.2rem); }
-  html.film .cs-steps li > span { font-size: clamp(1.05rem, 1.45vw, 1.4rem); }
-}
+/* (a phone on its side: the notes round the shape reach the top bar, which keeps only the logo;
+   a pipeline keeps its rail, the step's keyword and sentence, and the link) */
 @media (max-height: 560px) and (orientation: landscape) {
-  html.film .ch-kpis, html.film .cs-kpis { display: none; }
-  html.film .cs-steps li > span { font-size: 0.84rem; }
-  html.film .ch-title { font-size: clamp(1.6rem, 4vw, 2.4rem); }
+  html.film:not(.portrait) .ch-kpis, html.film .cs-kpis { display: none; }
+  html.film .brand-name { display: none; }
+  html.film:not(.portrait) .ch-role.ann { max-width: min(15em, calc(50vw - var(--hw) - 84px)); }
+  html.film:not(.portrait) .ch-role.ann .role-t { font-size: 0.8rem; line-height: 1.4; }
+  html.film:not(.portrait) :is(.cs-k, .cs-n, .cs-cta .note) { display: none; }
+  html.film:not(.portrait) .cs-head .cs-flow { margin-top: 0; }
+  html.film:not(.portrait) .ch-case .cs-steps li > b { font-size: clamp(1.5rem, 7vh, 2.4rem); }
+  html.film:not(.portrait) .ch-case .cs-steps li > span { margin-top: 0.35rem; font-size: 0.95rem; }
+  html.film:not(.portrait) .ch-case .cs-cta { bottom: calc(10px + env(safe-area-inset-bottom)); }
+  html.film:not(.portrait) .ch-case :is(.cs-cta .btn, .cs-more) { min-height: 36px; padding: 0 1em; font-size: 0.8rem; }
 }
 
 /* Lenis (smooth wheel scrolling on desktop) */
