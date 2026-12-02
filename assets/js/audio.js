@@ -3,15 +3,18 @@
    starts on the first of those, anywhere on the page (autostart, unlock). The score and the
    effects are recordings made for this site with ElevenLabs (listed in window.REEL_AUDIO). On
    the title the score plays its intro and keeps to its calm bars (the landing loop) until the
-   film moves on; then it plays on, and when the reel plays it follows the film's clock, so the
-   drop lands on the first project, each project gets a section and the last one plays under the
-   end card (sync). If a file cannot be loaded, the same parts are synthesised here with the Web
-   Audio API: a slow pad in D minor, a pulsing bass, a soft kick and a shimmering arpeggio that
-   come in as the film moves into the projects, plus whooshes, impacts and ticks. */
+   film moves on; then it plays on. Explore moves it so that its drop lands on the first project
+   (sync), and from then on the film times its moves to the music's beat (position). It plays
+   well under full scale (VOLUME). If a file cannot be loaded, the same parts are synthesised here
+   with the Web Audio API: a slow pad in D minor, a pulsing bass, a soft kick and a shimmering
+   arpeggio that come in as the film moves into the projects, plus whooshes, impacts and ticks. */
 (function () {
   'use strict';
   var AC = window.AudioContext || window.webkitAudioContext;
-  var ctx = null, master, comp, verb, musicIn, musicFilter, mSend, padBus, sfxBus, delay, noiseBuf, lfo;
+  var ctx = null, master, comp, out, verb, musicIn, musicFilter, mSend, padBus, sfxBus, sfxSoft, delay, noiseBuf, lfo;
+  // How loud the site is (after the compressor): well under full scale, it plays under whatever
+  // else is going on. The effects sit lower still, and softened, under the music.
+  var VOLUME = 0.42;
   var on = false, level = 0.3, target = 0.3, timer = 0, nextT = 0, step = 0, files = null, score = null, scoreNode = null, scoreGain = null, ducked = false;
   var loading = null, raw = {}, got = {};
   // the score: where it started (audio time, offset) and whether it is in the landing loop
@@ -38,7 +41,8 @@
     comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.008; comp.release.value = 0.3;
     master = ctx.createGain(); master.gain.value = 0;
-    master.connect(comp); comp.connect(ctx.destination);
+    out = ctx.createGain(); out.gain.value = VOLUME;
+    master.connect(comp); comp.connect(out); out.connect(ctx.destination);
     verb = ctx.createConvolver(); verb.buffer = impulse(3.4, 2.4);
     var verbOut = ctx.createGain(); verbOut.gain.value = 0.32; verb.connect(verbOut); verbOut.connect(master);
 
@@ -55,8 +59,10 @@
     var fb = ctx.createGain(); fb.gain.value = 0.36; delay.connect(fb); fb.connect(delay);
     var dWet = ctx.createGain(); dWet.gain.value = 0.5; delay.connect(dWet); dWet.connect(musicIn);
 
-    sfxBus = ctx.createGain(); sfxBus.gain.value = 0.8; sfxBus.connect(master);
-    var sSend = ctx.createGain(); sSend.gain.value = 0.35; sfxBus.connect(sSend); sSend.connect(verb);
+    sfxBus = ctx.createGain(); sfxBus.gain.value = 0.5;
+    sfxSoft = ctx.createBiquadFilter(); sfxSoft.type = 'lowpass'; sfxSoft.frequency.value = 5200; sfxSoft.Q.value = 0.5;
+    sfxBus.connect(sfxSoft); sfxSoft.connect(master);
+    var sSend = ctx.createGain(); sSend.gain.value = 0.3; sfxBus.connect(sSend); sSend.connect(verb);
 
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     var nd = noiseBuf.getChannelData(0);
@@ -247,12 +253,12 @@
     },
     whoosh: function (dir, k) {
       if (!on || !live()) return; k = k == null ? 1 : k;
-      if (files && play(files.whoosh, { gain: 0.8 * k, rate: (dir < 0 ? 0.82 : 1) * (0.96 + Math.random() * 0.08) })) return;
+      if (files && play(files.whoosh, { gain: 0.55 * k, rate: (dir < 0 ? 0.82 : 1) * (0.96 + Math.random() * 0.08) })) return;
       if (dir < 0) noiseSweep(2600, 300, 0.9, 0.32 * k, 0.6, -0.6); else noiseSweep(300, 2800, 1.0, 0.36 * k, -0.6, 0.6);
     },
     impact: function (k) {
       if (!on || !live()) return; k = k == null ? 1 : k;
-      if (files && play(files.impact, { gain: 0.9 * k, rate: 0.97 + Math.random() * 0.06 })) return;
+      if (files && play(files.impact, { gain: 0.55 * k, rate: 0.97 + Math.random() * 0.06 })) return;
       var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
       o.frequency.setValueAtTime(78, t); o.frequency.exponentialRampToValueAtTime(34, t + 0.8);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.7 * k, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
@@ -275,7 +281,7 @@
         ctx.resume().then(function () { if (live()) API.riser({ offset: (opts.offset || 0) + (performance.now() - t0) / 1000 }); }, function () {});
         return;
       }
-      if (files && play(files.riser, { gain: 0.8, offset: opts.offset })) return;
+      if (files && play(files.riser, { gain: 0.6, offset: opts.offset })) return;
       if ((opts.offset || 0) < 1.6) noiseSweep(200, 5000, 2.4 - (opts.offset || 0), 0.22, -0.3, 0.3);
     },
     // opts.gain and opts.rate: softer or higher ticks (the tech stack landing in its orbit)
@@ -288,13 +294,13 @@
       o.frequency.value = 2200 * rate; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06 * k, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
       o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.06);
     },
+    // (a soft, low thump: a tap is common, so it must never grate)
     shock: function () {
       if (!on || !live()) return;
       var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.35);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-      o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.55);
-      noiseSweep(3000, 600, 0.3, 0.12, 0, 0);
+      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.3);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+      o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.45);
     },
     // Quieter and muffled while a case study is open.
     duck: function (d) {

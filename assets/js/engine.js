@@ -18,6 +18,7 @@
 (function () {
   'use strict';
 
+  var ZERO4 = new Float32Array(4);
   var HEAD = '#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2DArray;\n';
 
   var LIB = [
@@ -40,8 +41,8 @@ uniform sampler2DArray uAux;
 uniform int uW, uLA, uLB, uFA, uFB, uStyle;
 uniform mat4 uMA, uMB, uView, uProj;
 uniform vec3 uA1, uA2, uB1, uB2, uMid, uLook;
-uniform float uGA, uGB, uMorph, uTime, uPx, uSize, uFocus, uAperture, uBright, uMaxPt, uChaos, uTanHalf, uPipe;
-uniform vec4 uMouse;
+uniform float uGA, uGB, uMorph, uTime, uPx, uSize, uFocus, uAperture, uBright, uMaxPt, uChaos, uTanHalf, uPipe, uClearK;
+uniform vec4 uMouse, uClear;
 uniform vec4 uTrail[8];
 uniform vec4 uShock[2];
 out vec3 vCol;
@@ -318,6 +319,16 @@ void main() {
     float band = exp(-pow((r - S.z) * 12.0, 2.0)) * S.w;
     disp += d / max(r, 1e-3) * band * 0.09; glow += band * 1.6;
   }
+  // A clearing for words laid over the picture (uClear: centre and half size, in the same units;
+  // uClearK: how far it is in): the particles under them fade and draw back a little, so the words
+  // sit inside the picture and stay easy to read.
+  float clr = 0.0;
+  if (uClearK > 0.0) {
+    vec2 q = abs(s - uClear.xy) - uClear.zw;
+    float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+    clr = (1.0 - smoothstep(-0.05, 0.08, sd)) * uClearK;
+    disp += (s - uClear.xy) * clr * 0.16;
+  }
   V.xy += disp * z * uTanHalf;
   gl_Position = uProj * V;
 
@@ -327,7 +338,7 @@ void main() {
   float en = min(1.0, (sz * sz) / (S * S));
   if (sz + coc < 1.0) en = (sz + coc) * (sz + coc);
   vSoft = clamp(coc / (sz + 1.5), 0.0, 1.0);
-  vCol = col * br * uBright * en * (1.0 + glow * 0.9);
+  vCol = col * br * uBright * en * (1.0 + glow * 0.9) * (1.0 - 0.86 * clr);
   gl_PointSize = S;
 }`;
 
@@ -736,6 +747,7 @@ void main() {
     this.f1('uPx', px); this.f1('uSize', S.size); this.f1('uFocus', S.focus); this.f1('uAperture', S.aperture);
     this.f1('uBright', S.bright * enc * (S.countGain || 1)); this.f1('uMaxPt', maxPt); this.f1('uChaos', S.chaos); this.f1('uTanHalf', this.tanHalf); this.f1('uPipe', S.pipe || 0);
     this.f4v('uMouse', S.mouse); this.f4v('uTrail', S.trail); this.f4v('uShock', S.shock);
+    this.f4v('uClear', S.clear || ZERO4); this.f1('uClearK', S.clearK || 0);
     gl.drawArrays(gl.POINTS, 0, Math.min(this.count, this.N));
     gl.disable(gl.BLEND);
 
