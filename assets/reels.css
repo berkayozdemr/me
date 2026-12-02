@@ -115,7 +115,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .me-guest { margin-top: 8px; padding: 4px 0; font-size: 12.5px; color: #63b3ff; }
 .me-guest[hidden] { display: none; }
 /* on a narrow phone the button is just an icon (or your initials, once you've added your name) */
-@media (max-width: 399px) {
+@media (max-width: 410px) {
   .topbar { gap: 8px; }
   .topbar .icon-btn { width: 36px; height: 36px; }
   .me-btn { flex: none; width: 32px; height: 32px; padding: 0; justify-content: center; }
