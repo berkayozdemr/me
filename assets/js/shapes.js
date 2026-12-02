@@ -1116,6 +1116,166 @@
     return b.done();
   };
 
+  // JobScanner: job sites, a wall of browser windows (3 across, 5 down) that open one by one and
+  // are searched by hand. Built at its final size, so the shader knows where each window is.
+  // Kinds: 1 a window's frame, 2 its listings (a logo and two lines a row, in rows that scroll),
+  // 3 its search field, 4 the red mark of a rejection, 5 its top bar (three dots and the address),
+  // 6 dust. a: along the part; b: the window / 16; c: its turn to open / 16.
+  G.boards = function (N) {
+    var b = new Builder(N, 141), r = b.r, P = [0, 0, 0], HW = 0.135, HH = 0.1;
+    var rank = [], order = [];
+    for (var q = 0; q < 15; q++) order.push(q);
+    for (q = 14; q > 0; q--) { var j = (r() * (q + 1)) | 0, tmp = order[q]; order[q] = order[j]; order[j] = tmp; }
+    // (the first is the one in the middle: the camera starts close on it)
+    order.splice(order.indexOf(7), 1); order.unshift(7);
+    order.forEach(function (w, i) { rank[w] = i; });
+    for (var i = 0; i < N; i++) {
+      var u = r(), w = (r() * 15) | 0, cx = (w % 3 - 1) * 0.31, cy = (2 - Math.floor(w / 3)) * 0.25;
+      var x = 0, y = 0, z = 0, k = 0, a = r(), o = rank[w] / 15, core = true;
+      if (u < 0.34) {
+        onRoundRect(r, P, cx, cy, HW, HH, 0.012); x = P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018; k = 1;
+      } else if (u < 0.44) {
+        // the top bar: a line under it, three dots, the address
+        var v = r(), ty = cy + HH - 0.019;
+        if (v < 0.4) { x = cx - HW + r() * 2 * HW; y = cy + HH - 0.036 + gauss(r) * 0.0015; }
+        else if (v < 0.6) { var dn = (r() * 3) | 0, da = r() * TAU, dr = Math.sqrt(r()) * 0.0055; x = cx - HW + 0.018 + dn * 0.015 + Math.cos(da) * dr; y = ty + Math.sin(da) * dr; }
+        else { onRoundRect(r, P, cx + 0.028, ty, HW - 0.075, 0.008, 0.008); x = P[0]; y = P[1]; }
+        k = 5;
+      } else if (u < 0.5) {
+        onRoundRect(r, P, cx, cy + HH - 0.058, HW - 0.022, 0.0105, 0.0105); x = P[0]; y = P[1];
+        k = 3; a = (x - (cx - HW)) / (2 * HW);
+      } else if (u < 0.86) {
+        // the listings: three rows, 0.035 apart (the shader scrolls them through the window's body)
+        var row = (r() * 3) | 0, ry = cy - row * 0.035, v2 = r();
+        if (v2 < 0.3) { onRoundRect(r, P, cx - HW + 0.026, ry, 0.009, 0.009, 0.003); x = P[0]; y = P[1]; }
+        else {
+          var ln = v2 < 0.7 ? 0 : 1, len = (ln ? 0.1 : 0.17) * (0.7 + 0.3 * ((w * 7 + row * 3) % 5) / 4);
+          x = cx - HW + 0.046 + r() * len; y = ry + (ln ? -0.007 : 0.006) + gauss(r) * 0.0016;
+        }
+        k = 2;
+      } else if (u < 0.91) {
+        // the rejection: a ring with a cross in it, at the window's lower right, a little in front
+        var rx = cx + HW - 0.042, ryy = cy - HH + 0.04, v3 = r();
+        if (v3 < 0.5) { var ra = r() * TAU; x = rx + Math.cos(ra) * 0.026; y = ryy + Math.sin(ra) * 0.026; }
+        else { var tt = r() * 2 - 1, dg = r() < 0.5 ? 1 : -1; x = rx + tt * 0.013; y = ryy + tt * 0.013 * dg; }
+        z = 0.02; k = 4; core = false;
+      } else {
+        x = (r() * 2 - 1) * 0.5; y = (r() * 2 - 1) * 0.66; z = -0.05 + gauss(r) * 0.02;
+        k = 6; o = r() * 0.3; core = false; w = 0;
+      }
+      b.put(x, y, z, o, k, a, w / 16, rank[w] / 16, core);
+    }
+    b.box = [0.47, 0.62];
+    return b.done();
+  };
+
+  // JobScanner: the corpus. Fifteen sources on a ring send jobs down fifteen streams into one
+  // cloud of jobs that turns slowly; a few of the jobs are copies, which flash and go. Built at
+  // its final size (the cloud's radius about 0.6, the ring's 1.05). Kinds: 0 the jobs, 1 the
+  // streams (placed at their source; the shader runs them down), 2 the sources (small hexagons
+  // that face you), 3 the copies (c: when each goes), 4 dust. b: the source / 16.
+  G.pool = function (N) {
+    var b = new Builder(N, 171), r = b.r, S = 15, cl = [], P = [0, 0, 0];
+    for (var q = 0; q < 70; q++) { var P0 = [0, 0, 0]; inBall(r, P0, 0, 0, 0, 0.5); cl.push(P0); }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = 0, o = 0, core = true;
+      if (u < 0.6) {
+        if (r() < 0.6) { var C = cl[(r() * cl.length) | 0]; x = C[0] + gauss(r) * 0.045; y = C[1] + gauss(r) * 0.045; z = C[2] + gauss(r) * 0.045; }
+        else { inBall(r, P, 0, 0, 0, 0.6); x = P[0]; y = P[1]; z = P[2]; }
+        c = 0.06 + r() * 0.88; o = 0.15 + (y + 0.6) / 1.2 * 0.6;
+        k = u < 0.555 ? 0 : 3;
+      } else if (u < 0.82) {
+        var s = (r() * S) | 0, th = s / S * TAU + 0.2;
+        x = Math.cos(th) * 1.05; z = Math.sin(th) * 1.05; k = 1; bb = s / 16; o = 0.5 + r() * 0.3; core = false;
+      } else if (u < 0.9) {
+        var s2 = (r() * S) | 0, th2 = s2 / S * TAU + 0.2, e = (r() * 6) | 0, f = r(), a0 = e / 6 * TAU + Math.PI / 6, a1 = a0 + TAU / 6, R = 0.045;
+        x = Math.cos(th2) * 1.05 + (Math.cos(a0) * (1 - f) + Math.cos(a1) * f) * R;
+        y = (Math.sin(a0) * (1 - f) + Math.sin(a1) * f) * R;
+        z = Math.sin(th2) * 1.05; k = 2; bb = s2 / 16; o = 0.3 + r() * 0.2;
+      } else {
+        inBall(r, P, 0, 0, 0, 1.3); x = P[0]; y = P[1] * 0.6; z = P[2]; k = 4; o = r() * 0.4; core = false;
+      }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [1.12, 0.66];
+    return b.done();
+  };
+
+  // JobScanner: the filters, a funnel. Jobs swirl down through five rings, one per filter; at each
+  // ring the jobs that filter rejects fly out, and the rest gather at the bottom into a short list.
+  // Built at its final size: the top at y 0.95 (radius 0.8), the spout at -0.5 (radius 0.12), the
+  // rings at 0.72 - 0.26 i. Kinds: 0 the jobs (a: when each starts down; b: the ring that rejects
+  // it / 8, or 5/8 for none; c: where round it falls), 1 the rings (b: which / 8), 2 the list
+  // (b: its row / 8; a: along), 3 the funnel's faint wall, 4 dust.
+  G.funnel = function (N) {
+    var b = new Builder(N, 181), r = b.r;
+    function R(y) { return 0.12 + (y + 0.5) / 1.45 * 0.68; }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = r(), o = r() * 0.5, core = true;
+      if (u < 0.56) {
+        // a job (the shader makes it fall); here, somewhere inside the funnel
+        y = -0.5 + r() * 1.45; var th = c * TAU, rr = R(y) * Math.sqrt(r()) * 0.9; x = Math.cos(th) * rr; z = Math.sin(th) * rr;
+        var v = r(); bb = (v < 0.16 ? 0 : v < 0.3 ? 1 : v < 0.44 ? 2 : v < 0.58 ? 3 : v < 0.7 ? 4 : 5) / 8;
+        k = 0; core = false;
+      } else if (u < 0.78) {
+        var ri = (r() * 5) | 0, ry = 0.72 - ri * 0.26, th2 = r() * TAU, rr2 = R(ry) + gauss(r) * 0.004;
+        x = Math.cos(th2) * rr2; z = Math.sin(th2) * rr2; y = ry + gauss(r) * 0.004; k = 1; bb = ri / 8; a = th2 / TAU;
+      } else if (u < 0.88) {
+        var row = (r() * 5) | 0, w = [0.3, 0.26, 0.23, 0.2, 0.17][row];
+        x = -w + r() * 2 * w; y = -0.64 - row * 0.075 + gauss(r) * 0.006; k = 2; bb = row / 8; a = (x + w) / (2 * w);
+      } else if (u < 0.96) {
+        var yy = -0.5 + r() * 1.45, th3 = r() * TAU, rr3 = R(yy); x = Math.cos(th3) * rr3; z = Math.sin(th3) * rr3; y = yy; k = 3; core = false;
+      } else { x = (r() * 2 - 1) * 1.0; y = -1 + r() * 2.05; z = -0.2 + gauss(r) * 0.1; k = 4; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.86, 1.0];
+    return b.done();
+  };
+
+  // JobScanner: a CV, tailored to one job. Its lines move into the order the job cares about, the
+  // skills the job asks for light up, and each line is checked against the CV it came from.
+  // Built at its final size (a page 0.76 wide and 1.0 tall). Kinds: 1 the page, 2 the name and
+  // contact lines, 3 section titles, 4 the lines (a: along; b: its place first / 16; c: its place
+  // after / 16, plus 0.5 if it names a skill the job asks for), 5 the checks (b: the place / 16),
+  // 6 the skills (b: which / 8; c: 1 if the job asks for it), 7 dust.
+  G.cv = function (N) {
+    var b = new Builder(N, 191), r = b.r, P = [0, 0, 0];
+    // ten lines; the ones naming the job's skills (2, 5, 7 and 9) move to the top, the rest keep their order
+    var SK = { 2: 1, 5: 1, 7: 1, 9: 1 }, after = [], top = 0, rest = 4;
+    for (var q = 0; q < 10; q++) after[q] = SK[q] ? top++ : rest++;
+    var LEN = [0.5, 0.42, 0.56, 0.38, 0.47, 0.53, 0.4, 0.5, 0.44, 0.36], PW = [0.07, 0.09, 0.06, 0.08, 0.065, 0.085];
+    function slotY(s) { return 0.24 - s * 0.05; }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = 0, o = 0, core = true;
+      if (u < 0.22) { onRoundRect(r, P, 0, 0, 0.38, 0.5, 0.02); x = P[0] + gauss(r) * 0.002; y = P[1] + gauss(r) * 0.002; k = 1; o = r() * 0.3; }
+      else if (u < 0.3) {
+        if (r() < 0.6) { x = -0.31 + r() * 0.34; y = 0.42 + gauss(r) * 0.009; } else { x = -0.31 + r() * 0.46; y = 0.37 + gauss(r) * 0.0025; }
+        k = 2; o = 0.3 + r() * 0.1;
+      } else if (u < 0.34) {
+        x = -0.31 + r() * 0.16; y = (r() < 0.5 ? -0.31 : 0.3) + gauss(r) * 0.005; k = 3; o = 0.4;
+      } else if (u < 0.78) {
+        var ln = (r() * 10) | 0, s0 = slotY(ln);
+        if (r() < 0.12) { var ba = r() * TAU; x = -0.3 + Math.cos(ba) * 0.007; y = s0 + Math.sin(ba) * 0.007; }
+        else { x = -0.27 + r() * LEN[ln]; y = s0 + gauss(r) * 0.0028; }
+        k = 4; bb = ln / 16; c = after[ln] / 16 + (SK[ln] ? 0.5 : 0); a = (x + 0.3) / 0.6; o = 0.45 + ln * 0.03;
+      } else if (u < 0.86) {
+        // a check mark by each place, right of the lines
+        var sl = (r() * 10) | 0, cy0 = slotY(sl), t2 = r();
+        if (t2 < 0.35) { x = 0.27 + t2 / 0.35 * 0.012; y = cy0 - t2 / 0.35 * 0.012; }
+        else { var t3 = (t2 - 0.35) / 0.65; x = 0.282 + t3 * 0.03; y = cy0 - 0.012 + t3 * 0.03; }
+        x += gauss(r) * 0.0015; y += gauss(r) * 0.0015; z = 0.01; k = 5; bb = sl / 16; o = 0.8; core = false;
+      } else if (u < 0.95) {
+        // the skills: six pills under their title; the job asks for three of them
+        var sk = (r() * 6) | 0, pw = PW[sk];
+        onRoundRect(r, P, -0.31 + (sk % 3) * 0.21 + pw, -0.37 - Math.floor(sk / 3) * 0.055, pw, 0.016, 0.016); x = P[0]; y = P[1];
+        k = 6; bb = sk / 8; c = sk === 0 || sk === 2 || sk === 4 ? 1 : 0; o = 0.6;
+      } else { x = (r() * 2 - 1) * 0.6; y = (r() * 2 - 1) * 0.66; z = -0.05 + gauss(r) * 0.03; k = 7; o = r() * 0.3; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.4, 0.52];
+    return b.done();
+  };
+
   // The end card: the BÖ monogram inside a ring. Kinds: 0/1 text, 3 ring, 4 sparkles.
   G.mark = function (N, font) {
     var b = new Builder(N, 101), r = b.r, nText = Math.round(N * 0.6);
