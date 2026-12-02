@@ -95,14 +95,78 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.poster { position: absolute; inset: 0; display: grid; justify-items: center; align-content: start; padding-top: 25cqh; transition: opacity 0.5s; }
-.pw {
-  max-width: 86%; text-align: center; font-weight: 900; font-stretch: 115%; line-height: 0.92; letter-spacing: -0.02em;
-  font-size: clamp(36px, 19cqw, 140px); text-transform: uppercase;
-  background: linear-gradient(120deg, var(--c1), var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 30px color-mix(in srgb, var(--c1) 45%, transparent)); opacity: 0.8;
+/* the cover: the reel's name, as it looks before it plays (and while it slides into view) */
+.poster { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 7% 10cqh; text-align: center; transition: opacity 0.5s; }
+.pk {
+  position: absolute; left: 6.7%; top: max(64px, 11cqh); margin: 0; display: flex; align-items: center; gap: 8px; max-width: 86%;
+  font-size: clamp(8.5px, 2.65cqw, 12px); font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255, 255, 255, 0.78); white-space: nowrap; overflow: hidden;
 }
-html.gl-on .reel.lit .poster { opacity: 0; }
+.pk b { display: inline-flex; font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.15em; letter-spacing: 0.08em; color: var(--c1); }
+.pk b svg { width: 1.2em; height: 1.2em; }
+.pk i { flex: none; width: 22px; height: 1px; background: rgba(255, 255, 255, 0.45); }
+.pw {
+  margin: 0; max-width: 100%; font-weight: 900; font-stretch: 118%; line-height: 0.9; letter-spacing: -0.025em;
+  font-size: clamp(34px, 15cqw, 120px); text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere;
+  background: linear-gradient(120deg, #fff 0%, var(--c1) 45%, var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 26px color-mix(in srgb, var(--c1) 50%, transparent));
+}
+.pw.long { font-size: clamp(28px, 11.2cqw, 90px); }
+.ps { margin: 3.4cqh 0 0; max-width: 88%; font-size: clamp(13px, 4.3cqw, 20px); font-weight: 650; line-height: 1.3; color: rgba(255, 255, 255, 0.9); text-wrap: balance; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); }
+.ps b { font-weight: 800; background: linear-gradient(100deg, var(--c1), var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html.gl-on .reel.lit .poster, .reel.story-on.on .poster { opacity: 0; }
+
+/* ---------- an explainer (story.js): the drawing over the particles ---------- */
+.story { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.reel:not(.on) .story { visibility: hidden; }
+.st-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.st-svg text { font-family: var(--font); fill: #fff; paint-order: stroke fill; stroke: rgba(0, 0, 0, 0.45); stroke-width: 3px; stroke-linejoin: round; }
+.st-svg .st-k { font-size: 9.5px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; fill: rgba(255, 255, 255, 0.8); }
+.st-svg .st-m { font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; stroke-width: 2.5px; }
+.st-svg .st-kn { font-size: 11px; letter-spacing: 0.06em; }
+.st-svg .st-tiny { font-size: 8px; letter-spacing: 0.12em; }
+.st-svg .st-h { font-size: 29px; font-weight: 900; font-stretch: 112%; letter-spacing: -0.02em; stroke-width: 5px; stroke: rgba(0, 0, 0, 0.32); }
+.st-svg .st-xl { font-size: 37px; }
+.st-svg .st-h-m { font-size: 25px; }
+.st-svg .st-h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.01em; stroke-width: 4px; }
+.st-svg .st-h2-l { font-size: 25px; font-weight: 900; font-stretch: 110%; }
+.st-svg .st-b { font-size: 14px; font-weight: 600; fill: rgba(255, 255, 255, 0.9); }
+.st-svg .st-s { font-size: 11.5px; font-weight: 600; fill: rgba(255, 255, 255, 0.76); }
+.st-svg .st-sub { font-size: 16px; font-weight: 650; fill: rgba(255, 255, 255, 0.92); }
+.st-svg .st-name { font-size: 54px; font-weight: 900; font-stretch: 118%; letter-spacing: -0.02em; }
+.st-svg .st-num { font-size: 92px; font-weight: 900; font-stretch: 115%; letter-spacing: -0.04em; }
+.st-svg .st-lab { font-size: 11.5px; font-weight: 800; letter-spacing: 0.01em; }
+.st-svg .st-dim { fill: rgba(255, 255, 255, 0.55); }
+.st-svg .st-hot { fill: #ff5a64; }
+.st-svg .st-hot-s { fill: #ff8a8f; }
+.st-svg .st-amber { fill: #ffb020; }
+.st-svg .st-acc-t { fill: var(--c1); }
+.st-svg .st-gl-r, .st-svg .st-gl-r tspan { fill: #ff2a55; stroke: none; mix-blend-mode: screen; }
+.st-svg .st-gl-c, .st-svg .st-gl-c tspan { fill: #22e6ff; stroke: none; mix-blend-mode: screen; }
+.st-hair { fill: none; stroke: rgba(255, 255, 255, 0.5); stroke-width: 1; }
+.st-track { fill: rgba(255, 255, 255, 0.14); }
+.st-ico { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
+.st-ico.st-ico-hot { stroke: #ff3b4e; filter: drop-shadow(0 0 6px rgba(255, 59, 78, 0.7)); }
+.st-ico.st-ico-acc { stroke: var(--c1); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c1) 70%, transparent)); }
+.st-ico.st-ico-w { stroke: rgba(255, 255, 255, 0.85); }
+.st-day { fill: rgba(255, 255, 255, 0.05); stroke: rgba(255, 255, 255, 0.16); stroke-width: 1; }
+.st-day-hot { fill: rgba(255, 40, 60, 0.28); stroke: #ff3b4e; stroke-width: 1.2; }
+.st-chip-bg { fill: rgba(10, 12, 18, 0.55); stroke: rgba(255, 255, 255, 0.24); stroke-width: 1; }
+.st-svg .st-chip-t { font-size: 12px; font-weight: 700; fill: #fff; stroke-width: 0; }
+.st-dot { fill: #ff3b4e; }
+.st-base { fill: none; stroke: rgba(255, 255, 255, 0.2); stroke-width: 1; stroke-dasharray: 3 4; }
+.st-curve { fill: none; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c1) 80%, transparent)); }
+.st-head { fill: #fff; filter: drop-shadow(0 0 8px var(--c1)) drop-shadow(0 0 3px #fff); }
+.st-glow { filter: drop-shadow(0 0 10px var(--c1)); }
+.st-seg { fill: rgba(255, 255, 255, 0.18); }
+.st-seg.past { fill: rgba(255, 255, 255, 0.62); }
+.st-seg.cur { fill: var(--c1); filter: drop-shadow(0 0 5px var(--c1)); }
+.st-ring { fill: none; stroke: var(--c1); stroke-width: 1.4; filter: drop-shadow(0 0 6px var(--c1)); }
+.st-ring2 { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1; stroke-dasharray: 2 5; }
+.st-svg .st-shine { stroke: none; mix-blend-mode: screen; }
+.st-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.st-grain { position: absolute; inset: -60%; opacity: 0.055; pointer-events: none; background-size: 128px 128px; animation: st-grain 0.5s steps(5) infinite; }
+@keyframes st-grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-6%, 4%); } 40% { transform: translate(5%, -5%); } 60% { transform: translate(-3%, 7%); } 80% { transform: translate(7%, 2%); } 100% { transform: translate(0, 0); } }
+.reel.story-on .caps { display: none; }
 .labels { position: absolute; inset: 0; pointer-events: none; }
 .lab {
   position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap;
@@ -265,8 +329,9 @@ html.profile-open .pf-backdrop { opacity: 1; pointer-events: auto; }
 .tile::after { content: ''; position: absolute; inset: 0; border: 2px solid transparent; transition: border-color 0.2s; }
 .tile.on::after { border-color: #fff; }
 .tile:hover .tl-word { transform: scale(1.06); }
-.tl-word { font-weight: 900; font-stretch: 112%; font-size: 21px; line-height: 0.95; text-transform: uppercase; letter-spacing: -0.02em; background: linear-gradient(120deg, var(--c1), var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent; transition: transform 0.3s var(--ease); }
-.tile.long .tl-word { font-size: 14px; font-stretch: 100%; }
+.tl-word { max-width: 100%; font-weight: 900; font-stretch: 112%; font-size: 17px; line-height: 0.95; text-transform: uppercase; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; background: linear-gradient(120deg, #fff, var(--c1) 50%, var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent; transition: transform 0.3s var(--ease); }
+.tile.long .tl-word { font-size: 13px; }
+.tl-n { position: absolute; left: 7px; top: 6px; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 10px; font-weight: 700; color: var(--c1); }
 .tl-title { font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.86); line-height: 1.2; }
 .tl-likes { position: absolute; left: 6px; bottom: 5px; display: flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; }
 .tl-likes svg { width: 12px; height: 12px; fill: #fff; stroke: none; }

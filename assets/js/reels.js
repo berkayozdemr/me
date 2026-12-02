@@ -104,6 +104,7 @@
   // a kick of light, a shockwave through the particles), the pipeline's steps, and the cues for
   // the captions. Everything is on the beat (0.6 s).
   function plan(r) {
+    if (r.story) return r.story.plan;
     var B = BEAT, p = { seg: [], ev: [], steps: [], cue: {} }, t = 0;
     function seg(t0, dur, a, b, style) { p.seg.push({ t0: t0, t1: t0 + dur, A: a, B: b, style: style }); }
     function ev(at, fx, k, shock) { p.ev.push({ t: at, fx: fx, k: k || 1, shock: !!shock }); }
@@ -141,7 +142,9 @@
     p.dur = t;
     return p;
   }
-  LIST.forEach(function (r) { r.plan = plan(r); });
+  // (a project with an explainer, story.js, plays that instead of the standard reel)
+  var STORIES = !!W.Story && !!W.WebGL2RenderingContext && !/[?&](lite|nostory)\b/.test(location.search);
+  LIST.forEach(function (r) { r.story = STORIES ? W.Story.get(r) : null; r.plan = plan(r); });
 
   /* ---------- the page ---------- */
   var feed = $('#feed'), panel = $('#panel'), profile = $('#profile'), gate = $('#gate'), toastEl = $('#toast');
@@ -210,6 +213,17 @@
     return h;
   }
 
+  // the cover: what a reel shows before it plays (and its tile on the profile): its name
+  function coverHTML(r) {
+    var k, name, sub;
+    if (r.kind === 'project') {
+      k = '<b>' + (r.i < 10 ? '0' : '') + r.i + '</b><i></i>' + esc(r.ctx);
+      name = r.cover || r.title; sub = r.hook;
+    } else if (r.kind === 'intro') { k = '<b>' + NPROJ + '</b><i></i>Projects · one reel each'; name = P.name; sub = esc(P.title); }
+    else { k = '<b>' + ICON.mail + '</b><i></i>Contact'; name = "Let's build the next one"; sub = 'Questions, or an idea of your own?'; }
+    return '<div class="poster" aria-hidden="true"><p class="pk">' + k + '</p><p class="pw' + (name.length > 14 ? ' long' : '') + '">' + esc(name) + '</p><p class="ps">' + sub + '</p></div>';
+  }
+
   function metaHTML(r) {
     var desc = r.kind === 'project' ? '<b>' + esc(r.title) + '</b> ' + esc(r.pitch) :
       r.kind === 'intro' ? '<b>' + esc(P.name) + '</b> ' + esc(P.title) + '. ' + esc(P.bio) : '<b>Contact</b> ' + esc(P.email);
@@ -227,14 +241,15 @@
     a.style.setProperty('--c1', r.c1); a.style.setProperty('--c2', r.c2);
     a.setAttribute('aria-roledescription', 'reel');
     a.setAttribute('aria-label', (r.kind === 'project' ? r.title + ', project ' + r.i + ' of ' + NPROJ : r.title));
-    var word = r.word.join(' ');
+    if (r.story) a.classList.add('has-story');
     a.innerHTML =
       '<div class="media">' +
-        '<div class="poster" aria-hidden="true"><span class="pw">' + esc(word) + '</span></div>' +
+        coverHTML(r) +
         '<div class="labels" aria-hidden="true"></div>' +
         '<div class="shade" aria-hidden="true"></div>' +
+        (r.story ? '<div class="story" aria-hidden="true"></div>' : '') +
         '<div class="tap" aria-hidden="true"></div>' +
-        '<div class="caps">' + capsHTML(r) + '</div>' +
+        '<div class="caps">' + (r.story ? '' : capsHTML(r)) + '</div>' +
         '<div class="state" aria-hidden="true"></div>' +
         '<div class="hearts" aria-hidden="true"></div>' +
         metaHTML(r) +
@@ -270,6 +285,12 @@
 
   function timeline(r) {
     if (r.tl || !gsap) return r.tl;
+    if (r.story) {
+      r.tl = r.story.mount($('.story', r.el), storyApi);
+      r.el.classList.add('story-on');
+      r.counts = [];
+      return r.tl;
+    }
     var tl = gsap.timeline({ paused: true }), c = r.plan.cue, q = function (s) { return $(s, r.caps); };
     if (r.kind === 'project') {
       var hook = q('.sc-hook'); tl.set(hook, { autoAlpha: 1 }, c.hook[0]); words(tl, q('.hook'), c.hook[0], 0.09); outFx(tl, hook, c.hook[1] - 0.4);
@@ -373,13 +394,30 @@
     GEN.push(function (N) { var sp = DATA.pipe[id], o = {}; for (var k in sp) o[k] = sp[k]; o.sy = SY; return Shapes.pipe(N, o); });
   });
   var ready = [], boxes = [], wordFor = null, built = 0;
+  // An explainer's own pictures (story.js) go in slots after WORD, filled for the reel in view.
+  var STORY_AT = WORD + 1, STORY_SLOTS = 8, slotGen = [], storyFor = null;
   function ensure(i) {
     if (!E || ready[i] || i === WORD) return;
+    if (i >= STORY_AT) { if (!slotGen[i]) return; var g = slotGen[i](E.N, Shapes, FONT); boxes[i] = g.box; E.setShape(i, g); ready[i] = true; return; }
     var s = GEN[i](E.N); boxes[i] = s.box; E.setShape(i, s); ready[i] = true; built++;
+  }
+  function setStory(r) {
+    if (!E || !r.story || storyFor === r.id) return;
+    storyFor = r.id; r.story.slot = {};
+    var j = 0;
+    Object.keys(r.story.shapes).forEach(function (kind) {
+      var sh = r.story.shapes[kind];
+      if (kind === 'word') return;
+      if (sh.layer != null) { r.story.slot[kind] = sh.layer; return; }
+      if (j >= STORY_SLOTS) return;
+      var L = STORY_AT + j++;
+      r.story.slot[kind] = L; slotGen[L] = sh.gen; ready[L] = false;
+    });
   }
   function setWord(r) {
     if (!E || wordFor === r.id) return;
-    var s = r.kind === 'intro' ? null : Shapes.text(E.N, r.word, FONT, 11 + r.i, { px: 220, edge: 0.3, stretch: r.word.join('').length > 6 ? 'normal' : 'expanded' });
+    var lines = r.story ? r.story.word : r.word;
+    var s = r.kind === 'intro' ? null : Shapes.text(E.N, lines, FONT, 11 + r.i, { px: 220, edge: 0.3, stretch: lines.join('').length > 6 ? 'normal' : 'expanded' });
     if (r.kind === 'intro') { ensure(1); s = null; }
     if (r.kind === 'contact') { ensure(11); s = null; }
     if (s) { boxes[WORD] = s.box; E.setShape(WORD, s); }
@@ -388,6 +426,7 @@
   function layersOf(r) {
     if (r.kind === 'intro') return [0, 1];
     if (r.kind === 'contact') return [0, 11];
+    if (r.story) return storyFor === r.id ? [0].concat(r.story.order.map(function (k) { return r.story.slot[k]; }).filter(function (L) { return L != null; })) : [0];
     return [0, r.film.shape, r.film.pipe];
   }
 
@@ -407,9 +446,61 @@
   // where each kind of picture sits in the upright frame: [x, y, half width, half height] in
   // screen units (-1 to 1, y up), above the captions
   var REG = { scatter: [0, 0.12, 1.3, 0.95], word: [0, 0.3, 0.86, 0.17], shape: [0, 0.27, 0.9, 0.31], pipe: [0, 0.32, 0.95, 0.41], intro: [0, 0.3, 0.88, 0.2], mark: [0, 0.32, 0.62, 0.22] };
+  // the story's frame (360 x 640, fitted inside the reel) in world units, at the shapes' depth
+  var VB = { s: 1, ox: 0, oy: 0, cw: 1, ch: 1 };
+  function frameVB(cw, ch) { VB.cw = cw; VB.ch = ch; VB.s = Math.min(cw / 360, ch / 640); VB.ox = (cw - 360 * VB.s) / 2; VB.oy = (ch - 640 * VB.s) / 2; }
+  function vbWorld(v, out) {
+    out[0] = ((VB.ox + v[0] * VB.s) / VB.cw * 2 - 1) * HW; out[1] = (1 - (VB.oy + v[1] * VB.s) / VB.ch * 2) * HH;
+    out[2] = v[2] * VB.s / VB.cw * 2 * HW; out[3] = v[3] * VB.s / VB.ch * 2 * HH;
+    return out;
+  }
+  var vbTmp = [0, 0, 0, 0], prj = [0, 0], prj2 = [0, 0], ptA = [0, 0, 0];
+  // what story.js may ask of the particles: where a point of one of its pictures is on screen
+  // (in the story's frame), with the camera, and how many frame units one unit of the picture is
+  var storyApi = {
+    get gl() { return !!E; },
+    project: function (kind, x, y, out) {
+      var r = cur;
+      out = out || [0, 0, 1];
+      if (!r || !r.story) return out;
+      var sh = r.story.shapes[kind], L = kind === 'word' ? WORD : r.story.slot && r.story.slot[kind];
+      var o = !E || L == null ? null : S.B.layer === L ? S.B : S.A.layer === L ? S.A : null;
+      if (!o) {
+        var box = sh.box || [1, 1], sc = Math.min(sh.reg[2] / box[0], sh.reg[3] / box[1]);
+        out[0] = sh.reg[0] + x * sc; out[1] = sh.reg[1] - y * sc; out[2] = sc;
+        return out;
+      }
+      ptA[0] = o.pos[0] + o.scale * x; ptA[1] = o.pos[1] + o.scale * y; ptA[2] = 0;
+      E.project(ptA, prj);
+      ptA[0] += o.scale * 0.1;
+      E.project(ptA, prj2);
+      var k = VB.cw * 0.5 / ASPECT;
+      out[0] = ((prj[0] * k + VB.cw * 0.5) - VB.ox) / VB.s;
+      out[1] = ((VB.ch * 0.5 - prj[1] * VB.ch * 0.5) - VB.oy) / VB.s;
+      out[2] = Math.abs(prj2[0] - prj[0]) * k / VB.s / 0.1;
+      return out;
+    }
+  };
+  function placeStory(o, sh, L, r, t) {
+    var w = vbWorld(sh.reg, vbTmp), box = boxes[L] || [1, 1], rot = o.rot;
+    o.layer = L; o.fx = sh.fx;
+    o.pos[0] = w[0]; o.pos[1] = w[1]; o.pos[2] = 0;
+    o.scale = Math.min(w[2] / box[0], w[3] / box[1]);
+    if (sh.sway) { rot[0] = Math.sin(t * 0.35) * sh.sway; rot[1] = Math.sin(t * 0.27 + 1) * sh.sway * 0.4; }
+    if (sh.tilt) { rot[0] += sh.tilt[0]; rot[1] += sh.tilt[1]; }
+    o.c1 = r.lin1; o.c2 = r.lin2;
+    o.gain = sh.gain || 1;
+  }
   function place(o, kind, r, t) {
     var f = r.film, L, fx, reg, rot = o.rot, fit = [1, 1];
     rot[0] = rot[1] = rot[2] = 0;
+    if (r.story) {
+      var sh = r.story.shapes[kind];
+      if (kind === 'word') sh = r.story.shapes.word;
+      if (sh && kind === 'word') { placeStory(o, sh, WORD, r, t); o.fx = 1; rot[0] = Math.sin(t * 0.4) * 0.12; rot[1] = Math.sin(t * 0.3) * 0.05; return; }
+      if (sh && r.story.slot && r.story.slot[kind] != null) { placeStory(o, sh, r.story.slot[kind], r, t); return; }
+      if (sh) kind = 'scatter';
+    }
     if (kind === 'scatter') { L = 0; fx = 0; reg = REG.scatter; rot[0] = t * 0.05; rot[1] = 0.95; }
     else if (kind === 'word') {
       if (r.kind === 'intro') { L = 1; fx = 1; reg = REG.intro; }
@@ -444,10 +535,12 @@
     var p = r.plan, s = segAt(p, t), m = s.t1 > s.t0 ? clamp((t - s.t0) / (s.t1 - s.t0), 0, 1) : 1;
     m = inOut(m);
     var cw = canvas.clientWidth || 1, ch = canvas.clientHeight || 1;
-    ASPECT = cw / ch; HW = HH * ASPECT;
+    ASPECT = cw / ch; HW = HH * ASPECT; frameVB(cw, ch);
     place(S.A, s.A, r, t); place(S.B, m > 0 ? s.B : s.A, r, t);
     ensure(S.A.layer); ensure(S.B.layer);
-    S.time += dt;
+    // (an explainer's particles run on its own clock, so it plays the same every time)
+    var SF = r.story ? r.story.fx(t) : null;
+    if (SF) S.time = t + 40; else S.time += dt;
     S.morph = m; S.style = REDUCE ? 4 : s.style;
     for (var q = 0; q < 3; q++) S.mid[q] = (S.A.pos[q] + S.B.pos[q]) / 2;
     var arc = Math.sin(Math.PI * m), K = s.style === 5 ? 0.4 : 1, tt = S.time;
@@ -469,9 +562,18 @@
     S.cam.fov = FOV + (REDUCE ? 0 : arc * arc * K * (s.style === 2 ? 0.1 : 0.03));
     S.focus = Math.hypot(S.cam.pos[0] - lerp(S.A.pos[0], S.B.pos[0], m), S.cam.pos[1] - lerp(S.A.pos[1], S.B.pos[1], m), dist);
     S.aperture = 0.0022 + arc * K * 0.01;
-    S.chaos = REDUCE ? 0 : arc * K * 0.5;
+    S.chaos = REDUCE ? 0 : arc * K * 0.5 + (SF && SF.chaos || 0);
     S.countGain = Math.pow(COUNT_BASE / E.count, 0.6);
-    S.pipe = r.kind === 'project' ? pipeV(p, t) : 0;
+    S.pipe = SF ? SF.pipe || 0 : r.kind === 'project' ? pipeV(p, t) : 0;
+    S.story = SF ? SF.u : null;
+    if (SF && SF.c1) { S.A.c1 = S.B.c1 = SF.c1; S.A.c2 = S.B.c2 = SF.c2; }
+    // the explainer's camera: it frames a point of its picture (in the story's frame) and moves in
+    if (SF && SF.cam && !REDUCE) {
+      var cv = vbWorld([SF.cam[0], SF.cam[1], 0, 0], vbTmp), cd = dist * SF.cam[2];
+      S.cam.target[0] = cv[0] + shakeX * 0.4; S.cam.target[1] = cv[1] + shakeY * 0.4;
+      S.cam.pos[0] = cv[0] + mx * 0.08 + shakeX + (SF.cam[3] || 0); S.cam.pos[1] = cv[1] + my * 0.05 + shakeY; S.cam.pos[2] = cd;
+      S.focus = cd; S.aperture = 0.0022 + arc * K * 0.01 + (SF.blur || 0);
+    }
     // the eye (Icontact) looks around and blinks
     blink.next -= dt;
     if (blink.next <= 0 && !blink.t) { blink.t = 0.001; blink.next = 2.5 + Math.random() * 3.5; }
@@ -495,7 +597,8 @@
     }
     // light and colour
     var Q = S.post;
-    for (var c = 0; c < 3; c++) { Q.bg1[c] = (r.lin1[c] * 0.6 + 0.02) * 0.05; S.dust.c1[c] = r.lin1[c] * 0.55; S.dust.c2[c] = r.lin2[c] * 0.55; Q.flashCol[c] = lerp(1, r.lin1[c], 0.4); }
+    var L1 = SF && SF.c1 || r.lin1, L2 = SF && SF.c2 || r.lin2;
+    for (var c = 0; c < 3; c++) { Q.bg1[c] = (L1[c] * 0.6 + 0.02) * 0.05; S.dust.c1[c] = L1[c] * 0.55; S.dust.c2[c] = L2[c] * 0.55; Q.flashCol[c] = lerp(1, L1[c], 0.4); }
     Q.glow[0] = tmp[0]; Q.glow[1] = tmp[1];
     Q.center[0] = 0.5 + tmp[0] / ASPECT * 0.25; Q.center[1] = 0.5 + tmp[1] * 0.25;
     Q.bloom = 0.5 + arc * K * 0.25 + kick * 0.25;
@@ -503,6 +606,12 @@
     Q.aberr = REDUCE ? 0.0015 : 0.002 + arc * K * 0.005 + kick * 0.003;
     Q.flash = REDUCE ? 0 : flash;
     S.bright = 0.5;
+    if (SF) {
+      S.bright *= SF.bright == null ? 1 : SF.bright;
+      Q.aberr += REDUCE ? 0 : SF.aberr || 0;
+      Q.streak = 0.35 + (SF.streak || 0);
+      if (SF.clear) { S.clear = SF.clear; S.clearK = SF.clear[4]; } else S.clearK = 0;
+    } else { Q.streak = 0.35; S.clearK = 0; }
     // (a new reel fades up from black, as the canvas moves to it)
     Q.fade = clamp((performance.now() - shownAt) / 350, 0, 1);
     E.render(S);
@@ -548,7 +657,7 @@
 
   function startMusic() {
     if (!cur || !started || Sound.muted || !playingNow()) { stopMusic(); return; }
-    musicOn = Sound.play(Sound.offset(cur.i) + t);
+    musicOn = Sound.play((cur.story ? cur.story.music : Sound.offset(cur.i)) + t);
     musicT0 = t;
   }
   function stopMusic() { if (musicOn || Sound.playing()) Sound.stop(); musicOn = false; }
@@ -564,7 +673,7 @@
     counts(r, 0);
     if (E) {
       r.media.insertBefore(canvas, r.media.firstChild); shownAt = performance.now();
-      setWord(r); layersOf(r).forEach(ensure);
+      setStory(r); setWord(r); (r.story ? layersOf(r).slice(0, 2) : layersOf(r)).forEach(ensure);
     }
     stateIcon(null);
     if (started) startMusic();
@@ -605,9 +714,11 @@
       var e = musicOn ? Sound.elapsed() : null;
       if (e != null) t = musicT0 + e; else t += dt;
       if (t >= dur) {
-        // loop: the music plays on (it is still on the beat), the reel starts over
+        // loop: the music plays on (it is still on the beat), the reel starts over; an explainer
+        // starts its own part of the score again, so its cuts stay on its beats
         t -= dur; lastT = 0; musicT0 -= dur;
         if (r.tl) r.tl.time(0, true);
+        if (r.story && started) startMusic();
       }
       // sounds on the beat (only when playing through, not when scrubbing)
       if (started) {
@@ -615,21 +726,26 @@
           if (ev.t > lastT && ev.t <= t && ev.t > 0) {
             if (ev.fx === 'whoosh') Sound.fx('whoosh', 0.35 * ev.k);
             else if (ev.fx === 'impact') Sound.fx('impact', 0.4 * ev.k);
-            else Sound.fx('tick', 0.5 * ev.k, 1.25);
+            else if (ev.fx === 'riser') Sound.fx('riser', 0.4 * ev.k);
+            else Sound.fx('tick', 0.5 * ev.k, ev.rate || 1.25);
           }
         });
       }
       lastT = t;
     }
+    draw(r, t, playingNow() ? dt : dt * 0.25);
+    if (E) { governor(dt); idleBuild(); }
+  }
+  // one frame of reel r at time t (also used to record the preview, frame by frame)
+  function draw(r, t, dt) {
     if (r.tl) r.tl.time(t, true);
     counts(r, t);
-    r.fill.style.transform = 'scaleX(' + (t / dur).toFixed(4) + ')';
+    r.fill.style.transform = 'scaleX(' + (t / r.plan.dur).toFixed(4) + ')';
     if (E) {
-      stage(r, t, playingNow() ? dt : dt * 0.25);
+      stage(r, t, dt);
       if (!r.el.classList.contains('lit')) r.el.classList.add('lit');
-      governor(dt);
-      idleBuild();
     }
+    if (r.story) r.story.update(t, dt);
   }
 
   // Keep the frame rate: fewer pixels first, then fewer particles; back up when there is room.
@@ -650,8 +766,15 @@
     }
   }
   // build the shapes of the reels round the one in view, one per frame
+  var idleGap = 0;
   function idleBuild() {
-    if (built >= GEN.length || !cur) return;
+    if (!cur) return;
+    if (cur.story && storyFor === cur.id) {
+      if (idleGap-- > 0) return;
+      var ls0 = layersOf(cur);
+      for (var q = 0; q < ls0.length; q++) if (!ready[ls0[q]]) { ensure(ls0[q]); idleGap = 3; return; }
+    }
+    if (built >= GEN.length) return;
     for (var k = 0; k < 4; k++) {
       var r = LIST[cur.i + (k % 2 ? -1 : 1) * Math.ceil((k + 1) / 2)];
       if (!r) continue;
@@ -961,11 +1084,13 @@
     var g = $('.pf-grid', profile);
     LIST.forEach(function (r) {
       if (r.kind !== 'project') return;
-      var b = el('button', 'tile' + (Math.max.apply(null, r.word.map(function (w) { return w.length; })) > 6 ? ' long' : ''));
+      var name = r.cover || r.title, longest = Math.max.apply(null, name.split(/\s+/).map(function (w) { return w.length; }));
+      var b = el('button', 'tile' + (longest > 9 || name.length > 16 ? ' long' : ''));
       b.type = 'button'; b.setAttribute('data-i', r.i);
       b.style.setProperty('--c1', r.c1); b.style.setProperty('--c2', r.c2);
       b.setAttribute('aria-label', 'Watch ' + r.title);
-      b.innerHTML = '<span class="tl-word">' + esc(r.word.join(' ')) + '</span><span class="tl-title">' + esc(r.title) + '</span><span class="tl-likes">' + ICON.heart + '0</span>';
+      // (the same cover as the reel: its number and its name)
+      b.innerHTML = '<span class="tl-n">' + (r.i < 10 ? '0' : '') + r.i + '</span><span class="tl-word">' + esc(name) + '</span><span class="tl-title">' + esc(String(r.ctx).split(' · ')[0]) + '</span><span class="tl-likes">' + ICON.heart + '0</span>';
       g.appendChild(b);
     });
     g.addEventListener('click', function (e) {
@@ -1055,13 +1180,13 @@
     if (lite || !W.Engine || !Shapes) return;
     canvas = d.createElement('canvas'); canvas.className = 'gl'; canvas.setAttribute('aria-hidden', 'true');
     E = W.Engine.create(canvas, {
-      N: 49152, layers: WORD + 1, count: MOBILE ? 32768 : 45056,
+      N: 49152, layers: STORY_AT + STORY_SLOTS, count: MOBILE ? 32768 : 45056,
       maxDpr: 2, maxPixels: MOBILE ? 1.1e6 : 1.6e6
     });
     if (!E) { canvas = null; return; }
     COUNT_BASE = E.count;
     html.classList.add('gl-on');
-    E.onRestore = function () { ready = []; built = 0; wordFor = null; if (cur) { setWord(cur); layersOf(cur).forEach(ensure); } };
+    E.onRestore = function () { ready = []; built = 0; wordFor = null; storyFor = null; if (cur) { setStory(cur); setWord(cur); layersOf(cur).slice(0, 2).forEach(ensure); } };
   }
 
   function boot() {
@@ -1077,7 +1202,16 @@
     paint(null);
   }
   // (for testing: ?debug exposes the clock)
-  if (/[?&]debug\b/.test(location.search)) W.__reels = { seek: seek, step: step, goTo: goTo, get t() { return t; }, get cur() { return cur; }, get E() { return E; }, S: S, ready: ready, boxes: boxes, pause: setPaused, begin: begin };
+  if (/[?&]debug\b/.test(location.search)) {
+    W.__reels = { seek: seek, step: step, goTo: goTo, get t() { return t; }, get cur() { return cur; }, get E() { return E; }, S: S, ready: ready, boxes: boxes, pause: setPaused, begin: begin,
+      // recording: hold the clock and draw exactly the frame at time x (every shape built first)
+      render: function (x, fps) {
+        if (!cur) return;
+        userPaused = true; shownAt = -1e6;
+        if (E) { setStory(cur); setWord(cur); layersOf(cur).forEach(ensure); }
+        t = x; lastT = x; draw(cur, x, 1 / (fps || 30));
+      } };
+  }
   W.addEventListener('hashchange', function () { var r = fromHash(location.hash); if (r && r !== cur) goTo(r.i); });
   var fontsReady = d.fonts && d.fonts.load ? Promise.race([Promise.all([d.fonts.load("900 100px Archivo"), d.fonts.load("900 100px Archivo", 'ÖİĞŞ')]), new Promise(function (ok) { setTimeout(ok, 1500); })]) : Promise.resolve();
   fontsReady.then(boot, boot);

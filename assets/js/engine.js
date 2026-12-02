@@ -43,6 +43,7 @@ uniform mat4 uMA, uMB, uView, uProj;
 uniform vec3 uA1, uA2, uB1, uB2, uMid, uLook;
 uniform float uGA, uGB, uMorph, uTime, uPx, uSize, uFocus, uAperture, uBright, uMaxPt, uChaos, uTanHalf, uPipe, uClearK;
 uniform vec4 uMouse, uClear;
+uniform vec4 uStory;               // the explainer reels' own values (story.js): see fx 40-42
 uniform vec4 uTrail[8];
 uniform vec4 uShock[2];
 out vec3 vCol;
@@ -213,6 +214,48 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
     else if (k == 6) { col = mix(c1, vec3(1.0, 0.4, 0.3), 0.5); br = 0.3 + 2.4 * pow(max(0.0, sin(t * 3.1 + a * 4.0)), 10.0); }
     else if (k == 7) { col = mix(c1, c2, a) * 0.6; br = 0.07; }
     else { col = mix(c2, c1, a) * 0.8 + 0.08; br = b > 0.5 ? 0.75 : 0.3; }
+  } else if (f == 40) {               // story: a clock whose hands race round (uStory.x: the minute hand's angle)
+    if (k == 1 || k == 2) {
+      float ang = k == 1 ? uStory.x : uStory.x / 12.0 + 0.9;
+      p.xy = rot(-ang) * p.xy;
+      col = k == 1 ? mix(c2, vec3(1.0), 0.55) : mix(c1, vec3(1.0), 0.25);
+      br = (k == 1 ? 1.5 : 1.25) * (0.6 + 0.4 * a);
+    } else if (k == 3) {               // the ticks flare as the minute hand passes them
+      float g = exp(-fract(uStory.x / 6.2831853 - a) * 9.0);
+      col = mix(c1, vec3(1.0), g * 0.7); br = (b > 0.5 ? 0.85 : 0.45) + g * 2.2;
+    } else if (k == 0) {               // light chases round the ring behind the hand
+      float g = exp(-fract(uStory.x / 6.2831853 - a) * 4.0);
+      col = mix(mix(c1, c2, a), vec3(1.0), g * 0.4); br = 0.55 + g * 1.4;
+    } else { col = mix(c1, c2, 0.5); br = a > 0.5 ? 1.6 : 0.06; }
+  } else if (f == 41) {               // story: jobs queue at a gate, then run on parallel lanes
+    // uStory.y: how many pairs of lanes are open (0-4, from the middle out); uStory.w: holding back (0-1)
+    float lane = floor(b * 8.0 + 0.5), ly = (lane - 3.5) / 3.5 * 0.62;
+    float open = clamp(uStory.y - (abs(lane - 3.5) - 0.5), 0.0, 1.0);
+    if (k == 2) {
+      float sp = 0.42 + hq(lane * 1.7 + c * 3.1) * 0.2, hd = fract(t * sp + c + lane * 0.13) - a * 0.07;
+      if (hd < 0.25) { float q = clamp(hd / 0.25, 0.0, 1.0); p.x = -0.2 + q * 0.3; p.y = ly * q * q * (3.0 - 2.0 * q); }
+      else { p.x = 0.1 + (hd - 0.25) / 0.75 * 0.95; p.y = ly; }
+      float edge = smoothstep(-0.25, -0.12, p.x) * smoothstep(1.06, 0.92, p.x);
+      col = mix(c2, vec3(1.0), (1.0 - a) * 0.65); br = pow(1.0 - a, 1.4) * 2.0 * edge * open;
+    } else if (k == 1) {
+      float g = exp(-pow((a - fract(t * 0.5 + lane * 0.21)) * 8.0, 2.0));
+      col = mix(c1, c2, a); br = (0.1 + 0.35 * open) * (1.0 + g * open);
+    } else if (k == 3) {
+      float pulse = 0.5 + 0.5 * sin(t * 7.0 + a * 12.0);
+      col = mix(mix(c1, vec3(1.0), 0.3), vec3(1.0, 0.62, 0.18), uStory.w); br = 0.9 + pulse * 0.6 * (1.0 - uStory.w) + uStory.w * 0.5;
+    } else {                           // the queue: jobs drift in to the gate, and bunch up when it holds back
+      float ph = fract(t * (0.3 - uStory.w * 0.22) + c), x = mix(-1.02 + ph * 0.78, -0.34 - a * 0.36, uStory.w * 0.75);
+      p.x = x; p.y += (b - 0.5) * 0.05 * (1.0 + uStory.w * 2.0);
+      col = mix(c1, vec3(1.0), 0.3); br = 0.7 * smoothstep(-1.02, -0.9, x) * (0.4 + 0.6 * ph);
+    }
+  } else if (f == 42) {               // story: a spreadsheet read by a scan line (uStory.z: 0 top, 1 bottom)
+    float s = uStory.z * 1.1 - 0.05, near = exp(-pow((b + 0.05 - s) * 9.0, 2.0)) * step(0.001, uStory.z) * step(uStory.z, 0.999);
+    float past = smoothstep(b, b + 0.08, s);
+    if (k == 1) { col = mix(c1, c2, a) * 0.8 + 0.05; br = 0.18 + near * 1.2; }
+    else if (k == 3) { col = mix(c1, vec3(1.0), 0.5); br = 0.85 + near; }
+    else if (k == 4) { col = mix(mix(vec3(0.75, 0.8, 0.9), c1, past), vec3(1.0), near * 0.5); br = 0.45 + past * (1.1 + 0.3 * sin(t * 4.0 + b * 30.0)) + near * 1.4; }
+    else if (k == 5) { col = mix(vec3(0.75, 0.8, 0.9), vec3(1.0, 0.55, 0.15), past); br = 0.45 + past * (1.4 + 0.8 * sin(t * 8.0)) + near * 1.4; }
+    else { col = mix(vec3(0.7, 0.76, 0.86), vec3(1.0), near * 0.6); br = 0.4 + near * 1.6; }
   } else if (f >= 15) {               // a pipeline: its steps light up one by one, and light runs along the links
     // b: the step a point belongs to (/ 8). uPipe: how far the case study has got (2.4: step 2
     // lit, step 3 on its way). The newest step is the brightest.
@@ -747,7 +790,7 @@ void main() {
     this.f1('uPx', px); this.f1('uSize', S.size); this.f1('uFocus', S.focus); this.f1('uAperture', S.aperture);
     this.f1('uBright', S.bright * enc * (S.countGain || 1)); this.f1('uMaxPt', maxPt); this.f1('uChaos', S.chaos); this.f1('uTanHalf', this.tanHalf); this.f1('uPipe', S.pipe || 0);
     this.f4v('uMouse', S.mouse); this.f4v('uTrail', S.trail); this.f4v('uShock', S.shock);
-    this.f4v('uClear', S.clear || ZERO4); this.f1('uClearK', S.clearK || 0);
+    this.f4v('uClear', S.clear || ZERO4); this.f4v('uStory', S.story || ZERO4); this.f1('uClearK', S.clearK || 0);
     gl.drawArrays(gl.POINTS, 0, Math.min(this.count, this.N));
     gl.disable(gl.BLEND);
 
