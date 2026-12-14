@@ -1473,6 +1473,177 @@
     return b.done();
   };
 
+  /* ---------- logistics: the AI logistics platform's explainer (stories/logistics.js) ---------- */
+
+  // Logistics: the nine sources a shipment's times come from, each its own kind of window, three by
+  // three: a carrier's API (lines between braces), a carrier's web page (a header and a table) or a
+  // tracking service (rings and lines). Two of them are guarded (a shield over the window). Built at
+  // its final size (DOORS gives the windows). Kinds: 1 a window's frame, 2 what it shows (a: how far
+  // down the window, 0-1), 3 its top bar, 4 its guard, all with b: the window / 16 and c: when it
+  // opens / 16; 5 dust.
+  // The windows, row by row: API, web page, API; API, API, web page; web page, tracking, tracking.
+  var DOORS = { x: [-0.6, 0, 0.6], y: [0.52, 0, -0.52], hw: 0.25, hh: 0.17, type: [0, 1, 0, 0, 0, 1, 1, 2, 2], guard: [2, 5], order: [4, 0, 8, 2, 6, 1, 7, 3, 5] };
+  G.doorsLayout = DOORS;
+  G.doors = function (N) {
+    var b = new Builder(N, 541), r = b.r, P = [0, 0], HW = DOORS.hw, HH = DOORS.hh, rank = [];
+    DOORS.order.forEach(function (w, i) { rank[w] = i; });
+    for (var i = 0; i < N; i++) {
+      var u = r(), w = (r() * 9) | 0, cx = DOORS.x[w % 3], cy = DOORS.y[(w / 3) | 0], ty = DOORS.type[w];
+      var x = 0, y = 0, z = 0, k = 0, a = r(), o = rank[w] / 9 * 0.7 + r() * 0.2, core = true;
+      var top = cy + HH - 0.07, bot = cy - HH + 0.035;
+      if (u < 0.27) {
+        onRoundRect(r, P, cx, cy, HW, HH, 0.022); x = P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018; k = 1;
+      } else if (u < 0.35) {
+        // the top bar: a line under it and three dots
+        if (r() < 0.6) { x = cx - HW + r() * 2 * HW; y = cy + HH - 0.052 + gauss(r) * 0.0015; }
+        else { var dn = (r() * 3) | 0, da = r() * TAU, dr = Math.sqrt(r()) * 0.008; x = cx - HW + 0.03 + dn * 0.026 + Math.cos(da) * dr; y = cy + HH - 0.027 + Math.sin(da) * dr; }
+        k = 3;
+      } else if (u < 0.88) {
+        var v = r();
+        if (ty === 0) {
+          // an API's answer: a brace on each side, and four indented lines between them
+          if (v < 0.26) {
+            var sd = r() < 0.5 ? -1 : 1, q = r(), bx = cx + sd * (HW - 0.05), hy = (top - bot) / 2, my = (top + bot) / 2;
+            x = bx + sd * (0.012 - 0.026 * Math.pow(Math.abs(q * 2 - 1), 3)) - sd * 0.022 * Math.exp(-Math.pow((q - 0.5) * 9, 2)); y = my + (q * 2 - 1) * hy;
+          } else {
+            var ln = (r() * 4) | 0, len = [0.2, 0.28, 0.16, 0.24][(ln + w) % 4], ind = ln === 0 || ln === 3 ? 0 : 0.04;
+            x = cx - HW + 0.1 + ind + r() * len; y = top - 0.02 - ln * ((top - bot - 0.04) / 3) + gauss(r) * 0.002;
+          }
+        } else if (ty === 1) {
+          // a web page: a heading, then a table of three rows and three columns
+          if (v < 0.2) { x = cx - HW + 0.04 + r() * 0.24; y = top - 0.012 + gauss(r) * 0.004; }
+          else {
+            var row = (r() * 3) | 0, col = (r() * 3) | 0, cw = (2 * HW - 0.08) / 3;
+            x = cx - HW + 0.04 + col * cw + r() * (cw - 0.035) * (0.55 + 0.45 * (((w + row * 2 + col) % 3) / 2));
+            y = top - 0.07 - row * ((top - bot - 0.085) / 2) + gauss(r) * 0.002;
+          }
+        } else {
+          // a tracking service: a signal (three rings round a dot) and two lines beside it
+          if (v < 0.6) {
+            var rg = (r() * 4) | 0, an = r() * TAU, rd = rg === 0 ? Math.sqrt(r()) * 0.012 : rg * 0.03;
+            x = cx - HW + 0.13 + Math.cos(an) * rd; y = (top + bot) / 2 + Math.sin(an) * rd;
+          } else { var l2 = r() < 0.5 ? 0 : 1; x = cx + 0.02 + r() * (l2 ? 0.12 : 0.18); y = (top + bot) / 2 + (l2 ? -0.03 : 0.03) + gauss(r) * 0.002; }
+        }
+        x += gauss(r) * 0.0012; k = 2; a = Math.min(1, Math.max(0, (top - y) / (top - bot)));
+      } else if (u < 0.93) {
+        // the guard: a shield over the middle of the window, a little in front (only two windows have one)
+        w = DOORS.guard[(r() * DOORS.guard.length) | 0]; cx = DOORS.x[w % 3]; cy = DOORS.y[(w / 3) | 0];
+        var g = r(), gy = cy - 0.015, gw = 0.072, gh = 0.092, e = r();
+        if (g < 0.72) {
+          // its outline: flat on top, the sides run down into a point
+          if (e < 0.3) { x = cx + (r() * 2 - 1) * gw; y = gy + gh; }
+          else { var sg = r() < 0.5 ? -1 : 1, t2 = r(); x = cx + sg * gw * (t2 < 0.45 ? 1 : 1 - Math.pow((t2 - 0.45) / 0.55, 1.6)); y = gy + gh - t2 * 2 * gh; }
+        } else { var t3 = r(); if (t3 < 0.4) { x = cx - 0.032 + t3 / 0.4 * 0.024; y = gy + 0.004 - t3 / 0.4 * 0.03; } else { x = cx - 0.008 + (t3 - 0.4) / 0.6 * 0.045; y = gy - 0.026 + (t3 - 0.4) / 0.6 * 0.062; } }
+        x += gauss(r) * 0.0016; y += gauss(r) * 0.0016; z = 0.03; k = 4; core = false; o = 0.9;
+      } else {
+        x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 0.8; z = -0.08 + gauss(r) * 0.04; k = 5; core = false; w = 0; o = r() * 0.3;
+      }
+      b.put(x, y, z, o, k, a, w / 16, rank[w] / 16, core);
+    }
+    b.box = [0.86, 0.7];
+    return b.done();
+  };
+
+  // Logistics: two clocks side by side, the port's own and UTC (the shader turns their hands).
+  // Built at its final size (CLOCKS gives the centres and the radius). Kinds: 0 a ring (a: round
+  // it), 1 a minute hand, 2 an hour hand (both built pointing to 12; a: along the hand), 3 the
+  // twelve hour marks (a: which / 12), 4 a hub and a faint face, 5 the link from the first clock
+  // to the second (a: along it), all with c: the clock / 8; 6 dust.
+  var CLOCKS = { x: [-0.5, 0.5], y: 0, r: 0.4 };
+  G.clocksLayout = CLOCKS;
+  G.clocks = function (N) {
+    var b = new Builder(N, 551), r = b.r, R = CLOCKS.r;
+    for (var i = 0; i < N; i++) {
+      var u = r(), w = r() < 0.5 ? 0 : 1, cx = CLOCKS.x[w], cy = CLOCKS.y, x = 0, y = 0, z = 0, k = 0, a = r(), bb = r(), o = w * 0.3 + r() * 0.3, core = true;
+      if (u < 0.34) {
+        var ang = r() * TAU, rr = R + gauss(r) * 0.004 + (r() < 0.2 ? r() * 0.02 : 0);
+        x = cx + Math.sin(ang) * rr; y = cy + Math.cos(ang) * rr; z = gauss(r) * 0.008; k = 0; a = ang / TAU;
+      } else if (u < 0.5) {
+        var tk = (r() * 12) | 0, big = tk % 3 === 0, a2 = tk / 12 * TAU, dd = R * (0.9 - r() * (big ? 0.16 : 0.08)), wd = (r() - 0.5) * (big ? 0.014 : 0.008);
+        x = cx + Math.sin(a2) * dd + Math.cos(a2) * wd; y = cy + Math.cos(a2) * dd - Math.sin(a2) * wd; k = 3; a = tk / 12; bb = big ? 1 : 0.4;
+      } else if (u < 0.66) {
+        var s = r(); x = cx + gauss(r) * 0.0045 * (1.2 - s); y = cy - R * 0.1 + s * R * 0.88; z = 0.02; k = 1; a = s;
+      } else if (u < 0.8) {
+        var s2 = r(); x = cx + gauss(r) * 0.0075 * (1.2 - s2); y = cy - R * 0.08 + s2 * R * 0.58; z = 0.035; k = 2; a = s2;
+      } else if (u < 0.86) {
+        var a3 = r() * TAU, d3 = r() < 0.4 ? Math.sqrt(r()) * 0.022 : Math.sqrt(r()) * R * 0.86;
+        x = cx + Math.sin(a3) * d3; y = cy + Math.cos(a3) * d3; z = d3 < 0.03 ? 0.05 : -0.02; k = 4; a = d3 < 0.03 ? 1 : 0;
+      } else if (u < 0.93) {
+        // the link: an arc over the two clocks, from the first to the second, with an arrowhead
+        var t = r(), ax0 = CLOCKS.x[0] + 0.12, ax1 = CLOCKS.x[1] - 0.12, top = cy + R + 0.2;
+        if (t < 0.86) { var q = t / 0.86; x = ax0 + (ax1 - ax0) * q; y = cy + R + 0.06 + (top - cy - R - 0.06) * Math.sin(Math.PI * q); a = q; }
+        else { var hd = (t - 0.86) / 0.14, up = r() < 0.5 ? 1 : -1; x = ax1 - hd * 0.05 * (up > 0 ? 0.25 : 1.1); y = cy + R + 0.06 + hd * 0.055 * (up > 0 ? 1.15 : 0.35); a = 1; }
+        x += gauss(r) * 0.002; y += gauss(r) * 0.002; k = 5; w = 0; core = false; o = 0.7 + a * 0.2;
+      } else {
+        x = (r() * 2 - 1) * 1.0; y = (r() * 2 - 1) * 0.7; z = -0.08 + gauss(r) * 0.04; k = 6; core = false; o = r() * 0.3;
+      }
+      b.put(x, y, z, o, k, a, bb, w / 8, core);
+    }
+    b.box = [0.92, 0.62];
+    return b.done();
+  };
+
+  // Logistics: one sailing, seen from the side: three ports on the water (loading, a stop on the way,
+  // discharge), each a crane over the berth and a ring above it, and a ship that the shader moves
+  // from one to the next. Built at its final size, the ship at the first port (SAIL gives the ports,
+  // the waterline, and how far above it the rings are). Kinds: 1 the sea (a: across; b: how deep /
+  // 8), 2 a port (b: which / 8; c: 0 its quay and crane, 1 its ring), 3 the route (a: along it,
+  // 0-1), 4 the ship, 5 its boxes (c: which / 16; a: 1 on the one the story follows), 6 dust.
+  var SAIL = { x: [-0.66, 0, 0.66], y: -0.16, ring: 0.4 };
+  G.sailLayout = SAIL;
+  G.sail = function (N) {
+    var b = new Builder(N, 561), r = b.r, WY = SAIL.y, P = [0, 0];
+    function seg(x0, y0, x1, y1) { var t = r(); P[0] = x0 + (x1 - x0) * t; P[1] = y0 + (y1 - y0) * t; }
+    function box(x0, y0, w, h) { var e = r() * 4, q = e % 1; P[0] = x0 + (e < 1 ? q * w : e < 2 ? w : e < 3 ? w - q * w : 0); P[1] = y0 + (e < 1 ? 0 : e < 2 ? q * h : e < 3 ? h : h - q * h); }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = 0, o = r() * 0.3, core = true;
+      if (u < 0.28) {
+        // the sea: six lines of waves under the waterline
+        var wl = (r() * 6) | 0; x = (r() * 2 - 1) * 1.0; y = WY - 0.04 - wl * 0.048 + gauss(r) * 0.002; z = wl * 0.03; k = 1; a = (x + 1) / 2; bb = wl / 8; o = r() * 0.25;
+      } else if (u < 0.48) {
+        var p = (r() * 3) | 0, px = SAIL.x[p], v = r(); bb = p / 8; o = 0.1 + p * 0.2 + r() * 0.15;
+        if (v < 0.18) {
+          // the ring over the port
+          var an = r() * TAU, rd = 0.05 + gauss(r) * 0.003; x = px + Math.cos(an) * rd; y = WY + SAIL.ring + Math.sin(an) * rd; k = 2; c = 1 / 8; a = an / TAU;
+        } else {
+          // the quay beyond the ship's bow, and a crane on it: a leg, a boom over the berth, a cable
+          var e = r();
+          if (e < 0.16) seg(px + 0.25, WY - 0.012, px + 0.33, WY - 0.012);
+          else if (e < 0.46) seg(px + 0.31, WY - 0.012, px + 0.31, WY + 0.33);
+          else if (e < 0.5) seg(px + 0.27, WY - 0.012, px + 0.31, WY + 0.1);
+          else if (e < 0.9) seg(px - 0.2, WY + 0.3, px + 0.33, WY + 0.3);
+          else seg(px, WY + 0.3, px, WY + 0.235);
+          x = P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018; z = -0.03; k = 2; c = 0;
+        }
+      } else if (u < 0.56) {
+        // the route: a dotted line along the water, from the first port to the last
+        var t = r(), dot = Math.round(t * 40) / 40; x = SAIL.x[0] + (SAIL.x[2] - SAIL.x[0]) * dot + gauss(r) * 0.004; y = WY - 0.014 + gauss(r) * 0.002; z = 0.05; k = 3; a = dot; o = 0.2 + dot * 0.4;
+      } else if (u < 0.71) {
+        // the ship, bow to the right: the hull, the bridge at the stern, a funnel
+        var h = r();
+        if (h < 0.3) seg(-0.26, WY + 0.075, 0.29, WY + 0.075);
+        else if (h < 0.5) seg(-0.22, WY - 0.006, 0.2, WY - 0.006);
+        else if (h < 0.57) seg(-0.26, WY + 0.075, -0.22, WY - 0.006);
+        else if (h < 0.66) seg(0.29, WY + 0.075, 0.2, WY - 0.006);
+        else if (h < 0.74) { P[0] = -0.2 + r() * 0.4; P[1] = WY + 0.03 + gauss(r) * 0.002; }
+        else if (h < 0.94) box(-0.235, WY + 0.075, 0.075, 0.13);
+        else seg(-0.185, WY + 0.205, -0.185, WY + 0.255);
+        x = SAIL.x[0] + P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018; z = 0.02; k = 4; o = 0.3 + r() * 0.2;
+      } else if (u < 0.82) {
+        // its boxes: two rows of four on deck
+        var bi = (r() * 8) | 0, bx0 = -0.125 + (bi % 4) * 0.097, by0 = WY + 0.086 + ((bi / 4) | 0) * 0.058, bw = 0.085, bh = 0.046;
+        if (r() < 0.62) box(bx0, by0, bw, bh);
+        else { P[0] = bx0 + r() * bw; P[1] = by0 + r() * bh; }
+        x = SAIL.x[0] + P[0] + gauss(r) * 0.001; y = P[1] + gauss(r) * 0.001; z = 0.02; k = 5; c = bi / 16; a = bi === 5 ? 1 : 0; o = 0.4 + bi * 0.04;
+      } else {
+        x = (r() * 2 - 1) * 1.0; y = (r() * 2 - 1) * 0.5; z = -0.08 + gauss(r) * 0.04; k = 6; core = false;
+      }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [1.0, 0.5];
+    return b.done();
+  };
+
   // The end card: the BÖ monogram inside a ring. Kinds: 0/1 text, 3 ring, 4 sparkles.
   G.mark = function (N, font) {
     var b = new Builder(N, 101), r = b.r, nText = Math.round(N * 0.6);
