@@ -297,34 +297,40 @@
       tag: "",
       word: ["1,000+"],
       hook: "<b>1,000+</b> users. <b>~30%</b> faster onboarding.",
-      pitch: "A privacy-aware internal assistant for an insurer with thousands of employees.",
+      pitch: "A privacy-aware internal AI assistant for customer support at an insurer.",
       role: "<b>Backend and AI.</b> I built the assistant's backend.",
       kpis: [
-        ["1,000+", 1000, "", "+", "users"],
-        ["~30%", 30, "~", "%", "faster onboarding"]
+        ["1,000+", 1000, "", "+", "users in customer support"],
+        ["~30%", 30, "~", "%", "faster onboarding, as reported by support management"]
       ],
       stack: ["LLM integration", "Python", ".NET"],
-      how: "An internal assistant for an insurer with thousands of employees.",
+      how: "An internal assistant that answers customer support's questions.",
       steps: [
-        ["Ask", "Employees bring their everyday questions to the assistant."],
+        ["Ask", "Customer support asks it insurance business and technical questions."],
         ["Answer", "A privacy-aware LLM backend, which I built, answers them."],
         ["Relieve", "Fewer repetitive questions reach the support teams."],
         ["Onboard", "New colleagues ramp up about <b>30%</b> faster."]
       ],
       figs: [
-        ["1,000+", "users"]
+        ["1,000+", "users in customer support"]
       ],
       links: [],
       note: "Internal system",
       full: "Internal AI assistant",
       meta: "Sompo, insurance · 2023 – 2026 · LLM backend",
-      about: "A privacy-aware internal AI assistant for an insurer with thousands of employees: it answers their everyday questions.",
+      about: "A privacy-aware internal AI assistant for customer support at Sompo, an insurer. More than 1,000 people in customer support use it, and what they ask it most is insurance business questions and technical questions. I built its backend. The hard part was compliance and data protection: handling user data under KVKK, Turkey's data protection law. Customer support management reported fewer repetitive support questions and about 30% faster onboarding for new colleagues.",
       more: [
         ["What I built", [
-          "The backend of a privacy-aware internal AI assistant, which reduced repetitive support questions."
+          "The backend of a privacy-aware internal AI assistant: the part between the chat and the language model, in Python and .NET.",
+          "Built privacy-aware, for compliance: user data handled under KVKK, Turkey's data protection law."
+        ]],
+        ["What came of it", [
+          "1,000+ users in customer support, as reported by customer support management.",
+          "Fewer repetitive support questions.",
+          "About 30% faster onboarding ramp-up for new colleagues, as reported by customer support management."
         ]]
       ],
-      fullStack: "",
+      fullStack: "LLM integration, Python, .NET",
       caseNote: "Internal system: the code is private."
     },
     {
@@ -597,7 +603,7 @@
       edges: [[0, 1], [1, 2], [3, 2], [4, 2], [2, 5], [5, 6], [5, 7]] },
     fleet: { seed: 306, nodes: [[-0.92, 0.3, 4, 1, 'Sales team'], [-0.54, 0.3, 2, 1, 'Web platform'], [-0.08, 0.02, 2, 2, 'Concurrency'], [0.2, 0.4, 2, 2, 'Parallel work'], [0.2, -0.2, 3, 2, 'SQL Server'], [-0.46, -0.42, 2, 3, 'Monitoring'], [0.58, 0.14, 5, 2, 'Excel reports'], [0.5, -0.5, 1, 4, 'AI analysis'], [0.92, -0.18, 5, 4, 'Insights']],
       edges: [[0, 1], [1, 2], [2, 3], [2, 4], [3, 6], [4, 6], [2, 5], [6, 7], [7, 8]] },
-    assistants: { seed: 307, nodes: [[-0.92, 0.26, 4, 1, 'Employees'], [-0.48, 0.26, 0, 1, 'Assistant'], [-0.04, 0.02, 1, 2, 'LLM backend'], [0.46, 0.34, 5, 2, 'Answers'], [0.1, -0.48, 4, 3, 'Support teams'], [0.9, -0.14, 4, 4, 'New colleagues']],
+    assistants: { seed: 307, nodes: [[-0.92, 0.26, 4, 1, 'Customer support'], [-0.48, 0.26, 0, 1, 'Assistant'], [-0.04, 0.02, 1, 2, 'LLM backend'], [0.46, 0.34, 5, 2, 'Answers'], [0.1, -0.48, 4, 3, 'Support teams'], [0.9, -0.14, 4, 4, 'New colleagues']],
       edges: [[0, 1], [1, 2], [2, 3], [2, 4], [3, 5]] },
     sitevisit: { seed: 308, nodes: [[-0.92, 0.32, 0, 1, 'Photos'], [-0.92, -0.22, 0, 1, 'Conversation'], [-0.46, 0.05, 1, 2, 'Gemini'], [-0.02, 0.05, 3, 2, 'Facts'], [0.36, 0.4, 2, 3, 'Schema checks'], [0.42, -0.3, 2, 4, 'Rules in code'], [0.9, 0.05, 5, 4, 'Checklist']],
       edges: [[0, 2], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]] },

@@ -1884,6 +1884,154 @@
     return b.done();
   };
 
+  /* ---------- AI assistant (Sompo): the people who ask, the chat, the data it protects ---------- */
+  // AI assistant: the people in customer support, each with a question in a speech bubble over their
+  // shoulder. Built at its final size (ASKERS gives the grid: six across, five down, every other row
+  // moved half a place; askersAt: where a person is). Kinds: 1 a person's head, 2 their shoulders,
+  // 3 the bubble, 4 the question mark in it, 6 the tick that takes its place once it is answered
+  // (all with b: the person / 64), 5 dust.
+  var ASKERS = { cols: 6, rows: 5, dx: 0.31, dy: 0.37 };
+  function askersAt(id) {
+    var row = (id / ASKERS.cols) | 0, col = id % ASKERS.cols;
+    return [(col - 2.5 + (row % 2 ? 0.25 : -0.25)) * ASKERS.dx - 0.02, (2 - row) * ASKERS.dy];
+  }
+  G.askersAt = askersAt;
+  G.askers = function (N) {
+    var b = new Builder(N, 251), r = b.r, P = [0, 0];
+    function seg(x0, y0, x1, y1) { var t = r(); P[0] = x0 + (x1 - x0) * t; P[1] = y0 + (y1 - y0) * t; }
+    for (var i = 0; i < N; i++) {
+      var u = r(), id = (r() * 30) | 0, C = askersAt(id), hx = C[0] - 0.055, hy = C[1] - 0.045, bx = C[0] + 0.06, by = C[1] + 0.085;
+      var x = 0, y = 0, z = 0, k = 0, a = r(), o = 0.1 + (id % 6) * 0.05 + ((id / 6) | 0) * 0.08 + r() * 0.2, core = true, q;
+      if (u < 0.13) { q = r() * TAU; x = hx + Math.cos(q) * 0.036; y = hy + Math.sin(q) * 0.036; k = 1; }
+      else if (u < 0.28) { q = 0.1 + r() * (Math.PI - 0.2); x = hx + Math.cos(q) * 0.078; y = hy - 0.12 + Math.sin(q) * 0.066; k = 2; }
+      else if (u < 0.55) {
+        // the bubble, and its tail towards the head
+        var v = r();
+        if (v < 0.86) onRoundRect(r, P, bx, by, 0.084, 0.06, 0.034);
+        else if (v < 0.93) seg(bx - 0.058, by - 0.06, bx - 0.075, by - 0.095);
+        else seg(bx - 0.075, by - 0.095, bx - 0.026, by - 0.06);
+        x = P[0]; y = P[1]; k = 3; z = 0.01;
+      } else if (u < 0.74) {
+        // the question mark: its hook, its stem and its dot
+        var w = r();
+        if (w < 0.62) { q = 2.85 - r() * 4.1; x = bx + Math.cos(q) * 0.021; y = by + 0.017 + Math.sin(q) * 0.021; }
+        else if (w < 0.8) { seg(bx + 0.0066, by - 0.003, bx, by - 0.017); x = P[0]; y = P[1]; }
+        else { q = r() * TAU; var rr = Math.sqrt(r()) * 0.007; x = bx + Math.cos(q) * rr; y = by - 0.034 + Math.sin(q) * rr; }
+        k = 4; z = 0.02;
+      } else if (u < 0.93) {
+        // the tick
+        if (r() < 0.36) seg(bx - 0.032, by + 0.002, bx - 0.01, by - 0.024); else seg(bx - 0.01, by - 0.024, bx + 0.036, by + 0.028);
+        x = P[0]; y = P[1]; k = 6; z = 0.02;
+      } else { x = (r() * 2 - 1) * 1.0; y = (r() * 2 - 1) * 0.92; z = -0.08 + gauss(r) * 0.04; k = 5; core = false; id = 0; o = r() * 0.3; }
+      if (k !== 5) { x += gauss(r) * 0.0016; y += gauss(r) * 0.0016; }
+      b.put(x, y, z, o, k, a, id / 64, r(), core);
+    }
+    b.box = [1.0, 0.93];
+    return b.done();
+  };
+
+  // AI assistant: the chat. A window with the assistant's name bar, a question (from the right), the
+  // assistant's answer (it types, then writes it line by line), a second question and its answer, and
+  // the box to type in. Built at its final size (CHAT gives the messages). Kinds: 1 the window and its
+  // bars, 2 the assistant's picture, 3 its name, 4 a message's bubble, 5 its lines (a: how far into
+  // the message, 0 its first letter to 1 its last), 6 the three dots while the assistant types (a: the
+  // dot / 3), all three with b: the message / 8; 7 the box to type in, 8 dust.
+  var CHAT = { hw: 0.78, hh: 0.97, msgs: [
+    { x: 0.24, y: 0.47, hw: 0.44, hh: 0.095, me: 1, lines: [0.92, 0.55] },
+    { x: -0.16, y: 0.13, hw: 0.52, hh: 0.17, me: 0, lines: [0.94, 0.82, 0.9, 0.5] },
+    { x: 0.3, y: -0.24, hw: 0.38, hh: 0.07, me: 1, lines: [0.85] },
+    { x: -0.22, y: -0.52, hw: 0.46, hh: 0.135, me: 0, lines: [0.9, 0.84, 0.55] }
+  ] };
+  G.chatLayout = CHAT;
+  G.chat = function (N) {
+    var b = new Builder(N, 261), r = b.r, P = [0, 0], M = CHAT.msgs;
+    // (a message's share of the points: of its bubble by how far round it is, of its lines by their length)
+    var per = M.map(function (m) { return m.hw + m.hh; }), perSum = per.reduce(function (s, v) { return s + v; }, 0);
+    var len = M.map(function (m) { return m.lines.reduce(function (s, v) { return s + v; }, 0) * (2 * m.hw - 0.14); }), lenSum = len.reduce(function (s, v) { return s + v; }, 0);
+    function pick(W, sum) { var u = r() * sum; for (var j = 0; j < W.length; j++) { u -= W[j]; if (u <= 0) return j; } return W.length - 1; }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, o = r() * 0.3, core = true, q, m, mi;
+      if (u < 0.1) {
+        if (r() < 0.8) { onRoundRect(r, P, 0, 0, CHAT.hw, CHAT.hh, 0.08); x = P[0]; y = P[1]; } else { x = (r() * 2 - 1) * CHAT.hw; y = 0.72; }
+        k = 1; a = (Math.atan2(y, x) / TAU + 1) % 1; o = r() * 0.25;
+      } else if (u < 0.135) {
+        q = r() * TAU; var rr = r() < 0.6 ? 0.065 : Math.sqrt(r()) * 0.04; x = -0.6 + Math.cos(q) * rr; y = 0.845 + Math.sin(q) * rr; k = 2; o = 0.2;
+      } else if (u < 0.165) {
+        if (r() < 0.65) { x = -0.47 + r() * 0.36; y = 0.87; } else { x = -0.47 + r() * 0.17; y = 0.81; }
+        y += gauss(r) * 0.004; k = 3; o = 0.25;
+      } else if (u < 0.41) {
+        mi = pick(per, perSum); m = M[mi]; onRoundRect(r, P, m.x, m.y, m.hw, m.hh, Math.min(0.06, m.hh * 0.7));
+        x = P[0]; y = P[1]; k = 4; bb = mi / 8; o = 0.3 + mi * 0.15 + r() * 0.1; z = 0.01;
+      } else if (u < 0.8) {
+        mi = pick(len, lenSum); m = M[mi];
+        var n = m.lines.length, ws = m.lines.reduce(function (s, v) { return s + v; }, 0), uu = r() * ws, ln = 0;
+        while (ln < n - 1 && uu > m.lines[ln]) { uu -= m.lines[ln]; ln++; }
+        var gap = n > 1 ? (2 * m.hh - 0.12) / (n - 1) : 0, t = Math.min(1, uu / m.lines[ln]);
+        x = m.x - m.hw + 0.07 + t * m.lines[ln] * (2 * m.hw - 0.14); y = (n > 1 ? m.y + m.hh - 0.06 - ln * gap : m.y) + gauss(r) * 0.0055;
+        k = 5; bb = mi / 8; a = (ln + t) / n; o = 0.35 + mi * 0.15 + r() * 0.1; z = 0.02;
+      } else if (u < 0.84) {
+        mi = r() < 0.5 ? 1 : 3; m = M[mi];
+        var di = (r() * 3) | 0; q = r() * TAU; var dr = Math.sqrt(r()) * 0.019;
+        x = m.x - m.hw + 0.1 + di * 0.07 + Math.cos(q) * dr; y = m.y + m.hh - 0.075 + Math.sin(q) * dr; k = 6; bb = mi / 8; a = di / 3; z = 0.02;
+      } else if (u < 0.92) {
+        if (r() < 0.8) { onRoundRect(r, P, -0.1, -0.83, 0.56, 0.062, 0.06); x = P[0]; y = P[1]; }
+        else { q = r() * TAU; var sr = r() < 0.6 ? 0.062 : Math.sqrt(r()) * 0.035; x = 0.6 + Math.cos(q) * sr; y = -0.83 + Math.sin(q) * sr; a = 1; }
+        k = 7; o = r() * 0.25;
+      } else { x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 1.0; z = -0.08 + gauss(r) * 0.04; k = 8; core = false; }
+      if (k !== 8) { x += gauss(r) * 0.0016; y += gauss(r) * 0.0016; }
+      b.put(x, y, z, o, k, a, bb, r(), core);
+    }
+    b.box = [0.8, 0.98];
+    return b.done();
+  };
+
+  // AI assistant: the data it had to protect. A person's record (their picture and the lines of what
+  // is known about them) inside a shield, with a lock under it. Built at its final size. Kinds: 1 the
+  // shield (a: how far round it, from its top), 2 the record's edge, 3 the person's picture, 4 the
+  // record's lines (b: the line / 8, a: along it), 6 the lock, 7 a second, fainter shield inside the
+  // first, 5 dust.
+  var GUARD = { card: [0, 0.26, 0.42, 0.27], lock: [0, -0.4], lines: [[-0.06, 0.4, 0.36], [-0.06, 0.31, 0.22], [-0.33, 0.16, 0.66], [-0.33, 0.07, 0.52]] };
+  G.guardLayout = GUARD;
+  G.guard = function (N) {
+    var b = new Builder(N, 271), r = b.r, P = [0, 0];
+    // the shield's edge, t from 0 at its top, down its right side to its point (0.5) and up its left
+    function shield(t) {
+      var s = t < 0.5 ? 1 : -1, v = (t < 0.5 ? t : 1 - t) * 2, w, q;
+      if (v < 0.3) { w = v / 0.3; q = 1 - w; P[0] = 2 * q * w * 0.4 + w * w * 0.72; P[1] = q * q * 0.95 + 2 * q * w * 0.73 + w * w * 0.7; }
+      else if (v < 0.52) { w = (v - 0.3) / 0.22; P[0] = 0.72; P[1] = 0.7 - w * 0.62; }
+      else { w = (v - 0.52) / 0.48; q = 1 - w; P[0] = q * q * 0.72 + 2 * q * w * 0.7; P[1] = q * q * 0.08 + 2 * q * w * -0.6 + w * w * -0.95; }
+      P[0] *= s;
+    }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, o = r() * 0.3, core = true, q, t;
+      if (u < 0.3) { t = r(); shield(t); x = P[0]; y = P[1]; k = 1; a = t; o = 0.4 + Math.abs(t - 0.5) * -0.6 + 0.3; }
+      else if (u < 0.4) { t = r(); shield(t); x = P[0] * 0.9; y = P[1] * 0.9 + 0.005; k = 7; a = t; z = -0.02; o = 0.5; }
+      else if (u < 0.54) { onRoundRect(r, P, GUARD.card[0], GUARD.card[1], GUARD.card[2], GUARD.card[3], 0.05); x = P[0]; y = P[1]; k = 2; o = 0.1 + r() * 0.2; z = 0.02; }
+      else if (u < 0.63) {
+        // the person's picture: a head and shoulders
+        if (r() < 0.45) { q = r() * TAU; x = -0.24 + Math.cos(q) * 0.055; y = 0.385 + Math.sin(q) * 0.055; }
+        else { q = 0.1 + r() * (Math.PI - 0.2); x = -0.24 + Math.cos(q) * 0.105; y = 0.27 + Math.sin(q) * 0.075; }
+        k = 3; o = 0.15 + r() * 0.2; z = 0.03;
+      } else if (u < 0.82) {
+        var li = (r() * 4) | 0, L = GUARD.lines[li]; t = r();
+        x = L[0] + t * L[2]; y = L[1] + gauss(r) * 0.006; k = 4; bb = li / 8; a = t; o = 0.2 + li * 0.05 + r() * 0.15; z = 0.03;
+      } else if (u < 0.93) {
+        // the lock: its body, its shackle and its keyhole
+        var v = r(), lx = GUARD.lock[0], ly = GUARD.lock[1];
+        if (v < 0.5) { onRoundRect(r, P, lx, ly, 0.13, 0.1, 0.03); x = P[0]; y = P[1]; }
+        else if (v < 0.82) { q = r() * Math.PI; x = lx + Math.cos(q) * 0.082; y = ly + 0.1 + Math.sin(q) * 0.1; }
+        else if (v < 0.92) { q = r() * TAU; var kr = Math.sqrt(r()) * 0.026; x = lx + Math.cos(q) * kr; y = ly + 0.015 + Math.sin(q) * kr; }
+        else { x = lx + gauss(r) * 0.004; y = ly - 0.01 - r() * 0.045; }
+        k = 6; o = 0.6 + r() * 0.2; z = 0.04;
+      } else { x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 1.0; z = -0.08 + gauss(r) * 0.04; k = 5; core = false; }
+      if (k !== 5) { x += gauss(r) * 0.0018; y += gauss(r) * 0.0018; }
+      b.put(x, y, z, o, k, a, bb, r(), core);
+    }
+    b.box = [0.76, 0.97];
+    return b.done();
+  };
+  /* ---------- AI assistant (Sompo): end ---------- */
+
   /* ---------- turkic-git (stories/turkic.js): begin ---------- */
 
   // turkic-git: where everything in its history graph is. Time runs upwards, on a scale that gives
