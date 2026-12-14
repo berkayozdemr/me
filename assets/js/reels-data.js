@@ -155,38 +155,45 @@
       c2: "#3b82f6",
       ctx: "Logistics AI · Stealth startup, Hamburg · 2026",
       tag: "",
-      word: ["3 IN 1"],
-      hook: "<b>3</b> carriers. <b>1</b> shipment model.",
-      pitch: "One shipment model for several carriers, so logistics teams see delays early.",
-      role: "<b>Founding engineer.</b> Pipelines, carrier adapters, dashboards and alerts.",
+      word: ["9 IN 1"],
+      hook: "<b>9</b> sources. <b>1</b> clock.",
+      pitch: "Container tracking from nine carrier sources, on departure and arrival times the team can trust.",
+      role: "<b>Founding engineer.</b> Carrier scrapers, ports and time zones, and the record of every sailing.",
       kpis: [
-        ["3", 3, "", "", "carrier and tracking APIs unified"],
-        ["Full stack", null, "", "", "pipelines, dashboards, alerts"]
+        ["9", 9, "", "", "sources in one shipment model: 7 ocean carriers, 2 tracking services"],
+        ["14,996", 14996, "", "", "port codes in one table, with their time zones"],
+        ["177", 177, "", "", "real shipments checked against a carrier's own website"]
       ],
-      stack: ["TypeScript", "Node.js", "React", "PostgreSQL", "Redis", "Docker", "LLM integration"],
-      how: "Shipments from several carriers in one view, so delays show early.",
+      stack: ["TypeScript", "Node.js", "Fastify", "BullMQ", "Redis", "TimescaleDB", "Docker"],
+      how: "Nine sources in, one shipment model out, and every time on one clock.",
       steps: [
-        ["Ingest", "<b>3</b> carrier and tracking APIs flow in."],
-        ["Adapt", "Carrier adapters turn them into one shipment model."],
-        ["Sync", "Scheduled syncs and retries, even when a carrier is down."],
-        ["Alert", "Delays raise alerts. Clean data feeds the AI."]
+        ["Sources", "<b>9</b> of them: carrier APIs, carrier websites, tracking services."],
+        ["Scrape", "A scraper for each, on a schedule, with a fallback."],
+        ["Normalise", "One model: one code per port, every time in UTC."],
+        ["Keep", "Each finished sailing is a clean row for the ETA AI."]
       ],
-      figs: [],
+      figs: [
+        ["1,000+", "automated tests"],
+        ["334", "time zones in the port table"]
+      ],
       links: [],
       note: "Under NDA",
       full: "AI logistics intelligence platform",
       meta: "Stealth startup, Hamburg · 2026 · Founding engineer",
-      about: "An AI-powered platform that consolidates shipment and container-tracking data from several carriers into one operational and analytical system, so logistics teams see delays and anomalies early.",
+      about: "A container-tracking platform for a logistics startup. A customer registers a container or bill-of-lading number, and the service asks the ocean carrier on a schedule and keeps every answer in one shipment model. It reads nine sources, seven ocean carriers and two tracking services (among them Evergreen, Hapag-Lloyd and ShipsGo), and each has its own interface: APIs, websites that have to be scraped, and two behind a bot check. Before, the team was planning on departure times (ATDs) that were wrong, and nobody knew: some carriers print the port's own clock with no time zone on it, and it was saved as if it were UTC. I rebuilt how times and ports are read: a port's time is converted with the port's own time zone, a port gets one code whichever carrier reports it, and every date records where it came from. Each finished sailing is kept as one clean row, the training data for the ETA model that comes next. It is in production.",
       more: [
         ["What I built", [
-          "Data-ingestion pipelines that pull shipment data from Evergreen, Hapag-Lloyd and ShipsGo and convert inconsistent provider responses into one standardized shipment model.",
-          "Carrier adapters that isolate provider-specific logic, so new shipping lines and tracking providers are simpler to add.",
-          "The structured data foundation for the AI features: normalized milestones, container movements, estimated arrivals, delays and status changes.",
-          "Scheduled synchronization, background processing, retries and data reconciliation for when third-party services are inconsistent or down.",
-          "Operational dashboards and notification workflows for delayed shipments, tracking anomalies and exceptions."
+          "The engines for three of the ocean carriers, each a different kind of source: a carrier's data API, a JSON feed behind a bot check, and a website that has to be scraped.",
+          "The way in for the carriers behind a bot check: one proxy session per shipment, the check passed in that same session, then a last-resort service, tried in that order.",
+          "A generated table of 14,996 port codes and 334 time zones, built from the World Port Index, UN/LOCODE and Wikidata, with time-zone rules from tzdata 2026c (newer than the ones Node.js ships with).",
+          "Port-local times: where a carrier prints the port's own clock with no time zone, the time is converted with the port's zone. A departure from Mundra at 23:10 is 17:40 UTC, not 23:10 UTC.",
+          "One code per port: a code that is not the port (one carrier sends DEHBG for Hamburg, which is Herzberg in the UN's list) is replaced by the port's own (DEHAM).",
+          "The record of every sailing: one row per finished sailing with the vessel, its two ports, the real departure and arrival, and where each date came from (the vessel's own event, or a stand-in such as the container being loaded).",
+          "Arrivals that are arrivals: a stop at a transshipment port no longer closes a shipment. In one real case a container had been marked as arrived 54 days before it reached its port.",
+          "Checks against the real world: 177 real shipments compared with a carrier's own tracking website. Six rules turned out wrong for real data and were fixed; the comparison found no bug in the code."
         ]]
       ],
-      fullStack: "TypeScript, Node.js, React, REST APIs, AI/LLM Integration, PostgreSQL, Docker, Redis",
+      fullStack: "TypeScript, Node.js, Fastify, BullMQ, Redis, TimescaleDB (PostgreSQL), Drizzle, Zod, Vitest, Playwright, Docker, GitLab CI",
       caseNote: "Under NDA: no code or company name can be shared."
     },
     {
@@ -376,40 +383,45 @@
       tag: "",
       word: ["EYE", "CONTACT"],
       hook: "Look at your screen. They see you <b>look at them</b>.",
-      pitch: "Eye-contact correction for your webcam, running on your own processor.",
-      role: "<b>My open-source project.</b> Written in Rust, on ONNX models.",
+      pitch: "Eye-contact correction for your webcam, on your own processor. Built to learn Rust and real-time AI.",
+      role: "<b>My open-source project.</b> I built it to learn Rust and how to run AI in real time.",
       kpis: [
-        ["Rust", null, "", "", "with ONNX vision models"],
-        ["2", 2, "", "", "platforms, seen working in Teams"]
+        ["8.1 ms", null, "", "", "a frame on one CPU thread, on an Apple M5 Pro"],
+        ["478", 478, "", "", "face points found in every picture"],
+        ["123", 123, "", "", "automated tests"]
       ],
-      stack: ["Rust", "ONNX Runtime", "MediaPipe", "macOS camera API", "Windows camera API"],
+      stack: ["Rust", "ONNX Runtime", "MediaPipe", "PyTorch", "Blender"],
       how: "Eye contact on video calls, worked out on your own processor.",
       steps: [
-        ["Find", "Each frame: the face, the eyes and where they look."],
-        ["Shift", "A small model shifts each eye's pixels."],
-        ["Appear", "It shows up as a camera in meeting apps."],
-        ["Local", "No networking code: no telemetry, no account."]
+        ["Find", "<b>478</b> points on your face, in every picture."],
+        ["Read", "Where your eyes look, and how far to turn them."],
+        ["Turn", "A small model moves the pixels of each eye."],
+        ["Stop", "<b>6</b> checks decide when to leave the eyes alone."]
       ],
       figs: [
+        ["0", "bytes leave your machine: no networking code"],
         ["2", "platforms: macOS and Windows 11"]
       ],
       links: [
         ["Code", "https://github.com/berkayozdemr/icontact"]
       ],
-      note: "Early stage",
+      note: "Learning project",
       full: "Icontact",
-      meta: "Open source · November 2026",
-      about: "Open-source eye-contact correction for your webcam, on macOS and Windows. You look at your screen; the people you talk to see you looking at them. It runs on the processor alone, keeps everything on your machine, and is set up with one command.",
+      meta: "Open source · November 2026 · Built to learn Rust and real-time AI",
+      about: "Icontact is eye-contact correction for your webcam, on macOS and Windows 11. On a video call you look at the other person's face in the middle of your screen, and the camera sits above it, so to them you look away. Icontact turns your eyes back to the camera, live: it finds 478 points on your face in every picture, reads where your eyes look, and a small model moves the pixels of each eye. The eye stays your own, and the rest of the picture passes through untouched. When a correction would look wrong (a glance away, a blink, a turned head) it leaves the eyes alone. It runs on the processor alone and has no networking code. I built it in November 2026 to learn Rust and how to run AI in real time. Only I have run it so far, on one MacBook and one Windows 11 PC, and my friends like it. Nothing more is planned: it was built to learn, and the code is open.",
       more: [
-        ["How it works", [
-          "Each camera frame goes through four steps: find the face, find the eyes and where they look, ask a small model how to shift the pixels of each eye, and lay the corrected eyes back into the frame. The rest of the picture passes through untouched.",
-          "Shows up as a camera in meeting apps: through OBS's virtual camera on macOS, and with its own camera on Windows 11. Seen working in Microsoft Teams on both.",
-          "No networking code at all: no telemetry, no update check, no account.",
-          "A CLI with measuring tools to time the camera and each pipeline stage."
+        ["What I built", [
+          "A pipeline that runs on every camera picture, 30 times a second: a face tracker (Google's MediaPipe models, converted to ONNX) finds 478 points, the gaze is read from where each iris sits in its eye, a small model says where each pixel of a 96 × 64 eye patch comes from, and the two patches are laid back into the picture.",
+          "A gate of six checks that decides, every frame, how strongly to correct: how far the eyes would have to turn, how far sideways, the head's angle, whether the eye is open, how sure the tracker is, and your own slider. It fades over 150 ms and never snaps.",
+          "My own training data, because every public set of real eye pictures I checked (8 of them) is for research only: 18,006 rendered scenes with 8 gaze directions for every eye, lit by 40 photographed rooms. The model trained on them has 629,811 weights and is 2.5 MB.",
+          "Real time on the processor alone: 8.1 ms a frame on one thread of an Apple M5 Pro at 1280 × 720, against a hard limit of 28 ms. The eye model it ships now cut its own part of that from 3.3 ms to 1.1 ms. On a slower machine, a ladder of four levels does less work instead of switching the correction off and on.",
+          "A camera that meeting apps can pick: through OBS's virtual camera on macOS, and a camera of its own on Windows 11. Seen working in Microsoft Teams on both.",
+          "No networking code at all: no telemetry, no update check, no account. All three models are built into the app, so it is one file.",
+          "10,600 lines of Rust in 7 crates, with 123 automated tests, run on macOS and Windows in GitHub Actions."
         ]]
       ],
-      fullStack: "Rust, ONNX Runtime, Google MediaPipe face models, macOS and Windows camera APIs, GitHub Actions",
-      caseNote: "Early stage: tested by one person on one Mac and one Windows 11 PC so far."
+      fullStack: "Rust, ONNX Runtime, Google MediaPipe face models, egui, nokhwa, CoreMediaIO (through OBS), Media Foundation, PyTorch, Blender, GitHub Actions",
+      caseNote: "A learning project: only I have run it, on one MacBook and one Windows 11 PC. Zoom, FaceTime, browsers, glasses, dim rooms and slow machines are not tried yet. 8.1 ms was measured with the eye model before the one it ships now."
     },
     {
       id: "turkic",
@@ -423,10 +435,11 @@
       pitch: "The history of the Turkic peoples, told as a git repository.",
       role: "<b>My side project.</b> The history, commit by commit, and the graph.",
       kpis: [
-        ["28", 28, "", "", "history branches"],
-        ["Live", null, "", "", "interactive graph"]
+        ["90", 90, "", "", "dated commits, from c. 200 BCE to 2021"],
+        ["28", 28, "", "", "branches, each with its own README"],
+        ["6", 6, "", "", "merge commits, one an octopus merge"]
       ],
-      stack: ["Git", "Branches & merges", "Commit trailers", "GitHub Pages", "Interactive graph"],
+      stack: ["Git", "Branches & merges", "Commit trailers", "Python", "SVG", "JavaScript", "GitHub Pages"],
       how: "The history of the Turkic peoples, told as a git repository.",
       steps: [
         ["Trunk", "main is the common trunk. Peoples branch off by language."],
@@ -435,7 +448,7 @@
         ["Date", "Years live in commit messages, since git starts at <b>1970</b>."]
       ],
       figs: [
-        ["28", "history branches"]
+        ["5", "language groups: Oghur, Oghuz, Kipchak, Karluk, Siberian"]
       ],
       links: [
         ["Open the graph", "https://berkayozdemr.github.io/turkic/"],
@@ -444,14 +457,16 @@
       note: "",
       full: "turkic-git",
       meta: "Side project · 2026",
-      about: "The history of the Turkic peoples, told as a git repository. main is the common trunk; peoples are branches that follow the linguistic grouping (Oghur, Oghuz, Kipchak, Karluk, Siberian); merge commits mark peoples that formed from more than one line, and an octopus merge stands for the Organization of Turkic States.",
+      about: "The history of the Turkic peoples, told as a git repository. I made it to teach git branches, with a history worth following. main is the common trunk, from Proto-Turkic around 200 BCE to 840 CE; every people is a branch, grouped the way linguists group the languages (Oghur, Oghuz, Kipchak, Karluk, Siberian); merge commits mark peoples that formed from more than one line, such as the Kazan Tatars; a line that ended, the Danube Bulgars, is an archived branch; and an octopus merge with four parents founds the Turkic Council, today the Organization of Turkic States. It is 90 dated commits on 28 branches, with a graph you can click on the web. It is for anyone learning git, and for anyone curious about the history. Friends love it.",
       more: [
         ["Details", [
-          "Every branch has its own README with a short summary of that people and links to sources.",
-          "Git cannot store dates before 1970, so each commit's historical year is in its subject and a Historical-Date: trailer, while the git timestamps are a scaled stand-in that keeps the order right."
+          "Every branch has its own README with a short summary of that people: their own name, where they live today, the events on the branch and links to sources.",
+          "Git cannot store dates before 1970, so each commit's historical year is in its subject and a Historical-Date: trailer, while the git timestamps are a scaled stand-in (one day for each year) that keeps the order right.",
+          "The site is one self-contained page that a Python script writes: an SVG graph where every branch opens that people's page, with no framework and no build tools.",
+          "Try it: git log --graph --oneline --all, then git log --oneline kipchak/kazakh for one people's path back to the root."
         ]]
       ],
-      fullStack: "",
+      fullStack: "Git (branches, merge commits, an octopus merge, commit trailers), Python, SVG, HTML, CSS, JavaScript, GitHub Pages",
       caseNote: "A teaching metaphor: peoples don't split as cleanly as branches."
     },
     {
@@ -464,25 +479,44 @@
       word: ["STEP ?"],
       hook: "Which LEGO step is this? <b>One photo</b> tells.",
       pitch: "Recognising from a photo which LEGO instruction step a build is on.",
-      role: "<b>University project.</b> I'm developing the recognition approach.",
-      kpis: [],
-      stack: ["Python", "OpenCV", "Vision models", "PyTorch (evaluating)"],
+      role: "<b>Team of three.</b> My part: the data, from preprocessing to the baseline evaluation.",
+      kpis: [
+        ["63%", 63, "", "%", "of 310 test photos land on the exact step"],
+        ["98%", 98, "", "%", "land within one step"],
+        ["310", 310, "", "", "labeled photos, 31 for each of the first 10 steps"]
+      ],
+      stack: ["Python", "OpenCV", "PyTorch", "DINOv3", "FastAPI", "pgvector", "Docker"],
       how: "Which instruction step a LEGO build is on, from one photo.",
       steps: [
-        ["Extract", "Step images come out of the instructions, cleaned with OpenCV."],
-        ["Match", "Pretrained vision models compare the photo with each step."],
-        ["Suggest", "It names the current step and the next pieces."],
-        ["Measure", "To be tested on labeled photos, in varied light and angles."]
+        ["Clean", "OpenCV cuts the model out of the photo, onto white."],
+        ["Embed", "DINOv3, pretrained, turns it into <b>3,840</b> numbers."],
+        ["Search", "pgvector finds the <b>5</b> closest labeled photos."],
+        ["Rerank", "Patch by patch, the best match names the step."]
       ],
-      figs: [],
+      figs: [
+        ["119 / 124", "exact on steps 1 to 4"],
+        ["26 / 93", "exact on steps 8 to 10, which differ by one small piece"]
+      ],
       links: [],
       note: "In progress",
       full: "BrickTrack: LEGO Assembly Progress Recognition",
-      meta: "University project, Hochschule Hof · 2026 – ongoing",
-      about: "Developing an approach to identify LEGO assembly progress from photos, determine the current instruction step, and suggest the next pieces.",
-      more: [],
-      fullStack: "Python, OpenCV, and pretrained vision models (evaluating PyTorch) for image segmentation, feature extraction, and comparison against instruction steps.",
-      caseNote: ""
+      meta: "University project, Hochschule Hof · 2026 – ongoing · Team of three",
+      about: "BrickTrack tells from one photo which instruction step a LEGO build is on, and shows that step's picture from the instructions. It is a university project at Hochschule Hof by a team of three, on one set of 198 pieces and its first 10 steps. A photo is cut down to the model with OpenCV, a pretrained DINOv3 model turns it into 3,840 numbers, pgvector finds the closest labeled photos, and a patch-by-patch comparison names the step. In a first baseline on 310 labeled photos (13 December 2026), 63% land on the exact step and 98% within one step; the last steps, which differ by one small piece, are the ones it mixes up. My part is the data: the preprocessing algorithm, the dataset's manifest, the instruction reference images and the baseline evaluation.",
+      more: [
+        ["My part", [
+          "The preprocessing algorithm: a colour seed finds the model, GrabCut adds its pale pieces, and the photo comes out cropped, on white, at 512 × 512.",
+          "The dataset's manifest and the 10 instruction reference images.",
+          "The baseline evaluation: leave-one-out over all 310 labeled photos, with the method the service runs.",
+          "In progress, not merged yet: a capture plan for photos in other light and on other backgrounds, synthetic renders from Blender, and a phone app with Expo."
+        ]],
+        ["What the first baseline says", [
+          "195 of the 310 photos land on the exact step, and 304 within one step.",
+          "Steps 1 to 4: 119 of 124 exact. Steps 8 to 10: 26 of 93, because they add only small pieces.",
+          "Every photo so far was taken on one desk in room light, so other light and other backgrounds are not tested yet."
+        ]]
+      ],
+      fullStack: "Python, OpenCV, PyTorch, DINOv3 (ViT-B/16), FastAPI, PostgreSQL with pgvector, Docker, nginx. In progress: Blender for synthetic renders, Expo for a phone app.",
+      caseNote: "The numbers are a first baseline from 13 December 2026, not a benchmark: 310 photos of one set's first 10 steps, all from one desk in room light. The code is on the university's GitLab."
     },
     {
       id: "kg",
@@ -542,7 +576,7 @@
       edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]] },
     hotelops: { seed: 303, nodes: [[-0.92, 0.34, 0, 1, 'Oracle OPERA'], [-0.92, -0.22, 0, 1, 'Devices'], [-0.5, 0.06, 2, 1, 'Adapters'], [-0.06, 0.06, 2, 2, 'Rules engine'], [0.4, 0.38, 5, 2, 'Incidents'], [0.4, -0.28, 5, 2, 'Tasks'], [0.9, 0.06, 4, 3, '4 roles'], [-0.5, -0.54, 2, 4, 'Simulator']],
       edges: [[0, 2], [1, 2], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [7, 1]] },
-    logistics: { seed: 304, nodes: [[-0.92, 0.44, 0, 1, 'Evergreen'], [-0.92, 0.02, 0, 1, 'Hapag-Lloyd'], [-0.92, -0.4, 0, 1, 'ShipsGo'], [-0.42, 0.02, 2, 2, 'Adapters'], [0.08, 0.14, 3, 2, 'Shipment model'], [-0.06, -0.46, 2, 3, 'Sync · retries'], [0.66, 0.42, 5, 4, 'Alerts'], [0.74, -0.24, 1, 4, 'AI features']],
+    logistics: { seed: 304, nodes: [[-0.92, 0.44, 0, 1, 'Carrier APIs'], [-0.92, 0.02, 0, 1, 'Carrier websites'], [-0.92, -0.4, 0, 1, 'Tracking services'], [-0.42, 0.02, 2, 2, 'Scrapers'], [0.08, 0.14, 3, 3, 'Shipment model'], [-0.06, -0.46, 2, 2, 'Schedule · queue'], [0.66, 0.42, 3, 4, 'Sailings'], [0.74, -0.24, 1, 4, 'ETA AI, next']],
       edges: [[0, 3], [1, 3], [2, 3], [5, 3], [3, 4], [4, 6], [4, 7]] },
     support: { seed: 305, fence: 2, nodes: [[-0.92, 0.12, 0, 1, 'Mail server'], [-0.52, 0.12, 2, 1, 'Python sync'], [-0.06, 0.12, 1, 2, 'Ollama, on-prem'], [-0.32, -0.42, 3, 2, 'Logs · tickets'], [0.2, -0.42, 3, 2, 'Source code'], [0.42, 0.4, 4, 3, 'Engineer'], [0.92, 0.4, 5, 3, 'Reply'], [0.72, -0.22, 2, 4, 'Board']],
       edges: [[0, 1], [1, 2], [3, 2], [4, 2], [2, 5], [5, 6], [5, 7]] },
@@ -556,8 +590,8 @@
       edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]] },
     turkic: { seed: 310, nodes: [[-0.92, 0.0, 2, 1, 'main'], [-0.4, 0.56, 0, 1, 'Oghur'], [-0.4, 0.28, 0, 1, 'Oghuz'], [-0.4, 0.0, 0, 1, 'Kipchak'], [-0.4, -0.28, 0, 1, 'Karluk'], [-0.4, -0.56, 0, 1, 'Siberian'], [0.16, -0.16, 2, 2, 'Merge'], [0.6, 0.2, 5, 3, 'Turkic States'], [0.92, -0.42, 3, 4, 'Historical-Date']],
       edges: [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [3, 6], [4, 6], [2, 7], [6, 7], [7, 8]], bend: [0.06, 0.06, 0.04, 0.06, 0.06] },
-    bricktrack: { seed: 311, nodes: [[-0.92, 0.36, 0, 1, 'Instructions'], [-0.5, 0.36, 2, 1, 'OpenCV'], [-0.08, 0.36, 3, 1, 'Step images'], [-0.92, -0.3, 0, 2, 'Build photo'], [-0.08, -0.22, 1, 2, 'Vision model'], [0.42, 0.04, 5, 3, 'Current step'], [0.9, 0.04, 5, 3, 'Next pieces'], [0.42, -0.5, 3, 4, 'Labeled photos']],
-      edges: [[0, 1], [1, 2], [2, 4], [3, 4], [4, 5], [5, 6], [7, 4]] },
+    bricktrack: { seed: 311, nodes: [[-0.92, 0.3, 0, 1, 'Build photo'], [-0.5, 0.3, 2, 1, 'OpenCV'], [-0.08, 0.3, 1, 2, 'DINOv3'], [-0.08, -0.38, 0, 3, 'Labeled photos'], [0.34, 0.0, 3, 3, 'pgvector'], [0.62, -0.42, 2, 4, 'Patch rerank'], [0.9, 0.1, 5, 4, 'Current step']],
+      edges: [[0, 1], [1, 2], [2, 4], [3, 4], [4, 5], [5, 6]] },
     kg: { seed: 312, nodes: [[-0.92, 0.0, 0, 1, 'arXiv papers'], [-0.54, 0.0, 2, 1, 'Ingestion'], [-0.12, 0.34, 3, 1, 'Neo4j graphs'], [-0.12, -0.34, 3, 2, 'Vector search'], [0.34, 0.0, 1, 3, 'RAG layer'], [0.88, 0.0, 5, 3, 'Answers'], [0.6, -0.46, 2, 4, 'Relevance, latency']],
       edges: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [4, 6]] }
   };
