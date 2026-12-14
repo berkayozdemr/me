@@ -2285,6 +2285,491 @@
     return b.done();
   };
 
+  /* ---------- Site Visit Copilot's explainer (stories/sitevisit.js): its pictures ---------- */
+
+  // Site Visit Copilot: the checklist, a page of twelve rows. Each row is a status box, a question,
+  // its answer and a thumbnail of the evidence behind it. The shader fills it row by row: from
+  // memory (some rows stay empty), or by the copilot (every row gets a status that code decides).
+  // Built at its final size (SVLIST gives the rows). Kinds: 1 the page, 2 its header, and per row
+  // (b: the row / 16, c: its status / 8: 0 filled, 1 needs a look, 2 missing, 3 conflict) 3 the
+  // status box, 4 what is in it, 5 the question (a: along), 6 the answer (a: along), 7 the
+  // evidence; 8 dust.
+  var SVLIST = { hw: 0.6, hh: 0.76, x: -0.48, y0: 0.54, dy: 0.108, n: 12, st: [0, 0, 1, 0, 2, 0, 3, 0, 0, 2, 0, 1] };
+  G.svListLayout = SVLIST;
+  G.svList = function (N) {
+    var b = new Builder(N, 251), r = b.r, P = [0, 0], L = SVLIST;
+    var QL = [0.36, 0.28, 0.4, 0.31, 0.38, 0.26, 0.34, 0.41, 0.29, 0.37, 0.32, 0.39], AL = [0.2, 0.26, 0.16, 0.3, 0.22, 0.28, 0.18, 0.24, 0.3, 0.2, 0.26, 0.17];
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = 0, o = 0, core = true;
+      if (u < 0.09) {
+        onRoundRect(r, P, 0, 0, L.hw, L.hh, 0.045); x = P[0] + gauss(r) * 0.0016; y = P[1] + gauss(r) * 0.0016; k = 1; o = r() * 0.2;
+      } else if (u < 0.13) {
+        // the header: a title, and a rule under it
+        if (r() < 0.55) { x = -0.5 + a * 0.42; y = 0.672 + gauss(r) * 0.006; } else { x = -0.5 + a * 1.0; y = 0.618 + gauss(r) * 0.0015; }
+        k = 2; o = 0.05 + r() * 0.1;
+      } else if (u < 0.95) {
+        var row = (r() * L.n) | 0, ry = L.y0 - row * L.dy, v = r();
+        bb = row / 16; c = L.st[row] / 8; o = 0.15 + row * 0.055 + r() * 0.1;
+        if (v < 0.17) { onRoundRect(r, P, L.x, ry, 0.036, 0.036, 0.01); x = P[0] + gauss(r) * 0.0012; y = P[1] + gauss(r) * 0.0012; k = 3; }
+        else if (v < 0.31) { x = L.x + (r() * 2 - 1) * 0.022; y = ry + (r() * 2 - 1) * 0.022; k = 4; }
+        else if (v < 0.63) { x = -0.4 + a * QL[row]; y = ry + gauss(r) * 0.005; k = 5; }
+        else if (v < 0.87) { x = 0.1 + a * AL[row]; y = ry + gauss(r) * 0.0075; k = 6; }
+        else { if (r() < 0.6) { onRoundRect(r, P, 0.5, ry, 0.034, 0.03, 0.008); x = P[0]; y = P[1]; } else { x = 0.5 + (r() * 2 - 1) * 0.02; y = ry + (r() * 2 - 1) * 0.016; } k = 7; }
+      } else { x = (r() * 2 - 1) * 0.9; y = (r() * 2 - 1) * 0.95; z = -0.08 + gauss(r) * 0.04; k = 8; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.62, 0.78];
+    return b.done();
+  };
+
+  // Site Visit Copilot: the visit's photos, twelve of them. They come in as an unsorted pile; the
+  // shader reads them one by one, sorts them into a grid of photo slots (3 across, 4 down) and puts
+  // the bad ones aside: one is blurred, one is of a cat. Built at its final size, sorted (SVPILE
+  // gives the grid; the shader works out the pile). Kinds: 1 a photo's edge, 2 what it shows,
+  // 3 its slot's name under it, 4 its mark (a tick, or a cross on a bad one), all with b: the
+  // photo / 16 and c: 0 good, 0.5 blurred, 1 not of the house; 5 dust.
+  var SVPILE = { dx: 0.52, y0: 0.66, dy: 0.44, hw: 0.215, hh: 0.15, bad: { 7: 1, 10: 0.5 } };
+  G.svPileLayout = SVPILE;
+  G.svPile = function (N) {
+    var b = new Builder(N, 252), r = b.r, P = [0, 0], L = SVPILE;
+    function seg(x0, y0, x1, y1) { var t = r(); P[0] = x0 + (x1 - x0) * t; P[1] = y0 + (y1 - y0) * t; }
+    function ring(cx, cy, rx, ry) { var t = r() * TAU; P[0] = cx + Math.cos(t) * rx; P[1] = cy + Math.sin(t) * (ry == null ? rx : ry); }
+    function box(cx, cy, hw, hh) { onRoundRect(r, P, cx, cy, hw, hh, Math.min(hw, hh) * 0.2); }
+    function pick(n) { return (r() * n) | 0; }
+    // what photo t shows, in the photo's own units (about -0.19..0.19 by -0.13..0.13), into P
+    function scene(t) {
+      var v = r(), j;
+      if (t === 0) {            // the house from the street
+        if (v < 0.42) box(0, -0.04, 0.1, 0.065); else if (v < 0.78) { if (r() < 0.5) seg(-0.13, 0.025, 0, 0.11); else seg(0, 0.11, 0.13, 0.025); }
+        else if (v < 0.9) box(0, -0.07, 0.022, 0.035); else seg(-0.18, -0.105, 0.18, -0.105);
+      } else if (t === 1) {     // the roof, with panels on it
+        var uu = r(), ww = r();
+        if (v < 0.6) uu = pick(5) / 4; else ww = pick(3) / 2;
+        P[0] = -0.16 + 0.26 * uu + 0.06 * ww; P[1] = -0.08 + 0.16 * ww;
+      } else if (t === 2) {     // roof tiles, close up
+        j = pick(4); P[0] = (r() * 2 - 1) * 0.17; P[1] = -0.09 + j * 0.06 + 0.014 * Math.sin(P[0] * 62);
+      } else if (t === 3) {     // the open meter cabinet
+        if (v < 0.36) box(0, 0, 0.11, 0.115); else if (v < 0.66) box(r() < 0.5 ? -0.05 : 0.05, 0.05, 0.036, 0.04);
+        else if (v < 0.9) { j = pick(6); seg(-0.075 + j * 0.03, -0.06, -0.075 + j * 0.03, -0.02); } else seg(-0.09, -0.08, 0.09, -0.08);
+      } else if (t === 4 || t === 10) {   // the meter: its register and its dial
+        if (v < 0.4) box(0, 0, 0.13, 0.09); else if (v < 0.75) { j = pick(6); seg(-0.085 + j * 0.034, 0.005, -0.085 + j * 0.034, 0.05); }
+        else if (v < 0.92) ring(0, -0.042, 0.026); else seg(-0.09, -0.042, -0.045, -0.042);
+      } else if (t === 5) {     // the boiler and its tank
+        if (v < 0.36) box(-0.05, -0.005, 0.07, 0.105); else if (v < 0.54) ring(-0.05, 0.025, 0.03);
+        else if (v < 0.66) { j = pick(2); seg(-0.08 + j * 0.06, 0.1, -0.08 + j * 0.06, 0.128); } else if (v < 0.94) ring(0.105, -0.025, 0.05, 0.085); else seg(-0.18, -0.112, 0.18, -0.112);
+      } else if (t === 6) {     // the service connection box: three fuses, and the cables under it
+        if (v < 0.4) box(0, 0.015, 0.075, 0.08); else if (v < 0.75) { j = pick(3); seg(-0.036 + j * 0.036, -0.03, -0.036 + j * 0.036, 0.055); }
+        else { j = pick(3); seg(-0.036 + j * 0.036, -0.065, -0.036 + j * 0.036, -0.128); }
+      } else if (t === 7) {     // not of the house at all: a cat
+        if (v < 0.3) ring(0.055, 0.03, 0.04, 0.037);
+        else if (v < 0.5) { j = pick(4); var E = [[0.022, 0.052, 0.03, 0.092], [0.03, 0.092, 0.052, 0.066], [0.058, 0.066, 0.08, 0.092], [0.08, 0.092, 0.088, 0.052]][j]; seg(E[0], E[1], E[2], E[3]); }
+        else if (v < 0.86) ring(-0.035, -0.045, 0.085, 0.05); else seg(-0.115, -0.035, -0.155, 0.04);
+      } else if (t === 8) {     // a nameplate
+        if (v < 0.36) box(0, 0, 0.14, 0.09); else { j = pick(4); seg(-0.11, 0.05 - j * 0.033, -0.11 + [0.2, 0.14, 0.18, 0.1][j], 0.05 - j * 0.033); }
+      } else if (t === 9) {     // the lawn, with stakes where the outdoor unit will stand
+        if (v < 0.34) seg(-0.18, -0.07, 0.18, -0.07); else if (v < 0.7) { j = pick(3); seg(-0.07 + j * 0.07, -0.07, -0.07 + j * 0.07, 0.005); }
+        else if (v < 0.84) seg(-0.07, 0, 0.07, 0); else seg(0.14, -0.07, 0.14, 0.115);
+      } else {                  // a power of attorney: a page, and a signature
+        if (v < 0.36) box(0, 0, 0.085, 0.115); else if (v < 0.82) { j = pick(4); seg(-0.06, 0.075 - j * 0.034, -0.06 + [0.12, 0.1, 0.12, 0.07][j], 0.075 - j * 0.034); }
+        else { P[0] = -0.05 + r() * 0.08; P[1] = -0.075 + 0.012 * Math.sin(P[0] * 150); }
+      }
+    }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = 0, o = r() * 0.3, core = true;
+      if (u < 0.955) {
+        var id = (r() * 12) | 0, cx = ((id % 3) - 1) * L.dx, cy = L.y0 - ((id / 3) | 0) * L.dy;
+        bb = id / 16; c = L.bad[id] || 0; o = id * 0.05 + r() * 0.25;
+        if (u < 0.3) { onRoundRect(r, P, cx, cy, L.hw, L.hh, 0.022); x = P[0] + gauss(r) * 0.0015; y = P[1] + gauss(r) * 0.0015; k = 1; }
+        else if (u < 0.8) { scene(id); x = cx + P[0] + gauss(r) * 0.0016; y = cy + P[1] + gauss(r) * 0.0016; k = 2; }
+        else if (u < 0.89) { x = cx - L.hw + 0.02 + a * [0.3, 0.22, 0.26][id % 3]; y = cy - L.hh - 0.04 + gauss(r) * 0.005; k = 3; }
+        else { var ma = r() * TAU, mr = Math.sqrt(r()) * 0.03; x = cx + L.hw - 0.045 + Math.cos(ma) * mr; y = cy + L.hh - 0.045 + Math.sin(ma) * mr; z = 0.01; k = 4; }
+      } else { x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 1.0; z = -0.08 + gauss(r) * 0.04; k = 5; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.8, 0.92];
+    return b.done();
+  };
+
+  // Site Visit Copilot: one answer, two sources. On the left the conversation (a speech bubble of
+  // six lines; one of them is the sentence a fact is quoted from), on the right a photo (an oil
+  // boiler, its tanks behind a low wall). Under each, the fact it gives, in a pill; between the
+  // pills a "not equal" sign that the shader lights when code finds the two disagree. Built at its
+  // final size (SVVS gives the parts). Kinds: 1 the bubble, 2 its lines (b: the line / 8),
+  // 3 the photo's frame, 4 what it shows, 5 the pills and 6 the links down to them (b: 0 the
+  // sentence's, 1/8 the photo's), 7 the sign, 8 dust.
+  var SVVS = { bx: -0.45, px: 0.45, cy: 0.16, hw: 0.33, hh: 0.36, py: -0.44, ph: 0.075, quote: 3 };
+  G.svVersusLayout = SVVS;
+  G.svVersus = function (N) {
+    var b = new Builder(N, 253), r = b.r, P = [0, 0], L = SVVS;
+    function seg(x0, y0, x1, y1) { var t = r(); P[0] = x0 + (x1 - x0) * t; P[1] = y0 + (y1 - y0) * t; }
+    function ring(cx, cy, rx, ry) { var t = r() * TAU; P[0] = cx + Math.cos(t) * rx; P[1] = cy + Math.sin(t) * (ry == null ? rx : ry); }
+    var LEN = [0.44, 0.36, 0.5, 0.3, 0.46, 0.38];
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = r(), o = r() * 0.3, core = true;
+      if (u < 0.1) {
+        // the bubble, and its tail
+        if (r() < 0.9) onRoundRect(r, P, L.bx, L.cy, L.hw, L.hh, 0.06);
+        else if (r() < 0.5) seg(L.bx - 0.2, L.cy - L.hh, L.bx - 0.25, L.cy - L.hh - 0.075); else seg(L.bx - 0.25, L.cy - L.hh - 0.075, L.bx - 0.11, L.cy - L.hh);
+        x = P[0] + gauss(r) * 0.0016; y = P[1] + gauss(r) * 0.0016; k = 1; o = r() * 0.2;
+      } else if (u < 0.36) {
+        // its lines: the consultant's, and the homeowner's a little indented
+        var ln = (r() * 6) | 0, x0 = L.bx - L.hw + 0.06 + (ln % 2 ? 0.05 : 0);
+        x = x0 + a * LEN[ln]; y = L.cy + 0.26 - ln * 0.104 + gauss(r) * (ln === L.quote ? 0.009 : 0.006); k = 2; bb = ln / 8; o = 0.1 + ln * 0.05 + a * 0.1;
+      } else if (u < 0.45) {
+        onRoundRect(r, P, L.px, L.cy, L.hw, L.hh, 0.03); x = P[0] + gauss(r) * 0.0016; y = P[1] + gauss(r) * 0.0016; k = 3; bb = 1 / 8; o = 0.3 + r() * 0.2;
+      } else if (u < 0.72) {
+        // the photo: an oil boiler with its burner and flue, and two oil tanks behind a low wall
+        var v = r(), X = L.px, Y = L.cy;
+        if (v < 0.2) onRoundRect(r, P, X - 0.15, Y - 0.03, 0.1, 0.2, 0.03);
+        else if (v < 0.3) ring(X - 0.15, Y - 0.12, 0.048);
+        else if (v < 0.35) ring(X - 0.15, Y + 0.07, 0.024);
+        else if (v < 0.42) seg(X - 0.15, Y + 0.17, X - 0.15, Y + 0.32);
+        else if (v < 0.52) seg(X - 0.3, Y - 0.23, X + 0.3, Y - 0.23);
+        else if (v < 0.6) { if (r() < 0.35) seg(X + 0.0, Y - 0.23, X + 0.0, Y - 0.08); else seg(X + 0.0, Y - 0.08, X + 0.3, Y - 0.08); }
+        else { var tk = r() < 0.55 ? 0 : 1, tx = X + (tk ? 0.235 : 0.09), tw = tk ? 0.055 : 0.07; if (r() < 0.6) onRoundRect(r, P, tx, Y + 0.08, tw, 0.15, 0.04); else { var rb = (r() * 3) | 0; seg(tx - tw, Y + 0.0 + rb * 0.08, tx + tw, Y + 0.0 + rb * 0.08); } }
+        x = P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018; k = 4; bb = 1 / 8; o = 0.35 + r() * 0.25;
+      } else if (u < 0.86) {
+        var sd = r() < 0.5 ? 0 : 1; onRoundRect(r, P, sd ? L.px : L.bx, L.py, L.hw, L.ph, 0.07);
+        x = P[0] + gauss(r) * 0.0016; y = P[1] + gauss(r) * 0.0016; k = 5; bb = sd / 8; o = 0.55 + r() * 0.2;
+      } else if (u < 0.9) {
+        var s2 = r() < 0.5 ? 0 : 1, lx = s2 ? L.px : L.bx; seg(lx, L.cy - L.hh - (s2 ? 0 : 0.0), lx, L.py + L.ph);
+        x = P[0] + gauss(r) * 0.002; y = P[1]; k = 6; bb = s2 / 8; a = (L.cy - L.hh - y) / (L.cy - L.hh - L.py - L.ph); o = 0.5 + r() * 0.1;
+      } else if (u < 0.95) {
+        // the sign between the pills: not equal
+        var w = r();
+        if (w < 0.36) seg(-0.065, L.py + 0.026, 0.065, L.py + 0.026); else if (w < 0.72) seg(-0.065, L.py - 0.026, 0.065, L.py - 0.026); else seg(-0.04, L.py - 0.075, 0.04, L.py + 0.075);
+        x = P[0] + gauss(r) * 0.004; y = P[1] + gauss(r) * 0.004; z = 0.01; k = 7; o = 0.8;
+      } else { x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 0.75; z = -0.08 + gauss(r) * 0.04; k = 8; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.8, 0.62];
+    return b.done();
+  };
+
+  // Site Visit Copilot: the guided camera. A viewfinder with an outline of what to photograph (the
+  // open meter cabinet); the subject drifts into the outline and comes into focus, two bars show
+  // how sharp and how bright it is, and the shutter takes it. Built at its final size. Kinds:
+  // 1 the viewfinder's corners, 2 the outline to fill (a: round it), 3 the subject (a, c: random,
+  // for the blur), 4 the two bars (a: along, b: which / 8), 5 the shutter (a: 0 its ring, 1 its
+  // button), 6 dust.
+  var SVCAM = { hw: 0.6, top: 0.82, bot: -0.5, cy: 0.16, gw: 0.4, gh: 0.56, by: [-0.64, -0.75], sx: 0.42, sy: -0.695 };
+  G.svCamLayout = SVCAM;
+  G.svCam = function (N) {
+    var b = new Builder(N, 254), r = b.r, P = [0, 0], L = SVCAM;
+    function seg(x0, y0, x1, y1) { var t = r(); P[0] = x0 + (x1 - x0) * t; P[1] = y0 + (y1 - y0) * t; }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = r(), o = r() * 0.3, core = true;
+      if (u < 0.1) {
+        // the corners: two legs each
+        var sx = r() < 0.5 ? -1 : 1, top = r() < 0.5, cyc = top ? L.top : L.bot, sgn = top ? -1 : 1;
+        if (r() < 0.5) seg(sx * L.hw, cyc, sx * (L.hw - 0.17), cyc); else seg(sx * L.hw, cyc, sx * L.hw, cyc + sgn * 0.17);
+        x = P[0] + gauss(r) * 0.003; y = P[1] + gauss(r) * 0.003; k = 1; o = r() * 0.15;
+      } else if (u < 0.24) {
+        onRoundRect(r, P, 0, L.cy, L.gw, L.gh, 0.03); x = P[0] + gauss(r) * 0.0015; y = P[1] + gauss(r) * 0.0015;
+        k = 2; a = (Math.atan2(y - L.cy, x) / TAU + 1) % 1; o = 0.15 + r() * 0.15;
+      } else if (u < 0.78) {
+        // the cabinet: its case and door, two meters, a row of fuses and a row of breakers
+        var v = r(), W = L.gw - 0.045, H = L.gh - 0.045, j;
+        if (v < 0.2) onRoundRect(r, P, 0, L.cy, W, H, 0.015);
+        else if (v < 0.26) seg(-W, L.cy + H * 0.36, W, L.cy + H * 0.36);
+        else if (v < 0.32) seg(-W, L.cy - H * 0.3, W, L.cy - H * 0.3);
+        else if (v < 0.52) { j = r() < 0.5 ? -1 : 1; onRoundRect(r, P, j * 0.17, L.cy + H * 0.68, 0.115, 0.13, 0.015); }
+        else if (v < 0.6) { j = r() < 0.5 ? -1 : 1; var ta = r() * TAU; P[0] = j * 0.17 + Math.cos(ta) * 0.045; P[1] = L.cy + H * 0.62 + Math.sin(ta) * 0.045; }
+        else if (v < 0.66) { j = r() < 0.5 ? -1 : 1; seg(j * 0.17 - 0.07, L.cy + H * 0.84, j * 0.17 + 0.07, L.cy + H * 0.84); }
+        else if (v < 0.84) { j = (r() * 7) | 0; seg(-0.27 + j * 0.09, L.cy - H * 0.16, -0.27 + j * 0.09, L.cy + H * 0.22); }
+        else { j = (r() * 9) | 0; onRoundRect(r, P, -0.28 + j * 0.07, L.cy - H * 0.62, 0.022, 0.07, 0.006); }
+        x = P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018; k = 3; o = 0.3 + r() * 0.3;
+      } else if (u < 0.88) {
+        var wb = r() < 0.5 ? 0 : 1; x = -0.56 + a * 0.62; y = L.by[wb] + gauss(r) * 0.006; k = 4; bb = wb / 8; o = 0.6 + a * 0.2;
+      } else if (u < 0.95) {
+        var sa = r() * TAU, inner = r() < 0.45, sr = inner ? Math.sqrt(r()) * 0.05 : 0.082 + gauss(r) * 0.002;
+        x = L.sx + Math.cos(sa) * sr; y = L.sy + Math.sin(sa) * sr; k = 5; a = inner ? 1 : 0; o = 0.7 + r() * 0.1;
+      } else { x = (r() * 2 - 1) * 0.9; y = (r() * 2 - 1) * 1.0; z = -0.08 + gauss(r) * 0.04; k = 6; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.66, 0.86];
+    return b.done();
+  };
+
+  // Site Visit Copilot: the homeowner's chat. A phone, and five messages that arrive one by one
+  // (the shader shows them): the bot asks for a photo, the homeowner sends one that is too dark,
+  // the bot says what to do differently, a better photo comes, the bot thanks them. Built at its
+  // final size (SVCHAT gives the messages: centre x, y, half width, half height, 1 if it is the
+  // homeowner's). Kinds: 1 the phone, 2 a message's bubble, 3 what is in it (lines, or a photo of
+  // the meter; a, c: random, for the dark one's blur), 4 the tick on the last, all with b: the
+  // message / 8; 5 dust.
+  var SVCHAT = [[-0.1, 0.5, 0.36, 0.09, 0], [0.2, 0.2, 0.2, 0.15, 1], [-0.1, -0.09, 0.36, 0.08, 0], [0.2, -0.37, 0.2, 0.15, 1], [-0.2, -0.65, 0.26, 0.06, 0]];
+  G.svChatLayout = SVCHAT;
+  G.svChat = function (N) {
+    var b = new Builder(N, 255), r = b.r, P = [0, 0];
+    function seg(x0, y0, x1, y1) { var t = r(); P[0] = x0 + (x1 - x0) * t; P[1] = y0 + (y1 - y0) * t; }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = r(), o = r() * 0.3, core = true;
+      if (u < 0.15) {
+        // the phone, the bar at its top and who the chat is with
+        var v = r();
+        if (v < 0.78) onRoundRect(r, P, 0, 0, 0.56, 0.88, 0.09);
+        else if (v < 0.9) seg(-0.56, 0.68, 0.56, 0.68);
+        else if (v < 0.96) { var ta = r() * TAU; P[0] = -0.42 + Math.cos(ta) * 0.05; P[1] = 0.775 + Math.sin(ta) * 0.05; }
+        else seg(-0.32, 0.775, -0.06, 0.775);
+        x = P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018; k = 1; o = r() * 0.2;
+      } else if (u < 0.955) {
+        var m = (r() * 5) | 0, M = SVCHAT[m], w = r();
+        bb = m / 8; o = 0.2 + m * 0.12 + r() * 0.1;
+        if (w < 0.34) { onRoundRect(r, P, M[0], M[1], M[2], M[3], Math.min(0.05, M[3] * 0.6)); x = P[0] + gauss(r) * 0.0015; y = P[1] + gauss(r) * 0.0015; k = 2; }
+        else if (M[4]) {
+          // a photo of the meter: its case, its register and its dial
+          var q = r(), j;
+          if (q < 0.36) onRoundRect(r, P, M[0], M[1], M[2] - 0.045, M[3] - 0.04, 0.012);
+          else if (q < 0.75) { j = (r() * 6) | 0; seg(M[0] - 0.09 + j * 0.036, M[1] + 0.01, M[0] - 0.09 + j * 0.036, M[1] + 0.065); }
+          else { var da = r() * TAU; P[0] = M[0] + Math.cos(da) * 0.03; P[1] = M[1] - 0.045 + Math.sin(da) * 0.03; }
+          x = P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018; k = 3;
+        } else if (m === 4 && w > 0.82) {
+          // the tick
+          if (r() < 0.35) seg(M[0] + 0.12, M[1], M[0] + 0.145, M[1] - 0.025); else seg(M[0] + 0.145, M[1] - 0.025, M[0] + 0.195, M[1] + 0.03);
+          x = P[0] + gauss(r) * 0.003; y = P[1] + gauss(r) * 0.003; z = 0.01; k = 4;
+        } else {
+          // lines of text
+          var two = M[3] > 0.07, ln = two && r() < 0.5 ? 1 : 0, len = m === 4 ? 0.22 : (M[2] * 2 - 0.1) * (ln ? 0.62 : 1);
+          x = M[0] - M[2] + 0.05 + a * len; y = M[1] + (two ? (ln ? -0.03 : 0.03) : 0) + gauss(r) * 0.006; k = 3;
+        }
+      } else { x = (r() * 2 - 1) * 0.9; y = (r() * 2 - 1) * 1.0; z = -0.08 + gauss(r) * 0.04; k = 5; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.6, 0.9];
+    return b.done();
+  };
+
+  /* ---------- (end of Site Visit Copilot's pictures) ---------- */
+
+  /* ---------- Knowledge graph (its explainer): the same papers, drawn four ways ---------- */
+
+  // The dots are a sample to draw with: 128 of them, one for about 500 papers. How many there are
+  // in each month is real (arXivgraph's export of 24 November 2026: 64,513 papers in cs.AI,
+  // November 2025 to November 2026, counted by month; KG_MONTHS). Their topics and who cites whom
+  // are made up, so that the pictures have something to show: five topics, and each dot citing one
+  // or two earlier ones (mostly of its own topic, and the already cited more often).
+  // Every dot has a place by time (a column a month), in a flat list, by content (a cluster a
+  // topic; the outer dots of each are the papers its first clustering left in no cluster) and by
+  // citation (links pull, dots push apart). One recent dot is followed back to its sources (q,
+  // chain), one question is asked (ask: where it lands among the topics; hits: the dots closest to
+  // it; added: what those cite), and one dot outside every cluster is placed by its nearest
+  // cluster members (vote, voters).
+  var KG_MONTHS = [3928, 3377, 4211, 4455, 5039, 5039, 7057, 5617, 4579, 5116, 6064, 6571, 3460];
+  var KGM = null, KGA = {};
+  function kgModel() {
+    if (KGM) return KGM;
+    var r = rng(1207), PER = KG_MONTHS.map(function (c) { return Math.round(c / 500); }), TW = [0.26, 0.22, 0.2, 0.17, 0.15];
+    var P = [], E = [], i, j, m;
+    for (m = 0; m < PER.length; m++) for (i = 0; i < PER[m]; i++) {
+      var u = r(), tp = 0;
+      while (tp < 4 && u > TW[tp]) { u -= TW[tp]; tp++; }
+      P.push({ id: P.length, month: m, topic: tp, slot: i, out: [], inn: 0, depth: 0, rank: 0, loose: 0, vote: 0 });
+    }
+    var n = P.length;
+    P.forEach(function (p) {
+      if (!p.month) return;
+      var want = 1 + (r() < 0.5 ? 1 : 0), cand = P.filter(function (q) { return q.month < p.month; });
+      for (var c = 0; c < want; c++) {
+        var w = cand.map(function (q) { return p.out.indexOf(q.id) >= 0 ? 0 : (q.topic === p.topic ? 6 : 1) * (1 + q.inn * 1.2) * Math.exp(-(p.month - q.month) * 0.22); });
+        var s = w.reduce(function (acc, v) { return acc + v; }, 0);
+        if (s <= 0) break;
+        var x = r() * s, k = 0;
+        while (k < w.length - 1 && (x -= w[k]) > 0) k++;
+        p.out.push(cand[k].id); cand[k].inn++; E.push({ u: p.id, v: cand[k].id, i: E.length, depth: 0, ask: 0 });
+      }
+    });
+    // (no dot on its own: one of the first month that nobody cites is cited by the next of its topic)
+    P.forEach(function (p) {
+      if (p.out.length || p.inn) return;
+      var later = P.filter(function (q) { return q.month > p.month && q.topic === p.topic; })[0] || P[P.length - 1];
+      later.out.push(p.id); p.inn++; E.push({ u: later.id, v: p.id, i: E.length, depth: 0, ask: 0 });
+    });
+    // by time: a column a month, stacked from the baseline
+    var T = { x0: -0.9, dx: 0.15, y0: -0.74, dy: 0.094, r: 0.031, n: PER.length };
+    P.forEach(function (p) { p.time = [T.x0 + p.month * T.dx, T.y0 + 0.075 + p.slot * T.dy, T.r]; });
+    // a flat list: 22 rows (the dots share them), in no order that means anything
+    var L = { rows: 22, h: 1.8, x: -0.86, r: 0.021 }, ord = P.map(function (p) { return p.id; });
+    for (i = n - 1; i > 0; i--) { j = (r() * (i + 1)) | 0; var sw = ord[i]; ord[i] = ord[j]; ord[j] = sw; }
+    ord.forEach(function (id, at) { var row = at % L.rows; P[id].row = row; P[id].list = [L.x, L.h / 2 - (row + 0.5) * L.h / L.rows, L.r]; });
+    L.len = []; for (i = 0; i < L.rows; i++) L.len.push([0.75 + r() * 0.8, 0.3 + r() * 0.5]);
+    // by content: a cluster a topic, the most cited in the middle; the outer 46% of each are loose
+    var TC = [[-0.55, 0.47], [0.57, 0.5], [0.02, -0.04], [-0.58, -0.56], [0.58, -0.56]], topics = [];
+    TC.forEach(function (C, tpi) {
+      var mine = P.filter(function (p) { return p.topic === tpi; }).sort(function (a, b) { return b.inn - a.inn || a.id - b.id; });
+      mine.forEach(function (p, k) {
+        var rad = 0.054 * Math.sqrt(k + 0.35), ang = k * 2.39996 + tpi * 1.3;
+        p.top = [C[0] + Math.cos(ang) * rad, C[1] + Math.sin(ang) * rad, 0.023];
+        p.loose = k >= Math.round(mine.length * 0.54) ? 1 : 0;
+      });
+      topics.push({ x: C[0], y: C[1], r: 0.054 * Math.sqrt(mine.length) + 0.05, n: mine.length });
+    });
+    // by citation: a force layout, started from the topics
+    var pos = P.map(function (p) { return [p.top[0] * 0.75, p.top[1] * 0.75]; }), K = 0.17, IT = 300;
+    for (var it = 0; it < IT; it++) {
+      var temp = 0.09 * (1 - it / IT) + 0.003, D = pos.map(function () { return [0, 0]; });
+      for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
+        var dx = pos[i][0] - pos[j][0], dy = pos[i][1] - pos[j][1], d2 = dx * dx + dy * dy + 1e-4, f = K * K / d2;
+        D[i][0] += dx * f; D[i][1] += dy * f; D[j][0] -= dx * f; D[j][1] -= dy * f;
+      }
+      E.forEach(function (e) {
+        var dx2 = pos[e.u][0] - pos[e.v][0], dy2 = pos[e.u][1] - pos[e.v][1], d = Math.sqrt(dx2 * dx2 + dy2 * dy2) + 1e-4, f2 = d / K;
+        D[e.u][0] -= dx2 * f2; D[e.u][1] -= dy2 * f2; D[e.v][0] += dx2 * f2; D[e.v][1] += dy2 * f2;
+      });
+      for (i = 0; i < n; i++) {
+        D[i][0] -= pos[i][0] * 0.35; D[i][1] -= pos[i][1] * 0.5;
+        var dl = Math.sqrt(D[i][0] * D[i][0] + D[i][1] * D[i][1]) + 1e-6, mv = Math.min(dl, temp);
+        pos[i][0] += D[i][0] / dl * mv; pos[i][1] += D[i][1] / dl * mv;
+      }
+    }
+    var bx0 = 9, bx1 = -9, by0 = 9, by1 = -9;
+    pos.forEach(function (q) { bx0 = Math.min(bx0, q[0]); bx1 = Math.max(bx1, q[0]); by0 = Math.min(by0, q[1]); by1 = Math.max(by1, q[1]); });
+    P.forEach(function (p, k2) {
+      p.cite = [((pos[k2][0] - bx0) / (bx1 - bx0) * 2 - 1) * 0.92, ((pos[k2][1] - by0) / (by1 - by0) * 2 - 1) * 0.8, Math.min(0.056, 0.019 + 0.0105 * Math.sqrt(p.inn))];
+    });
+    // (no two dots on top of each other)
+    for (it = 0; it < 60; it++) for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
+      var a = P[i].cite, b = P[j].cite, ex = a[0] - b[0], ey = a[1] - b[1], ed = Math.sqrt(ex * ex + ey * ey) + 1e-6, need = a[2] + b[2] + 0.028;
+      if (ed < need) { var push = (need - ed) / 2; a[0] += ex / ed * push; a[1] += ey / ed * push; b[0] -= ex / ed * push; b[1] -= ey / ed * push; }
+    }
+    P.forEach(function (p) { p.cite[0] = Math.max(-0.95, Math.min(0.95, p.cite[0])); p.cite[1] = Math.max(-0.84, Math.min(0.84, p.cite[1])); });
+    // one recent dot, followed back to its sources: up to three hops
+    function back(q) {
+      var dep = {}, lv = [q.id], all = [[q.id]];
+      dep[q.id] = 0;
+      for (var h = 1; h <= 3; h++) {
+        var nx = [];
+        lv.forEach(function (id) { P[id].out.forEach(function (v) { if (dep[v] == null) { dep[v] = h; nx.push(v); } }); });
+        all.push(nx); lv = nx;
+      }
+      return { dep: dep, all: all };
+    }
+    var best = null, bs = -1e9;
+    P.forEach(function (p) {
+      if (p.month < 10) return;
+      var B = back(p), c1 = B.all[1].length, c2 = B.all[2].length, c3 = B.all[3].length, tot = c1 + c2 + c3;
+      // (two sources, a handful behind them, and not at the picture's edge)
+      var sc = (c1 >= 2 ? 4 : 0) + (c2 >= 2 ? 3 : 0) + (c3 >= 1 ? 2 : 0) - Math.abs(tot - 6) * 0.5 - Math.abs(p.cite[0] + 0.15) * 1.5 - Math.abs(p.cite[1]) * 0.8;
+      if (sc > bs) { bs = sc; best = p; }
+    });
+    var CH = back(best);
+    Object.keys(CH.dep).forEach(function (id) { P[+id].depth = CH.dep[id] + 1; });
+    E.forEach(function (e) { var du = CH.dep[e.u], dv = CH.dep[e.v]; if (du != null && dv != null && dv === du + 1) e.depth = dv + 1; });
+    // one question: it lands in the first topic, a little off its middle
+    function dTop(p, q) { return Math.hypot(p.top[0] - q[0], p.top[1] - q[1]); }
+    var ask = [TC[0][0] + 0.06, TC[0][1] - 0.04], near = P.slice().sort(function (p1, p2) { return dTop(p1, ask) - dTop(p2, ask); });
+    var hits = near.slice(0, 7), added = [];
+    hits.forEach(function (p, k3) { p.rank = k3 + 1; });
+    hits.forEach(function (p) { p.out.forEach(function (v) { if (!P[v].rank && added.indexOf(P[v]) < 0) added.push(P[v]); }); });
+    added.sort(function (p1, p2) { return p2.inn - p1.inn || p1.id - p2.id; });
+    added = added.slice(0, 5);
+    added.forEach(function (p, k4) { p.rank = 8 + k4; });
+    E.forEach(function (e) { if (P[e.u].rank && P[e.u].rank <= 7 && P[e.v].rank) e.ask = 1; });
+    var askR = dTop(hits[6], ask) + 0.045;
+    // one loose dot (of the middle topic, on the side of the fourth), placed by its nearest cluster members
+    var loose = P.filter(function (p) { return p.topic === 2 && p.loose; }).sort(function (p1, p2) { return (p1.top[0] + p1.top[1]) - (p2.top[0] + p2.top[1]); });
+    var vote = loose[0], voters = P.filter(function (p) { return !p.loose; }).sort(function (p1, p2) { return dTop(p1, vote.top) - dTop(p2, vote.top); }).slice(0, 15);
+    vote.vote = 1; voters.forEach(function (p) { p.vote = 2; });
+    KGM = { P: P, E: E, T: T, L: L, topics: topics, q: best, chain: CH.all, ask: ask, askR: askR, hits: hits, added: added, vote: vote, voters: voters, months: KG_MONTHS, box: [1.0, 0.9] };
+    return KGM;
+  }
+  G.kg = kgModel;
+  // what each particle is, the same in all four pictures (so a dot's particles stay that dot's):
+  // cat 0 a dot's disc, 1 its outline, 2 a citation, 3 a guide, 4 the question, 5 dust
+  function kgAssign(N) {
+    if (KGA[N]) return KGA[N];
+    var M = kgModel(), r = rng(9001), cat = new Uint8Array(N), ent = new Uint16Array(N), v = new Float32Array(N * 3);
+    var wp = M.P.map(function (p) { return 1 + 0.3 * p.inn; }), wps = wp.reduce(function (s, x) { return s + x; }, 0);
+    var we = M.E.map(function (e) { return 0.1 + Math.hypot(M.P[e.u].cite[0] - M.P[e.v].cite[0], M.P[e.u].cite[1] - M.P[e.v].cite[1]); }), wes = we.reduce(function (s, x) { return s + x; }, 0);
+    function pick(w, sum, u) { var x = u * sum; for (var i = 0; i < w.length; i++) { x -= w[i]; if (x <= 0) return i; } return w.length - 1; }
+    for (var i = 0; i < N; i++) {
+      var u = r(), u2 = r();
+      if (u < 0.27) { cat[i] = 0; ent[i] = pick(wp, wps, u2); }
+      else if (u < 0.4) { cat[i] = 1; ent[i] = pick(wp, wps, u2); }
+      else if (u < 0.76) { cat[i] = 2; ent[i] = pick(we, wes, u2); }
+      else if (u < 0.83) { cat[i] = 3; ent[i] = (u2 * 65535) | 0; }
+      else if (u < 0.86) { cat[i] = 4; ent[i] = (u2 * 65535) | 0; }
+      else { cat[i] = 5; ent[i] = 0; }
+      v[i * 3] = r(); v[i * 3 + 1] = r(); v[i * 3 + 2] = r();
+    }
+    KGA[N] = { cat: cat, ent: ent, v: v };
+    return KGA[N];
+  }
+  // One of the four pictures (view: 'time', 'list', 'top', 'cite'). k holds the kind (its low three
+  // bits), the topic (0-4, the next three) and, above them, 1 the dot placed by a vote, 2 one of
+  // its 15 voters. Kinds: 1 a dot's disc, 2 its outline (in the list: its title), 5 its halo (the
+  // list: a second line), all three with a: the dot / 255, b: its month + 16 x (1 the dot followed
+  // back, 2-4 its sources, by hop), c: its place among the question's finds (1-7 the closest, 8-12
+  // what they cite) + 64 if its first clustering left it in no cluster; 3 a citation (a: from the
+  // dot, 0, to the one it cites, 1; b: 1 if the question follows it + 16 x the hop it is followed
+  // back on; c: which); 4 a guide (the months' axis, a: along; a topic's ring, a: round); 6 the
+  // question (a: how far out, b: 1 its mark); 0 dust.
+  function kgView(N, view) {
+    var M = kgModel(), A = kgAssign(N), b = new Builder(N, 577), r = b.r, P = M.P;
+    var tsum = M.topics.reduce(function (s, t) { return s + t.r; }, 0);
+    for (var i = 0; i < N; i++) {
+      var cat = A.cat[i], e = A.ent[i], v1 = A.v[i * 3], v2 = A.v[i * 3 + 1], v3 = A.v[i * 3 + 2];
+      var x = 0, y = 0, z = 0, k = 0, a = 0, bb = 0, c = 0, o = v3, core = false;
+      if (cat <= 1 || (cat === 2 && view !== 'cite')) {
+        var p = cat === 2 ? P[M.E[e].u] : P[e], C = p[view], R = C[2], ang = v2 * TAU;
+        a = p.id / 255; bb = (p.month + 16 * p.depth) / 255; c = (p.rank + 64 * p.loose) / 255;
+        if (view === 'list') {
+          var ln = M.L.len[p.row];
+          if (cat === 0) { var rd0 = R * Math.sqrt(v1); x = C[0] + Math.cos(ang) * rd0; y = C[1] + Math.sin(ang) * rd0; k = 1; }
+          else if (cat === 1) { x = C[0] + 0.07 + v1 * ln[0]; y = C[1] + 0.008 + gauss(r) * 0.0035; k = 2; }
+          else { x = C[0] + 0.07 + v1 * ln[1]; y = C[1] - 0.021 + gauss(r) * 0.0025; k = 5; }
+          o = p.row / M.L.rows * 0.7 + v3 * 0.2;
+        } else {
+          if (cat === 0) { var rd = R * 0.9 * Math.sqrt(v1); x = C[0] + Math.cos(ang) * rd; y = C[1] + Math.sin(ang) * rd; k = 1; }
+          else if (cat === 1) { x = C[0] + Math.cos(ang) * R + gauss(r) * 0.0016; y = C[1] + Math.sin(ang) * R + gauss(r) * 0.0016; k = 2; }
+          else { var rh = R * (1.2 + v1 * v1 * 1.1); x = C[0] + Math.cos(ang) * rh; y = C[1] + Math.sin(ang) * rh; k = 5; }
+          o = view === 'time' ? p.month / 13 * 0.75 + v3 * 0.15 : view === 'top' ? p.topic / 5 * 0.6 + v3 * 0.3 : v3 * 0.8;
+        }
+        z = gauss(r) * 0.004; k += 8 * p.topic + 64 * p.vote; core = true;
+      } else if (cat === 2) {
+        // a citation: a gentle curve from the dot's rim to the rim of the one it cites
+        var ed = M.E[e], U = P[ed.u].cite, V = P[ed.v].cite, dx = V[0] - U[0], dy = V[1] - U[1], len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+        var x0 = U[0] + ux * U[2] * 1.15, y0 = U[1] + uy * U[2] * 1.15, x2 = V[0] - ux * V[2] * 1.15, y2 = V[1] - uy * V[2] * 1.15;
+        var bend = ((ed.i % 2) ? 0.12 : -0.12) * len, mx = (x0 + x2) / 2 - uy * bend, my = (y0 + y2) / 2 + ux * bend, t = v1, s1 = 1 - t;
+        x = s1 * s1 * x0 + 2 * s1 * t * mx + t * t * x2 + gauss(r) * 0.0022; y = s1 * s1 * y0 + 2 * s1 * t * my + t * t * y2 + gauss(r) * 0.0022; z = -0.01 + gauss(r) * 0.003;
+        k = 3 + 8 * P[ed.u].topic; a = t; bb = (ed.ask + 16 * ed.depth) / 255; c = (ed.i % 255) / 255; o = 0.2 + v3 * 0.7; core = true;
+      } else if (cat === 3 && view === 'time') {
+        // the months' axis: a line under the columns, a tick a month, an arrowhead at today's end
+        var Tm = M.T, w = e / 65535;
+        if (w < 0.62) { x = -1 + v1 * 2; y = Tm.y0 + gauss(r) * 0.0025; }
+        else if (w < 0.88) { var mo = (v1 * Tm.n) | 0; x = Tm.x0 + mo * Tm.dx + gauss(r) * 0.002; y = Tm.y0 - v2 * 0.035; }
+        else { var s = v1 * 0.05, up = v2 < 0.5 ? 1 : -1; x = 1 - s; y = Tm.y0 + up * s * 0.7; }
+        k = 4; a = (x + 1) / 2; o = a * 0.75;
+      } else if (cat === 3 && view === 'top') {
+        // a ring round each topic
+        var w2 = e / 65535 * tsum, ti = 0;
+        while (ti < 4 && w2 > M.topics[ti].r) { w2 -= M.topics[ti].r; ti++; }
+        var Tp = M.topics[ti], an = v1 * TAU;
+        x = Tp.x + Math.cos(an) * Tp.r + gauss(r) * 0.002; y = Tp.y + Math.sin(an) * Tp.r + gauss(r) * 0.002;
+        k = 4 + 8 * ti; a = v1; o = ti / 5 * 0.6 + 0.3;
+      } else if (cat === 3 && view === 'list') {
+        // the list's edge, down its left side
+        x = -0.95 + gauss(r) * 0.002; y = (v1 * 2 - 1) * 0.9; k = 4; a = v1; o = v1;
+      } else if (cat === 4 && view === 'top') {
+        // the question: its mark (a small diamond), and the ground a ripple from it crosses
+        if (e < 14000) {
+          var q4 = v1 * 4, sd = Math.floor(q4), fr = q4 - sd, R4 = 0.034, cx = [R4, 0, -R4, 0, R4], cy = [0, R4, 0, -R4, 0];
+          x = M.ask[0] + cx[sd] + (cx[sd + 1] - cx[sd]) * fr + gauss(r) * 0.0016; y = M.ask[1] + cy[sd] + (cy[sd + 1] - cy[sd]) * fr + gauss(r) * 0.0016; k = 6; a = 0; bb = 1 / 255; z = 0.02;
+        } else { var ra = Math.sqrt(v1), an2 = v2 * TAU; x = M.ask[0] + Math.cos(an2) * ra * M.askR; y = M.ask[1] + Math.sin(an2) * ra * M.askR; k = 6; a = ra; z = -0.015; }
+        o = 0.5 + v3 * 0.4;
+      } else {
+        x = (v1 * 2 - 1) * 1.02; y = (v2 * 2 - 1) * 0.92; z = -0.1 + gauss(r) * 0.03; k = 0; a = v3; o = v3 * 0.4;
+      }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = M.box;
+    return b.done();
+  }
+  G.kgTime = function (N) { return kgView(N, 'time'); };
+  G.kgList = function (N) { return kgView(N, 'list'); };
+  G.kgTopic = function (N) { return kgView(N, 'top'); };
+  G.kgCite = function (N) { return kgView(N, 'cite'); };
+
   /* ---------- the Support copilot's explainer (stories/support.js) ---------- */
 
   // Support copilot: the support inbox, a list of emails that never ends. Built at its final size,

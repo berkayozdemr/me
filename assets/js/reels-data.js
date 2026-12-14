@@ -362,12 +362,13 @@
       note: "",
       full: "Site Visit Copilot",
       meta: "Big Berlin Hack, Reonic track · November 2026 · Solo build",
-      about: "Energy consultants fill a checklist of about 64 items after each site visit, at a desk and from memory, so gaps are found when closing them needs a second trip. Site Visit Copilot is a phone and tablet web app that fills the checklist on site from unsorted photos and the conversation transcript, shows where every answer came from, and closes gaps before the consultant leaves.",
+      about: "Energy consultants fill a checklist of about 64 items after each site visit, at a desk and from memory, so gaps are found when closing them needs a second trip. Site Visit Copilot is a phone and tablet web app that fills the checklist on site from unsorted photos and the conversation transcript, shows where every answer came from, and closes gaps before the consultant leaves. I built it in one night at Big Berlin Hack, for Reonic's track. It has not been on a real visit yet: its test photos are generated, so the next step is a pilot with real ones.",
       more: [
         ["What it does", [
           "An eight-step pipeline turns photos and transcript into small facts with one source each, then fills the checklist only from those facts. Only four steps call a model.",
           "Code, not the model, decides each answer's status, nine risk flags and the feasibility verdict. Every model reply is checked against a Zod schema and every quote against the transcript.",
-          "A guided camera, voice notes, offline mode, and a WhatsApp/SMS chatbot that asks the homeowner for what only they can give.",
+          "A guided camera that checks focus and light and gives a hint, voice notes, offline mode, and a WhatsApp/SMS chatbot that asks the homeowner for what only they can give, checks every photo they send and answers in their language (tried in German, Turkish and English).",
+          "On 20 test visits with planted traps, 2,314 of 2,353 checks are right (98.3%) and 120 of the 130 planted cases pass in full. All 80 deliberately hard photos are handled without an invented detail.",
           "A CRM integration API with signed webhooks, roles and SMS sign-in, plus ops and accuracy pages with cost per visit."
         ]]
       ],
@@ -525,28 +526,42 @@
       c2: "#38bdf8",
       ctx: "University project · Hochschule Hof · 2026",
       tag: "",
-      word: ["10 YRS"],
-      hook: "A decade of <b>AI papers</b>. One graph.",
-      pitch: "A research explorer for a decade of AI papers on arXiv.",
-      role: "<b>University project.</b> I'm designing the system and its retrieval.",
-      kpis: [],
-      stack: ["Python", "Neo4j", "Vector search", "RAG", "Electron", "React"],
-      how: "A research explorer for ten years of AI papers on arXiv.",
-      steps: [
-        ["Connect", "Time, topic and citation graphs over the same papers."],
-        ["Search", "Semantic and full-text search, with citation links."],
-        ["Ask", "Plain-language questions, answered by RAG."],
-        ["Measure", "Relevance and latency, to be measured."]
+      word: ["3 VIEWS"],
+      hook: "<b>64,513</b> AI papers. One graph.",
+      pitch: "A research explorer for AI papers on arXiv: one graph, seen by time, by content and by citation.",
+      role: "<b>One of a team of three.</b> The desktop app's shell, CI for both repositories, the topic assignment study and the timeline view.",
+      kpis: [
+        ["64,513", 64513, "", "", "AI papers from one year of arXiv, in the export of November 2026"],
+        ["97%", 97, "", "%", "placed in the right topic by my neighbour vote, in a test with hidden topics (83.5% before)"],
+        ["3", 3, "", "", "views of the same papers: time, content, citation"]
       ],
-      figs: [],
+      stack: ["Python", "Neo4j", "FastAPI", "SPECTER2", "Electron", "React"],
+      how: "One graph of AI papers, seen by time, by content and by citation.",
+      steps: [
+        ["Import", "arXiv's cs.AI papers, month by month, in batches of <b>500</b>."],
+        ["Embed", "SPECTER2 turns each paper into <b>768</b> numbers. Similar papers get linked."],
+        ["Read", "An LLM reads each paper: its topics, its methods, and how it uses what it cites."],
+        ["Search", "Full text and meaning, merged by rank. The top <b>25</b> open as a graph."]
+      ],
+      figs: [
+        ["0.87", "agreement between two topic runs (adjusted Rand index), up from 0.73"],
+        ["6", "kinds of citation use the LLM tells apart"]
+      ],
       links: [],
       note: "In progress",
       full: "Multi-Perspective Knowledge Graph for AI Research",
-      meta: "University project, Hochschule Hof · 2026 – ongoing",
-      about: "Designing a research-exploration system for arXiv AI publications from the past decade, combining time-based, content-based, and citation-based knowledge graphs.",
-      more: [],
-      fullStack: "Python for arXiv data ingestion and text processing, embedding-based vector search and a graph database (Neo4j) for temporal, topical and citation relationships; Electron and React for the desktop interface.",
-      caseNote: ""
+      meta: "University project, Hochschule Hof · Team of three · 2026 – ongoing",
+      about: "A desktop research explorer for AI papers on arXiv. New papers never stop coming, and a search gives back a flat list that hides how they relate. This project puts the same papers into one graph and shows it three ways: by time (when a paper appeared), by content (its topics and methods, and the papers most similar to it) and by citation (who cites whom, and how). A pipeline imports arXiv's cs.AI papers month by month, SPECTER2 turns each one into a vector, an LLM reads the full text for topics, methods and the kind of use behind each citation, and Neo4j holds the graph. A hybrid search (full text and vectors, merged by rank) opens the best matches as a graph in a desktop app built with Electron and React. We are a team of three at Hochschule Hof. The project is in its second sprint: answers with their sources (RAG), the full decade of papers and a measured evaluation of relevance and speed come next.",
+      more: [
+        ["What I built", [
+          "The desktop app's skeleton in Electron and React: the main process makes every HTTP call, the renderer runs sandboxed behind a strict content security policy, and the window shows the backend's health live.",
+          "GitLab CI for both repositories, on every merge request: ESLint, Vitest and a build for the app, Ruff and pytest for the backend.",
+          "A study and rework of the topic assignment, measured on 64,513 papers. The first clustering (UMAP and HDBSCAN) left 45% of the papers in no cluster, and its reassignment step moved 12% of the cluster members off their own cluster. I replaced that step with a vote of each loose paper's 15 nearest cluster members: in a test with hidden topics it places 97% correctly (the nearest cluster centre: 83.5%), cluster members keep their topic (12% moved before, 0% after), with 30 neighbours instead of 15 two runs agree at 0.87 (adjusted Rand index) instead of 0.73, and a fixed seed gives the same topics for the same papers. The team has since moved to topics that an LLM reads from each paper.",
+          "The timeline view: papers in columns by publication year with their topics and methods above them, a slider that hides everything published later, and a play button that lets the graph grow, covered by 17 unit tests."
+        ]]
+      ],
+      fullStack: "Python, FastAPI, Neo4j (graph, vector and full-text indexes), SPECTER2 embeddings, an LLM for topics, methods and citation use, Docker, nginx, Electron, React, Cytoscape.js, GitLab CI, Vitest, Ruff, pytest",
+      caseNote: "University project: the code is on the university's GitLab and not public, but I'm happy to walk through it."
     }
   ];
 
@@ -592,8 +607,8 @@
       edges: [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [3, 6], [4, 6], [2, 7], [6, 7], [7, 8]], bend: [0.06, 0.06, 0.04, 0.06, 0.06] },
     bricktrack: { seed: 311, nodes: [[-0.92, 0.3, 0, 1, 'Build photo'], [-0.5, 0.3, 2, 1, 'OpenCV'], [-0.08, 0.3, 1, 2, 'DINOv3'], [-0.08, -0.38, 0, 3, 'Labeled photos'], [0.34, 0.0, 3, 3, 'pgvector'], [0.62, -0.42, 2, 4, 'Patch rerank'], [0.9, 0.1, 5, 4, 'Current step']],
       edges: [[0, 1], [1, 2], [2, 4], [3, 4], [4, 5], [5, 6]] },
-    kg: { seed: 312, nodes: [[-0.92, 0.0, 0, 1, 'arXiv papers'], [-0.54, 0.0, 2, 1, 'Ingestion'], [-0.12, 0.34, 3, 1, 'Neo4j graphs'], [-0.12, -0.34, 3, 2, 'Vector search'], [0.34, 0.0, 1, 3, 'RAG layer'], [0.88, 0.0, 5, 3, 'Answers'], [0.6, -0.46, 2, 4, 'Relevance, latency']],
-      edges: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [4, 6]] }
+    kg: { seed: 312, nodes: [[-0.92, 0.0, 0, 1, 'arXiv papers'], [-0.54, 0.0, 2, 1, 'Import'], [-0.12, 0.34, 1, 2, 'SPECTER2'], [-0.12, -0.34, 1, 3, 'LLM'], [0.34, 0.0, 3, 3, 'Neo4j graph'], [0.88, 0.0, 5, 4, 'Desktop app'], [0.6, -0.46, 2, 4, 'Hybrid search']],
+      edges: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4], [4, 6], [6, 5]] }
   };
 
   /* The profile: the header, the first reel and the last one. */
