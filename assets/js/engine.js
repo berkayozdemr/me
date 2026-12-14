@@ -993,6 +993,67 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
       br = (dark > 0.5 ? 0.24 : mine > 0.5 ? 0.9 : 0.6) * on;
     } else if (k == 4) { col = mix(c2, vec3(1.0), 0.3); br = 1.8 * on; }
     else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f >= 96 && f <= 99) {    // story (Knowledge graph): the same dots by time (96), as a flat list (97), by
+    // content (98) and by citation (99) (Shapes.kgTime, kgList, kgTopic, kgCite; a dot stands for about 500 papers).
+    // uStory.x: by time, how much of the year is still to come (1-0: the months fill in, oldest first); by content, the first clustering's trouble: the dots
+    // it left in no cluster go grey (0-1), and the topics change with every run (1-2). uStory.y: by citation, one dot
+    // is picked (0-1) and its sources light up, hop by hop (1-4); by content, one loose dot and its 15 nearest cluster
+    // members (0-1), and it takes their topic (1-2). uStory.z: the dots take their topics' colours (0-1). uStory.w: a
+    // question: the closest dots light as a ripple passes (0-1), then what they cite (1-2)
+    int kd = k - (k / 8) * 8, tpi = k / 8 - (k / 64) * 8, vt = k / 64;
+    float vb = floor(b * 255.0 + 0.5), lo = mod(vb, 16.0), hi = floor(vb / 16.0);
+    vec3 TCS[5] = vec3[5](c1, c2, vec3(1.0, 0.22, 0.5), vec3(0.12, 0.85, 0.45), vec3(1.0, 0.55, 0.08));
+    vec3 GREY = vec3(0.5, 0.55, 0.7), PALE = vec3(0.62, 0.68, 0.88), TC = TCS[tpi];
+    float pick = f == 99 ? clamp(uStory.y, 0.0, 1.0) : 0.0, ask = clamp(uStory.w * 2.0, 0.0, 1.0);
+    float vote = f == 98 ? clamp(uStory.y, 0.0, 1.0) : 0.0;
+    if (kd == 1 || kd == 2 || kd == 5) {
+      float id = a * 255.0, vc = floor(c * 255.0 + 0.5), loose = floor(vc / 64.0), rk = mod(vc, 16.0);
+      float sel = 0.0, shine = 0.0;
+      if (f == 98) {
+        float grey = clamp(uStory.x, 0.0, 1.0), un = clamp(uStory.x - 1.0, 0.0, 1.0);
+        if (un > 0.0) {
+          float run = floor(t * 1.15), jump = step(0.88, hq(id * 1.7 + run * 5.3));
+          TC = mix(TC, TCS[int(mod(float(tpi) + run * 2.0 + jump * (1.0 + floor(hq(id * 2.9 + run) * 4.0)), 5.0))], un);
+        }
+        float took = vt == 1 ? clamp(uStory.y - 1.0, 0.0, 1.0) : 0.0;
+        TC = mix(TC, GREY, grey * loose * (1.0 - took));
+        if (vt > 0) { sel = vote; shine = vt == 1 ? vote * (0.55 + 0.45 * sin(t * 6.0)) * (1.0 - took * 0.6) : 0.0; }
+      }
+      float chain = f == 99 && hi > 0.5 ? clamp(uStory.y - (hi - 1.0), 0.0, 1.0) : 0.0;
+      float hit = rk > 0.5 ? (rk < 7.5 ? clamp(uStory.w * 7.6 - (rk - 1.0), 0.0, 1.0) : clamp((uStory.w - 1.0) * 2.4 - (rk - 8.0) * 0.3, 0.0, 1.0)) : 0.0;
+      sel = max(sel, max(chain, hit));
+      float dim = mix(1.0, 0.15, max(max(pick, vote), ask) * (1.0 - sel)), tw = 0.85 + 0.15 * sin(t * 1.7 + id * 1.3);
+      col = mix(mix(mix(c1, c2, h), TC, uStory.z), vec3(1.0), kd == 2 ? 0.35 : 0.1);
+      col = mix(col, vec3(1.0), sel * 0.4);
+      br = (kd == 1 ? 0.62 : kd == 2 ? 0.95 : 0.1) * tw * (1.0 + sel * 1.3 + shine * 1.6) * dim;
+      if (f == 96) {                    // its month has come: it drops into its column
+        float on = clamp((1.0 - uStory.x) * 14.0 - lo, 0.0, 1.0);
+        p.y += (1.0 - on) * (1.0 - on) * 0.3; br *= on * (1.0 + (1.0 - on) * on * 6.0);
+      } else if (f == 97) {             // the list scrolls by, and every row looks the same
+        p.y = mod(p.y + 0.9 + t * 0.05, 1.8) - 0.9;
+        col = mix(col, PALE, 0.55); br *= smoothstep(0.9, 0.72, abs(p.y)) * (kd == 2 ? 0.75 : kd == 5 ? 3.5 : 1.0);
+      }
+    } else if (kd == 3) {               // a citation: light runs from the dot to the one it cites
+      float chainE = hi > 1.5 ? clamp(uStory.y - (hi - 2.0), 0.0, 1.0) : 0.0, askE = lo > 0.5 ? clamp((uStory.w - 1.0) * 1.6, 0.0, 1.0) : 0.0;
+      float drawn = max(chainE > 0.0 ? step(a, chainE * 1.05) : 0.0, askE > 0.0 ? step(a, askE * 1.05) : 0.0);
+      float u = fract((t * 0.3 - a) * 1.5 + c * 94.0), g = exp(-u * 7.0) * smoothstep(0.0, 0.08, a) * smoothstep(1.0, 0.92, a);
+      col = mix(mix(mix(c1, c2, h), TC, uStory.z), PALE, 0.4);
+      col = mix(col, vec3(1.0), g * 0.6 + drawn * 0.55);
+      br = (0.12 + g * 0.7 + drawn * 1.2) * mix(1.0, 0.12, max(pick, ask) * (1.0 - drawn));
+    } else if (kd == 4) {
+      if (f == 96) { col = PALE; br = 0.34 * clamp((1.0 - uStory.x) * 14.0 - a * 13.0 + 1.0, 0.0, 1.0); }
+      else if (f == 98) {               // a topic's ring
+        float g = exp(-fract(a - t * 0.06 - float(tpi) * 0.2) * 6.0), calm = 1.0 - clamp(uStory.x, 0.0, 1.0) * 0.8;
+        col = mix(PALE, TC, uStory.z * calm); br = (0.08 + 0.16 * uStory.z * calm + g * 0.22) * mix(1.0, 0.3, max(vote, ask));
+      } else { col = PALE; br = 0.16; }
+    } else if (kd == 6) {               // the question: its mark, and the ripple that goes out from it
+      float w1 = clamp(uStory.w, 0.0, 1.0), onq = step(0.001, uStory.w);
+      if (b > 0.002) { col = mix(c1, vec3(1.0), 0.7); br = onq * (1.3 + 0.5 * sin(t * 6.0)); }
+      else {
+        float band = exp(-pow((a - w1 * 1.08) * 10.0, 2.0)) * (1.0 - smoothstep(0.9, 1.0, w1));
+        col = mix(c2, vec3(1.0), 0.5); br = onq * (band * 1.3 + step(a, w1 * 1.08) * 0.05 * (1.0 - clamp(uStory.w - 1.0, 0.0, 1.0)));
+      }
+    } else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
   } else if (f >= 15) {               // a pipeline: its steps light up one by one, and light runs along the links
     // b: the step a point belongs to (/ 8). uPipe: how far the case study has got (2.4: step 2
     // lit, step 3 on its way). The newest step is the brightest.
