@@ -441,6 +441,121 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
       col = mix(paper, mix(c1, c2, b * 2.0), lit); br = 0.4 + lit * 0.9;
     } else if (k == 7) { col = mix(c1, c2, a) * 0.6; br = 0.035; }
     else { col = k == 3 ? mix(c1, c2, 0.5) : paper; br = k == 1 ? 0.5 : k == 2 ? 0.75 : 0.85; }
+  // ---- Icontact's explainer (stories/icontact.js): begin, effects 78-81 ----
+  } else if (f == 78) {               // story (Icontact): a call as you see it (Shapes.icCall). uStory.y: the spot your eyes
+    // are on is marked (0-1); uStory.z: the gap from it up to the camera is drawn (0-1); uStory.x: so nobody gets
+    // eye contact (0-1: the mark, the gap and the camera turn red)
+    float seen = clamp(uStory.y, 0.0, 1.0), gap = clamp(uStory.z, 0.0, 1.0), bad = clamp(uStory.x, 0.0, 1.0);
+    vec3 RED = vec3(1.0, 0.16, 0.15);
+    if (k == 1) { float g = sweep(a, 0.11); col = mix(vec3(0.6, 0.68, 0.9), c1, 0.3 + g * 0.3); br = 0.36 + g * 0.35; }
+    else if (k == 2) {
+      float pl = 0.6 + 0.4 * sin(t * 4.2);
+      col = mix(mix(c2, vec3(1.0), 0.3), RED, bad); br = (a < 0.5 ? 1.5 : 0.6) * (0.55 + gap * pl * 1.1);
+    } else if (k == 3) { col = mix(vec3(0.74, 0.82, 1.0), c1, 0.3); br = 0.5 + 0.08 * sin(t * 1.4 + p.y * 9.0); }
+    else if (k == 4) {
+      vec2 o2 = vec2(0.0, 0.22); float pop = seen * (1.0 + 0.3 * sin(3.14159265 * seen));
+      p.xy = o2 + rot(t * 0.5) * (p.xy - o2) * pop * (1.0 + 0.05 * sin(t * 5.0));
+      col = mix(mix(c1, vec3(1.0), 0.5), RED, bad * 0.85); br = 1.5 * seen;
+    } else if (k == 5) {
+      float on = step(a, gap), dash = step(0.45, fract(a * 8.0 - t * 0.7));
+      float head = exp(-pow((a - gap) * 14.0, 2.0)) * step(0.001, gap) * (1.0 - step(0.999, gap));
+      col = mix(mix(c2, vec3(1.0), 0.35), RED, bad); br = on * (0.3 + dash * 0.9) + head * 2.0;
+    } else if (k == 6) { col = b > 0.3 ? vec3(1.0, 0.25, 0.25) : mix(vec3(0.7, 0.78, 0.95), c1, 0.3); br = b > 0.05 ? 0.6 : 0.4; }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 79) {               // story (Icontact): a face as the tracker sees it, 478 points (Shapes.icFace).
+    // uStory.x: the head turns away (an angle); uStory.y: how much of the face is still to be found (1 none of it yet,
+    // 0 all of it: the points are found from the top of the face down); uStory.z: only the two eyes are Icontact's to
+    // change (0-1: they are boxed, and the rest dims)
+    float reg = floor(b * 8.0 + 0.5), eye = reg > 0.5 && reg < 2.5 ? 1.0 : 0.0, only = clamp(uStory.z, 0.0, 1.0);
+    float got = clamp(1.0 - uStory.y, 0.0, 1.0), s = got * 1.14 - 0.06, found = smoothstep(c - 0.03, c + 0.01, s);
+    float near = exp(-pow((c - s) * 13.0, 2.0)) * step(0.001, got) * (1.0 - step(0.999, got));
+    float dim = mix(1.0, mix(0.2, 1.0, eye), only);
+    if (k == 1) {
+      float tw = pow(0.5 + 0.5 * sin(t * (1.4 + a * 2.2) + a * 40.0), 6.0);
+      col = mix(mix(vec3(0.78, 0.86, 1.0), c1, 0.3), mix(c2, vec3(1.0), 0.45), eye);
+      col = mix(col, vec3(1.0), near * 0.6);
+      br = (0.1 + found * (0.7 + tw * 0.55) * (reg > 1.5 && reg < 2.5 ? 1.5 : 1.0) + near * 1.8) * dim * (1.0 + eye * only * 0.7);
+    } else if (k == 2) { col = mix(vec3(0.5, 0.6, 0.86), c1, 0.3); br = (0.04 + found * 0.2 + near * 0.7) * dim; }
+    else if (k == 3) { float g = exp(-fract(a - t * 0.3) * 5.0); col = mix(c2, vec3(1.0), 0.4 + g * 0.4); br = only * (0.6 + g * 1.5); }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+    p.xz = rot(uStory.x) * p.xz;
+  } else if (f == 80) {               // story (Icontact): two eyes (Shapes.icEyes). uStory.xy: where they really look, to
+    // the right and up (1: about 30 degrees); uStory.z: how much of that Icontact turns back (0-1); uStory.w: how
+    // open they are (1 open, 0 shut). uPipe, here the eye model's stage: 0-1 the patch it is given is boxed; 1-2
+    // the pixels it moves show, and a faint ring where the iris really is; 2-3 the reflection is picked out; 3-4
+    // all of that goes again
+    float side = c < 0.5 ? -1.0 : 1.0, open = clamp(uStory.w, 0.05, 1.0), turn = clamp(uStory.z, 0.0, 1.0);
+    vec2 ctr = vec2(side * 0.52, 0.0), SH = vec2(0.17, 0.115);
+    vec2 real = uStory.xy + vec2(sin(t * 1.3), cos(t * 1.7)) * 0.012, look = real * (1.0 - turn);
+    float gone = 1.0 - clamp(uPipe - 3.0, 0.0, 1.0);
+    float boxed = clamp(uPipe, 0.0, 1.0) * gone, moving = clamp(uPipe - 1.0, 0.0, 1.0) * gone, refl = clamp(uPipe - 2.0, 0.0, 1.0) * gone;
+    // (the lids follow the gaze: lower when the eyes look down)
+    float up = 0.2 * (1.0 + 0.32 * look.y) * open, lo = 0.14 * (1.0 - 0.25 * look.y) * open;
+    vec2 q = p.xy - ctr;
+    if (k == 1 || k == 2 || k == 5 || k == 9) {
+      if (k != 9) q += look * SH;
+      if (k == 1) { col = mix(mix(c1, c2, a), vec3(1.0), 0.12 + 0.2 * turn); br = (0.62 + 0.3 * sin(b * 100.5 + t * 0.4)) * (0.8 + 0.5 * turn); }
+      else if (k == 2) { col = mix(c1, vec3(0.6, 0.7, 1.0), 0.5); br = a > 0.9 ? 0.9 : 0.04; }
+      else if (k == 5) {
+        vec2 hc = look * SH + vec2(0.055, 0.06);
+        q = hc + (q - hc) * (1.0 + refl * 0.5 * (0.6 + 0.4 * sin(t * 6.0)));
+        col = vec3(1.0); br = 2.0 + refl * 2.2;
+      } else { col = vec3(0.8, 0.86, 1.0); br = 0.07; }
+      float ld = pow(max(0.0, 1.0 - q.x * q.x / 0.16), 0.85);
+      if (q.y > up * ld + 0.004 || q.y < -lo * ld - 0.004) br = 0.0;
+    } else if (k == 3 || k == 4) {
+      float ld = pow(max(0.0, 1.0 - q.x * q.x / 0.16), 0.85);
+      q.y = k == 3 ? up * ld + (b - 0.5) * 0.022 : -lo * ld + (b - 0.5) * 0.01;
+      col = mix(c2, vec3(1.0), 0.35); br = k == 3 ? 1.0 : 0.6;
+    } else if (k == 6) { q.y += look.y * 0.02 - (1.0 - open) * 0.03; col = mix(c2, c1, a * 0.4); br = 0.3 + 0.4 * a; }
+    else if (k == 7) {
+      float g = exp(-fract(a - t * 0.22 - side * 0.25) * 6.0);
+      col = mix(c1, vec3(1.0), 0.45 + g * 0.4); br = boxed * (0.5 + g * 1.5);
+    } else if (k == 8) {
+      // (a pixel is fetched from where the iris really is, and laid where the iris is shown)
+      float ph = fract(t * 0.8 + a * 7.0 + b), e = ph * ph * (3.0 - 2.0 * ph);
+      q += mix(real, look, e) * SH;
+      float ld = pow(max(0.0, 1.0 - q.x * q.x / 0.16), 0.85);
+      col = mix(c1, vec3(1.0), 0.6);
+      br = moving * sin(3.14159265 * ph) * 1.5 * smoothstep(0.01, 0.05, length((real - look) * SH));
+      if (q.y > up * ld || q.y < -lo * ld) br = 0.0;
+    } else if (k == 10) {
+      q += real * SH;
+      col = vec3(1.0, 0.45, 0.4);
+      br = moving * 0.9 * step(0.5, fract(b * 14.0 + t * 0.2)) * smoothstep(0.01, 0.05, length((real - look) * SH));
+    } else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+    p.xy = ctr + q;
+  } else if (f == 81) {               // story (Icontact): its training data, a wall of rendered eyes (Shapes.icWall).
+    // uStory.x: how many pictures are in (one per unit); uStory.y: a clock on which each eye looks another of its
+    // eight ways (a step per unit); uStory.z: the model turns every one of them to the camera (0-1)
+    float idx = floor(b * 64.0 + 0.5), rank = floor(c * 64.0 + 0.5);
+    vec2 ctr = vec2((mod(idx, 5.0) - 2.0) * 0.37, (3.0 - floor(idx / 5.0)) * 0.26);
+    float on = k == 7 ? 1.0 : clamp(uStory.x - rank, 0.0, 1.0), pop = on * (1.0 + 0.3 * sin(3.14159265 * on));
+    float st = uStory.y + hq(idx * 1.7) * 8.0, g0 = floor(st), fr = smoothstep(0.0, 0.3, st - g0);
+    float ja = mod(g0 + idx * 3.0, 8.0), jb = mod(g0 + 1.0 + idx * 3.0, 8.0);
+    vec2 da = ja < 0.5 ? vec2(0.0) : vec2(cos(ja * 0.8976), sin(ja * 0.8976));
+    vec2 db = jb < 0.5 ? vec2(0.0) : vec2(cos(jb * 0.8976), sin(jb * 0.8976));
+    float tz = clamp(uStory.z * 1.5 - hq(idx * 4.3) * 0.5, 0.0, 1.0); tz = tz * tz * (3.0 - 2.0 * tz);
+    vec2 look = mix(da, db, fr) * (1.0 - tz);
+    float hue = hq(idx * 2.9 + 0.4);
+    vec3 iris = hue < 0.4 ? vec3(0.62, 0.36, 0.16) : hue < 0.6 ? vec3(0.3, 0.55, 1.0) : hue < 0.78 ? vec3(0.35, 0.8, 0.5)
+      : hue < 0.9 ? vec3(0.6, 0.66, 0.74) : vec3(0.8, 0.6, 0.25);
+    float up = 0.055 * (1.0 + 0.3 * look.y), lo = 0.042 * (1.0 - 0.25 * look.y);
+    vec2 q = p.xy - ctr;
+    if (k == 4 || k == 5) {
+      q += look * vec2(0.05, 0.026);
+      float ld = pow(max(0.0, 1.0 - q.x * q.x / 0.013225), 0.85);
+      col = k == 4 ? mix(iris, vec3(1.0), 0.15 + tz * 0.25) : vec3(0.85, 0.9, 1.0);
+      br = k == 4 ? (a > 0.92 ? 1.0 : 0.6) * (1.0 + tz * 0.6) : 0.5;
+      if (q.y > up * ld + 0.002 || q.y < -lo * ld - 0.002) br = 0.0;
+    } else if (k == 2 || k == 3) {
+      q.y *= k == 2 ? up / 0.055 : lo / 0.042;
+      col = vec3(0.86, 0.9, 1.0); br = k == 2 ? 0.8 : 0.5;
+    } else if (k == 1) { col = mix(vec3(0.5, 0.58, 0.8), c1, 0.3 + tz * 0.4); br = 0.3 + tz * 0.35; }
+    else if (k == 6) { col = vec3(0.95, 0.86, 0.62); br = 0.75; }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+    p.xy = ctr + q * pop; br *= on;
+  // ---- Icontact's explainer: end ----
   } else if (f == 50) {               // story (HotelOps): the pilot hotel, floor by floor (Shapes.floors). uStory.x: the
     // hotel's clock, in hours (guests come and go on it); uStory.y: the waste, empty rooms cooled anyway (0-1), then
     // alerts nobody sees, in red (1-2); uStory.z: one system sees every room (0-1: a scan rises through the floors,
@@ -621,6 +736,90 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
       } else br = 0.16 + reached * 0.14 + (bad + done) * 0.12;
     } else if (k == 3) { float passed = step(a, s / 2.0); col = mix(vec3(0.6, 0.66, 0.85), mix(c1, vec3(1.0), 0.4), passed); br = 0.16 + passed * 0.3; }
     else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f >= 90 && f <= 92) {    // story (BrickTrack): its build (Shapes.btBuild), manual (btManual) and test photos (btPhotos)
+    // (a piece's step and colour are in c: step * 8 + colour)
+    float code = floor(c * 255.0 + 0.5), st = floor(code / 8.0), ci = code - st * 8.0;
+    vec3 PAPER = vec3(0.5, 0.56, 0.74);
+    vec3 bc = ci < 0.5 ? mix(c1, c2, 0.5) : ci < 1.5 ? vec3(0.42, 0.85, 0.05) : ci < 2.5 ? vec3(0.78, 0.62, 0.38) : ci < 3.5 ? c1 : vec3(0.05, 0.5, 1.0);
+    if (k == 5) { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+    else if (f == 90) {
+      // the build, in 3D, on a desk. uStory.x: how many steps are built (the next step's pieces come down as it grows:
+      // 6.5 is step 7 on its way); uStory.y: the next step's pieces wait over their places as a ghost (0-1);
+      // uStory.z: the photo is read (0-1: a band of light crosses the build); uStory.w, 0-1: what else is in the
+      // photo, the desk's grain and loose pieces (1: all there, 0: cut down to the build); 2-3: the last two steps'
+      // small pieces come and go (builds that differ by them alone); 4: low light, 5: harsh light, 6: another
+      // background, 7 and up: as it was
+      float w = uStory.w, clut = clamp(w, 0.0, 1.0) * clamp(2.0 - w, 0.0, 1.0), wd = clamp(w - 2.0, 0.0, 1.0) * clamp(4.0 - w, 0.0, 1.0);
+      float wl = max(0.0, 1.0 - abs(w - 4.0)), wh = max(0.0, 1.0 - abs(w - 5.0)), wa = max(0.0, 1.0 - abs(w - 6.0));
+      if (k == 4) { col = mix(vec3(0.62, 0.4, 0.22), vec3(0.1, 0.4, 0.95), wa); br = 0.34 * max(clut, wa * 1.5) * (0.55 + 0.45 * sin(a * 37.0 + b * 90.0)); }
+      else if (k == 6) { col = mix(bc, vec3(1.0), 0.1); br = 0.62 * clut; }
+      else {
+        float n = floor(uStory.x + 0.001), fr = uStory.x - n;
+        float on = step(st + 0.5, n), next = (1.0 - on) * step(st - 0.5, n);
+        float e = smoothstep(0.0, 0.62, fr), land = next * step(0.62, fr) * exp(-(fr - 0.62) * 9.0);
+        float gh = next * (1.0 - e), vis = on + next * mix(uStory.y, 1.0, e);
+        // (b: the step whose pieces hide this point, once they are down)
+        float cov = floor(b * 16.0 + 0.5);
+        if (cov > 0.5) vis *= 1.0 - step(cov + 0.5, n);
+        p.y += next * (1.0 - e) * (0.2 + 0.01 * sin(t * 3.0));
+        float blink = wd * step(7.5, st) * (0.5 + 0.5 * sin(t * 4.2));
+        gh = max(gh, blink);
+        float sx = mix(-0.85, 0.85, uStory.z), scan = exp(-pow((p.x - sx) * 8.0, 2.0)) * step(0.001, uStory.z) * (1.0 - step(0.999, uStory.z));
+        float dash = step(fract(a * 6.0 + t * 0.4), 0.55);
+        vec3 lit = mix(bc, vec3(1.0), 0.1);
+        if (k == 1) { col = mix(lit, vec3(1.0), 0.2); br = mix(1.0, 0.9 * dash, gh); }
+        else if (k == 2) { col = bc; br = (0.14 + 0.5 * a) * (1.0 - gh); }
+        else { col = mix(lit, vec3(1.0), 0.18); br = 0.78 * (1.0 - gh * 0.6); }
+        col = mix(col, vec3(1.0), min(1.0, gh * 0.7 + scan * 0.8 + land * 0.6));
+        br = br * vis * (1.0 + land * 1.6) + scan * 2.4 * vis;
+        br *= mix(1.0, st > 7.5 ? 1.3 : 0.38, wd) * (1.0 - blink * 0.8);
+      }
+      col = mix(col, vec3(0.3, 0.36, 0.6), wl * 0.65); br *= 1.0 - wl * 0.8;
+      col = mix(col, vec3(1.0, 0.98, 0.92), wh * 0.8); br *= 1.0 + wh * (k == 2 ? 2.2 : 0.5);
+    } else if (f == 91) {
+      // the manual: ten panels, a step each (b: the panel), with the pieces the step adds in a box. uStory.x, from
+      // 20 to 30: how many panels are in (below 20, the build's steps: all ten are); uStory.y: the steps the
+      // closest photos are of stand out, 5 to 7 (0-1; the rest dim); uStory.z, from 1: the panel the photo is
+      // being compared with (6.5: the sixth); uStory.w, from 7 to 8: the match, step 6, locks (up to 7 is the build's)
+      float pn = floor(b * 16.0 + 0.5), near5 = abs(pn - 5.0) < 1.5 ? 1.0 : 0.0, me = pn == 5.0 ? 1.0 : 0.0;
+      float lk = clamp(uStory.w - 7.0, 0.0, 1.0);
+      vec2 ctr = vec2(mod(pn, 2.0) < 0.5 ? -0.44 : 0.44, 0.72 - floor(pn / 2.0) * 0.36);
+      float shown = uStory.x < 19.5 ? 1.0 : clamp(uStory.x - 20.0 - pn, 0.0, 1.0), pop = shown * (1.0 + 0.25 * sin(3.14159265 * shown));
+      p.xy = ctr + (p.xy - ctr) * mix(0.8, 1.0, pop);
+      float cur = step(1.001, uStory.z) * (1.0 - smoothstep(0.42, 0.58, abs(uStory.z - 1.5 - pn)));
+      float isNew = st == pn ? 1.0 : 0.0;
+      vec3 ink = mix(bc, vec3(1.0), 0.12);
+      if (k == 1) { col = mix(PAPER, mix(c1, c2, 0.5), 0.3); br = 0.55; }
+      else if (k == 2) { col = ink; br = 0.5 + isNew * 0.55; }
+      else if (k == 3) { col = bc; br = (0.07 + 0.22 * a) * (0.7 + isNew * 0.6); }
+      else if (k == 6) { col = PAPER; br = 0.34; }
+      else { col = ink; br = 0.9; }
+      col = mix(col, vec3(1.0), cur * 0.5); br *= 1.0 + cur * (k == 1 ? 3.0 : 0.8);
+      float sel = mix(1.0, near5 > 0.5 ? 1.0 : 0.2, uStory.y);
+      sel = mix(sel, me > 0.5 ? 1.0 : 0.16, lk);
+      if (k == 1) {
+        col = mix(col, vec3(1.0), uStory.y * near5 * 0.45); br *= 1.0 + uStory.y * near5 * 1.3;
+        col = mix(col, mix(c2, vec3(1.0), 0.3), lk * me); br *= 1.0 + lk * me * (1.5 + 0.6 * sin(t * 5.0));
+      }
+      br *= sel * shown;
+    } else {
+      // the 310 labeled test photos, a tile each: a: across, b: the row (the step), c: what the baseline made of it
+      // (0 the exact step, 1/4 one step off, 2/4 further). uStory.x, from 40: how many tiles of a row are in
+      // (40-77, the lower rows a little later; below 40, the build's steps: all are); uStory.y: the results show,
+      // from the left (0-1); uStory.z: within one step (0-1: the exact ones and those one off light up
+      // together); uStory.w: steps 8 to 10 alone (0-1: the other rows dim)
+      float cl = floor(a * 31.0), row = floor(b * 16.0 + 0.5), res = floor(c * 4.0 + 0.5);
+      float on = uStory.x < 39.5 ? 1.0 : clamp(uStory.x - 40.0 - cl - row * 0.6, 0.0, 1.0), pop = on * (1.0 + 0.4 * sin(3.14159265 * on));
+      vec2 ctr = vec2(-0.76 + cl * 0.0545, 0.72 - row * 0.16);
+      p.xy = ctr + (p.xy - ctr) * mix(0.3, 1.0, pop);
+      float rv = clamp((uStory.y * 1.25 - a) * 8.0, 0.0, 1.0), flare = rv * (1.0 - rv) * 4.0;
+      vec3 rc = res < 0.5 ? vec3(0.05, 0.7, 0.34) : res < 1.5 ? vec3(1.0, 0.47, 0.02) : vec3(0.95, 0.06, 0.07);
+      float in1 = uStory.z * (res < 1.5 ? 1.0 : 0.0), late = mix(1.0, row > 6.5 ? 1.0 : 0.14, clamp(uStory.w, 0.0, 1.0));
+      col = mix(PAPER, rc, rv);
+      col = mix(col, vec3(1.0), flare * 0.5 + in1 * 0.22 * (0.5 + 0.5 * sin(t * 4.0 - a * 9.0)));
+      br = ((k == 1 ? 0.5 : 0.16) + rv * (k == 1 ? 0.45 : 0.62)) * on * late * (1.0 + flare * 1.2 + in1 * 0.45);
+      if (res > 1.5) br *= 1.0 + rv * 0.5;
+    }
   } else if (f >= 15) {               // a pipeline: its steps light up one by one, and light runs along the links
     // b: the step a point belongs to (/ 8). uPipe: how far the case study has got (2.4: step 2
     // lit, step 3 on its way). The newest step is the brightest.
