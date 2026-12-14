@@ -1276,6 +1276,246 @@
     return b.done();
   };
 
+  /* ---- Icontact's explainer (stories/icontact.js): begin. Effects 78-81 in engine.js, seeds 780-839. ---- */
+
+  // Icontact: a call as you see it, a laptop from the front. On its screen, the person you talk
+  // to; in the edge above the screen, the camera; a mark on the spot your eyes are on (their
+  // face); and the gap between that spot and the camera. Built at its final size (IC_CALL gives
+  // the points the story pins its labels to). Kinds: 1 the laptop (a: along), 2 the camera (a: 0
+  // its lens, 1 the ring round it), 3 the person on the screen, 4 the mark on their eyes, 5 the
+  // gap (a: from the mark, 0, up to the camera, 1), 6 your own small picture and the call's
+  // buttons, 7 dust.
+  var IC_CALL = { cam: [0, 0.69], look: [0, 0.22], lid: [0, 0.14, 0.92, 0.64], screen: [0, 0.1, 0.84, 0.5] };
+  G.icCallLayout = IC_CALL;
+  G.icCall = function (N) {
+    var b = new Builder(N, 780), r = b.r, P = [0, 0], C = IC_CALL;
+    function ring(cx, cy, rx, ry, a0, a1) { var q = a0 + r() * (a1 - a0); P[0] = cx + Math.cos(q) * rx; P[1] = cy + Math.sin(q) * ry; }
+    function seg(x0, y0, x1, y1) { var t = r(); P[0] = x0 + (x1 - x0) * t; P[1] = y0 + (y1 - y0) * t; }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = r(), o = r() * 0.3, core = true;
+      if (u < 0.3) {
+        var v = r();
+        if (v < 0.4) onRoundRect(r, P, C.lid[0], C.lid[1], C.lid[2], C.lid[3], 0.06);
+        else if (v < 0.72) onRoundRect(r, P, C.screen[0], C.screen[1], C.screen[2], C.screen[3], 0.02);
+        else if (v < 0.86) seg(-1.02, -0.62, 1.02, -0.62);
+        else if (v < 0.93) seg(-0.2, -0.56, 0.2, -0.56);
+        else { var sd = r() < 0.5 ? -1 : 1; seg(sd * 0.92, -0.5, sd * 1.02, -0.62); }
+        x = P[0] + gauss(r) * 0.0022; y = P[1] + gauss(r) * 0.0022; k = 1; a = (x + 1.02) / 2.04; o = 0.05 + (y + 0.62) / 1.4 * 0.35;
+      } else if (u < 0.36) {
+        var lens = r() < 0.45, ca = r() * TAU, cr = lens ? Math.sqrt(r()) * 0.02 : 0.046 + gauss(r) * 0.003;
+        x = C.cam[0] + Math.cos(ca) * cr; y = C.cam[1] + Math.sin(ca) * cr; z = 0.01; k = 2; a = lens ? 0 : 1; o = 0.5;
+      } else if (u < 0.62) {
+        // the person you talk to: a head, their shoulders, and a hint of a face
+        var w = r();
+        if (w < 0.36) ring(0, 0.2, 0.15, 0.18, 0, TAU);
+        else if (w < 0.8) ring(0, -0.4, 0.44, 0.36, 0.06, Math.PI - 0.06);
+        else if (w < 0.9) { var es = r() < 0.5 ? -1 : 1; ring(es * 0.058, C.look[1], 0.022, 0.012, 0, TAU); }
+        else ring(0, 0.13, 0.05, 0.028, Math.PI + 0.3, TAU - 0.3);
+        x = P[0] + gauss(r) * 0.0026; y = P[1] + gauss(r) * 0.0026; k = 3; o = 0.3 + r() * 0.2;
+      } else if (u < 0.7) {
+        // the mark: a ring, and four ticks out from it
+        if (r() < 0.6) ring(C.look[0], C.look[1], 0.105, 0.105, 0, TAU);
+        else { var tk = ((r() * 4) | 0) * Math.PI / 2, tr = 0.125 + r() * 0.05; P[0] = C.look[0] + Math.cos(tk) * tr; P[1] = C.look[1] + Math.sin(tk) * tr; }
+        x = P[0] + gauss(r) * 0.002; y = P[1] + gauss(r) * 0.002; z = 0.02; k = 4; o = 0.6;
+      } else if (u < 0.8) {
+        a = r(); x = gauss(r) * 0.0028; y = C.look[1] + 0.19 + a * (C.cam[1] - 0.06 - C.look[1] - 0.19); z = 0.02; k = 5; o = 0.7 + a * 0.2;
+      } else if (u < 0.9) {
+        var s = r();
+        if (s < 0.45) onRoundRect(r, P, 0.6, -0.22, 0.17, 0.115, 0.02);
+        else if (s < 0.6) ring(0.6, -0.2, 0.04, 0.045, 0, TAU);
+        else if (s < 0.7) ring(0.6, -0.36, 0.1, 0.07, 0.5, Math.PI - 0.5);
+        else { var bn = (r() * 3) | 0; ring(-0.68 + bn * 0.11, -0.3, 0.032, 0.032, 0, TAU); bb = (bn + 1) / 8; }
+        x = P[0] + gauss(r) * 0.002; y = P[1] + gauss(r) * 0.002; k = 6; o = 0.4 + r() * 0.2;
+      } else { x = (r() * 2 - 1) * 1.1; y = (r() * 2 - 1) * 0.85; z = -0.08 + gauss(r) * 0.04; k = 7; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [1.04, 0.8];
+    return b.done();
+  };
+
+  // Icontact: a face as the tracker sees it, 478 points (as many as the face mesh it uses gives:
+  // 468 on the face and five on each iris). This is a drawing of a face, not the mesh's own
+  // layout: its outline, eyes, irises, brows, nose and lips, and the skin between them filled in
+  // evenly. Each point is a small ball of particles, joined to its nearest neighbours by faint
+  // lines. z is depth, so the face has a shape when it turns. Built at its final size
+  // (IC_FACE gives where the eyes are). Kinds: 1 a point (a: its own number, for a twinkle;
+  // b: what it is on / 8: 0 skin, 1 an eye, 2 an iris, 3 a brow, 4 the lips, 5 the nose, 6 the
+  // outline), 2 a line between two points, both with c: how far down the face, 0 its top and 1
+  // its chin; 3 the box round an eye (a: along it), 5 dust.
+  var IC_FACE = { eye: [0.26, 0.2], box: [0.175, 0.117], n: 478, pts: null, edges: null };
+  G.icFaceLayout = IC_FACE;
+  function icFaceZ(x, y) {
+    var e = 1 - (x / 0.68) * (x / 0.68) - (y / 0.95) * (y / 0.95), z = 0.42 * Math.sqrt(Math.max(0, e)), ax = Math.abs(x) - IC_FACE.eye[0];
+    z += 0.17 * Math.exp(-(x * x) / 0.012 - (y + 0.1) * (y + 0.1) / 0.05);
+    z -= 0.05 * Math.exp(-(ax * ax) / 0.018 - (y - 0.2) * (y - 0.2) / 0.008);
+    z += 0.04 * Math.exp(-(x * x) / 0.05 - (y + 0.44) * (y + 0.44) / 0.012);
+    return z;
+  }
+  function icFacePoints() {
+    if (IC_FACE.pts) return IC_FACE.pts;
+    var pts = [], r = rng(790), EX = IC_FACE.eye[0], EY = IC_FACE.eye[1], i, j, sd;
+    function add(x, y, reg) { pts.push([x, y, icFaceZ(x, y), reg]); }
+    function lid(x, w) { return Math.pow(Math.max(0, 1 - (x / w) * (x / w)), 0.85); }
+    // the outline: 36 points, narrower towards the chin
+    for (i = 0; i < 36; i++) {
+      var th = i / 36 * TAU, oy = 0.86 * Math.cos(th);
+      add(0.6 * Math.sin(th) * (oy < 0 ? 1 - 0.2 * Math.pow(-oy / 0.86, 1.6) : 1), oy, 6);
+    }
+    for (sd = -1; sd <= 1; sd += 2) {
+      // an eye: 16 points on its lids, 16 on a ring round them, 5 on its iris
+      for (j = 0; j < 2; j++) {
+        var sc = j ? 1.55 : 1, w = 0.125 * sc;
+        for (i = 0; i < 9; i++) { var ux = -w + i / 8 * 2 * w; add(sd * EX + ux, EY + 0.055 * sc * lid(ux, w), 1); }
+        for (i = 1; i < 8; i++) { var lx = -w + i / 8 * 2 * w; add(sd * EX + lx, EY - 0.042 * sc * lid(lx, w), 1); }
+      }
+      add(sd * EX, EY, 2);
+      for (i = 0; i < 4; i++) add(sd * EX + Math.cos(i * Math.PI / 2) * 0.04, EY + Math.sin(i * Math.PI / 2) * 0.04, 2);
+      // a brow: two rows of five
+      for (j = 0; j < 2; j++) for (i = 0; i < 5; i++) {
+        var bx = 0.1 + i / 4 * 0.32, bu = (bx - 0.26) / 0.16;
+        add(sd * bx, 0.365 + j * 0.03 + 0.03 * (1 - bu * bu) - (i === 4 ? 0.012 : 0), 3);
+      }
+      // the side of the nose
+      [[0.09, -0.12], [0.11, -0.17], [0.07, -0.2], [0.03, -0.21]].forEach(function (q) { add(sd * q[0], q[1], 5); });
+    }
+    for (i = 0; i < 5; i++) add(0, 0.16 - i * 0.065, 5);
+    for (i = -1; i <= 1; i++) add(i * 0.04, -0.15, 5);
+    // the lips: 20 points round them, 16 where they meet
+    for (i = 0; i < 10; i++) { var px = -0.2 + i / 9 * 0.4; add(px, -0.44 + 0.05 * lid(px, 0.2) - 0.018 * Math.exp(-px * px / 0.002), 4); }
+    for (i = 0; i < 10; i++) { var qx = -0.18 + i / 9 * 0.36; add(qx, -0.44 - 0.065 * lid(qx, 0.2), 4); }
+    for (i = 0; i < 8; i++) { var mx = -0.15 + i / 7 * 0.3; add(mx, -0.44 + 0.012 * lid(mx, 0.16), 4); }
+    for (i = 0; i < 8; i++) { var nx = -0.13 + i / 7 * 0.26; add(nx, -0.44 - 0.02 * lid(nx, 0.16), 4); }
+    // the skin between: points thrown at random, each kept if it is clear of every point so far
+    var d = 0.062, tries = 0;
+    while (pts.length < IC_FACE.n) {
+      if (++tries > 6000) { d *= 0.94; tries = 0; }
+      var sy = (r() * 2 - 1) * 0.8, st = sy / 0.86, hw = 0.6 * Math.sqrt(Math.max(0, 1 - st * st)) * (sy < 0 ? 1 - 0.2 * Math.pow(-st, 1.6) : 1) - 0.03, sx = (r() * 2 - 1) * hw, ok = hw > 0;
+      for (i = 0; ok && i < pts.length; i++) { var dx = pts[i][0] - sx, dy = pts[i][1] - sy; if (dx * dx + dy * dy < d * d) ok = false; }
+      if (ok) add(sx, sy, 0);
+    }
+    // each point joined to its three nearest
+    var edges = [], seen = {};
+    pts.forEach(function (p, pi) {
+      var near = [];
+      pts.forEach(function (q, qi) { if (qi !== pi) { var ex = q[0] - p[0], ey = q[1] - p[1]; near.push([ex * ex + ey * ey, qi]); } });
+      near.sort(function (m, n) { return m[0] - n[0]; });
+      for (var e = 0; e < 3; e++) { var q2 = near[e][1], key = pi < q2 ? pi + ',' + q2 : q2 + ',' + pi; if (!seen[key] && near[e][0] < 0.03) { seen[key] = 1; edges.push([pi, q2]); } }
+    });
+    IC_FACE.pts = pts; IC_FACE.edges = edges;
+    return pts;
+  }
+  G.icFace = function (N) {
+    var b = new Builder(N, 791), r = b.r, P = [0, 0, 0], Q = [0, 0], pts = icFacePoints(), edges = IC_FACE.edges, F = IC_FACE;
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = 0, o = 0, core = true;
+      if (u < 0.56) {
+        var pi = (r() * pts.length) | 0, p = pts[pi];
+        inBall(r, P, p[0], p[1], p[2], p[3] === 2 ? 0.0095 : 0.0075);
+        x = P[0]; y = P[1]; z = P[2]; k = 1; a = (pi * 37 % 251) / 251; bb = p[3] / 8;
+      } else if (u < 0.86) {
+        var e = edges[(r() * edges.length) | 0], A = pts[e[0]], B = pts[e[1]], t = r();
+        x = A[0] + (B[0] - A[0]) * t + gauss(r) * 0.0012; y = A[1] + (B[1] - A[1]) * t + gauss(r) * 0.0012; z = A[2] + (B[2] - A[2]) * t; k = 2;
+        bb = (A[3] === 1 || A[3] === 2) && (B[3] === 1 || B[3] === 2) ? 1 / 8 : 0;
+      } else if (u < 0.92) {
+        var sd = r() < 0.5 ? -1 : 1;
+        onRoundRect(r, Q, sd * F.eye[0], F.eye[1], F.box[0], F.box[1], 0.02);
+        x = Q[0] + gauss(r) * 0.0014; y = Q[1] + gauss(r) * 0.0014; z = icFaceZ(sd * F.eye[0], F.eye[1]) + 0.05; k = 3;
+        a = (Math.atan2(y - F.eye[1], x - sd * F.eye[0]) / TAU + 1) % 1; c = sd < 0 ? 0 : 1; o = 0.8;
+      } else { x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 1.0; z = -0.2 + gauss(r) * 0.06; k = 5; o = r() * 0.3; core = false; }
+      if (k === 1 || k === 2) { c = Math.max(0, Math.min(1, (0.86 - y) / 1.72)); o = 0.08 + c * 0.7 + r() * 0.08; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.66, 0.9];
+    return b.done();
+  };
+
+  // Icontact: two eyes from the front, with their brows. The shader turns them (the irises move
+  // with the gaze, and the lids follow), shuts them, and shows what the eye model does: the patch
+  // it is given, the pixels it moves, and the iris where it really is. Built at its final size,
+  // looking straight ahead (IC_EYES gives the sizes; the shader has the same ones). Kinds: 1 an
+  // iris (a: from the pupil's edge, 0, to its own, 1; b: round it), 2 a pupil (a: from its
+  // middle to its edge), 3 an upper lid, 4 a lower lid (both, b: through the line's thickness),
+  // 5 the reflection, 6 a brow, 7 the patch round an eye (a: along it), 8 pixels on the move
+  // (a: each one's own moment), 9 the white of the eye, 10 the iris where it really is (b: round
+  // it), 11 dust. c: which eye, 0 the left and 1 the right.
+  var IC_EYES = { ex: 0.52, ew: 0.4, up: 0.2, lo: 0.14, ri: 0.17, rp: 0.07, bw: 0.48, bh: 0.32 };
+  G.icEyesLayout = IC_EYES;
+  G.icEyes = function (N) {
+    var b = new Builder(N, 800), r = b.r, P = [0, 0], E = IC_EYES;
+    function lid(x) { return Math.pow(Math.max(0, 1 - (x / E.ew) * (x / E.ew)), 0.85); }
+    for (var i = 0; i < N; i++) {
+      var u = r(), sd = r() < 0.5 ? -1 : 1, cx = sd * E.ex, x = 0, y = 0, z = 0, k = 0, a = r(), bb = r(), o = 0, core = true;
+      if (u < 0.2) {
+        var up = r() < 0.62; x = (r() * 2 - 1) * E.ew;
+        y = (up ? E.up : -E.lo) * lid(x); z = 0.03; k = up ? 3 : 4; o = 0.05 + (x / E.ew * 0.5 + 0.5) * 0.3;
+      } else if (u < 0.52) {
+        var fib = (r() * 64) | 0, th = (fib / 64) * TAU + gauss(r) * 0.02, rr = E.rp + (E.ri - E.rp) * Math.pow(r(), 0.75);
+        if (r() < 0.26) { rr = E.ri - Math.abs(gauss(r)) * 0.004; th = r() * TAU; }
+        x = Math.cos(th) * rr; y = Math.sin(th) * rr; z = 0.05; k = 1; a = (rr - E.rp) / (E.ri - E.rp); bb = ((th / TAU) % 1 + 1) % 1; o = 0.45 + (1 - a) * 0.3;
+      } else if (u < 0.6) {
+        var rim = r() < 0.7, th2 = r() * TAU, rp = rim ? E.rp + gauss(r) * 0.002 : Math.sqrt(r()) * E.rp * 0.9;
+        x = Math.cos(th2) * rp; y = Math.sin(th2) * rp; z = 0.06; k = 2; a = rp / E.rp; o = 0.8;
+      } else if (u < 0.625) {
+        var th3 = r() * TAU, rh = Math.sqrt(r()) * 0.026; x = 0.055 + Math.cos(th3) * rh; y = 0.06 + Math.sin(th3) * rh; z = 0.08; k = 5; o = 0.9;
+      } else if (u < 0.74) {
+        // a brow: thick towards the nose, thin at its end
+        var bt = r(), bx = (bt * 2 - 1) * 0.44, nose = 0.5 - sd * bx / 0.88, th4 = 0.012 + 0.028 * nose;
+        x = bx; y = 0.38 + 0.07 * (1 - Math.pow(bx / 0.44 - sd * 0.25, 2)) + gauss(r) * th4 * 0.5; z = 0.02; k = 6; a = nose; o = 0.1 + r() * 0.2;
+      } else if (u < 0.82) {
+        onRoundRect(r, P, 0, 0, E.bw, E.bh, 0.03);
+        x = P[0] + gauss(r) * 0.0016; y = P[1] + gauss(r) * 0.0016; z = 0.04; k = 7; a = (Math.atan2(y, x) / TAU + 1) % 1; o = 0.9;
+      } else if (u < 0.88) {
+        var fa = r() * TAU, fr = Math.sqrt(r()); x = Math.cos(fa) * fr * 0.2; y = Math.sin(fa) * fr * 0.15; z = 0.07; k = 8; o = 0.95;
+      } else if (u < 0.94) {
+        x = (r() * 2 - 1) * E.ew; var hf = lid(x); y = -E.lo * hf + r() * (E.up + E.lo) * hf; z = 0.01; k = 9; o = 0.3 + r() * 0.2;
+      } else if (u < 0.965) {
+        var ga = r() * TAU; x = Math.cos(ga) * E.ri; y = Math.sin(ga) * E.ri; z = 0.07; k = 10; bb = ga / TAU; o = 0.95;
+      } else {
+        x = (r() * 2 - 1) * 1.0 - cx; y = (r() * 2 - 1) * 0.6; z = -0.1 + gauss(r) * 0.04; k = 11; o = r() * 0.3; core = false;
+      }
+      b.put(cx + x, y, z, o, k, a, bb, sd < 0 ? 0 : 1, core);
+    }
+    b.box = [1.02, 0.52];
+    return b.done();
+  };
+
+  // Icontact: its training data, a wall of rendered pictures of eyes, 5 across and 7 down. Each
+  // picture is an eye that looks one of eight ways (the shader turns it); a quarter of them wear
+  // glasses. Built at its final size, every eye looking straight ahead. Kinds: 1 a picture's
+  // edge, 2 an upper lid, 3 a lower lid, 4 an iris, 5 a pupil, 6 glasses, 7 dust. b: the picture
+  // / 64 (across first, from the top left), c: the order the pictures come in / 64.
+  var IC_WALL = { cols: 5, rows: 7, dx: 0.37, dy: 0.26, fw: 0.165, fh: 0.11, ew: 0.115, up: 0.055, lo: 0.042, ri: 0.05, rp: 0.02 };
+  G.icWallLayout = IC_WALL;
+  G.icWall = function (N) {
+    var b = new Builder(N, 810), r = b.r, P = [0, 0], Wl = IC_WALL, n = Wl.cols * Wl.rows, order = [], rank = [], glasses = [], q;
+    for (q = 0; q < n; q++) order.push(q);
+    for (q = n - 1; q > 0; q--) { var j = (r() * (q + 1)) | 0, tmp = order[q]; order[q] = order[j]; order[j] = tmp; }
+    order.forEach(function (ph, i) { rank[ph] = i; });
+    // (a quarter wear glasses: every fourth picture in the order they come in)
+    for (q = 0; q < n; q++) glasses[q] = rank[q] % 4 === 2;
+    function lid(x) { return Math.pow(Math.max(0, 1 - (x / Wl.ew) * (x / Wl.ew)), 0.85); }
+    for (var i = 0; i < N; i++) {
+      var u = r(), id = (r() * n) | 0, cx = (id % Wl.cols - (Wl.cols - 1) / 2) * Wl.dx, cy = ((Wl.rows - 1) / 2 - Math.floor(id / Wl.cols)) * Wl.dy;
+      var x = 0, y = 0, z = 0, k = 0, a = r(), o = rank[id] / n * 0.8 + r() * 0.1, core = true;
+      if (u < 0.24) { onRoundRect(r, P, 0, 0, Wl.fw, Wl.fh, 0.018); x = P[0] + gauss(r) * 0.0012; y = P[1] + gauss(r) * 0.0012; k = 1; }
+      else if (u < 0.46) { var up = r() < 0.6; x = (r() * 2 - 1) * Wl.ew; y = (up ? Wl.up : -Wl.lo) * lid(x) + gauss(r) * (up ? 0.0028 : 0.0016); z = 0.01; k = up ? 2 : 3; }
+      else if (u < 0.8) {
+        var th = r() * TAU, rr = r() < 0.3 ? Wl.ri - Math.abs(gauss(r)) * 0.002 : Wl.rp + (Wl.ri - Wl.rp) * Math.pow(r(), 0.8);
+        x = Math.cos(th) * rr; y = Math.sin(th) * rr; z = 0.02; k = 4; a = rr / Wl.ri;
+      } else if (u < 0.86) { var th2 = r() * TAU, rp = Wl.rp + gauss(r) * 0.0012; x = Math.cos(th2) * rp; y = Math.sin(th2) * rp; z = 0.025; k = 5; }
+      else if (u < 0.95) {
+        if (!glasses[id]) { i--; continue; }
+        if (r() < 0.85) onRoundRect(r, P, 0, 0.004, 0.135, 0.078, 0.04); else { P[0] = (r() < 0.5 ? -1 : 1) * (0.135 + r() * 0.03); P[1] = 0.03 + gauss(r) * 0.002; }
+        x = P[0] + gauss(r) * 0.0016; y = P[1] + gauss(r) * 0.0016; z = 0.03; k = 6;
+      } else { b.put((r() * 2 - 1) * 1.0, (r() * 2 - 1) * 1.0, -0.08 + gauss(r) * 0.04, r() * 0.3, 7, r(), 0, 0, false); continue; }
+      b.put(cx + x, cy + y, z, o, k, a, id / 64, rank[id] / 64, core);
+    }
+    b.box = [0.92, 0.9];
+    return b.done();
+  };
+
+  /* ---- Icontact's explainer: end ---- */
+
   // HotelOps: the pilot hotel, floor by floor, as its seed builds it. The Main Building has five
   // floors of 26 rooms and the Garden Wing three floors of 22: 196 rooms. Each floor is a ring of
   // rooms round a corridor and a core (26 is the edge of an 8 by 7 grid, 22 of a 7 by 6), and
