@@ -1276,6 +1276,246 @@
     return b.done();
   };
 
+  /* ---- Icontact's explainer (stories/icontact.js): begin. Effects 78-81 in engine.js, seeds 780-839. ---- */
+
+  // Icontact: a call as you see it, a laptop from the front. On its screen, the person you talk
+  // to; in the edge above the screen, the camera; a mark on the spot your eyes are on (their
+  // face); and the gap between that spot and the camera. Built at its final size (IC_CALL gives
+  // the points the story pins its labels to). Kinds: 1 the laptop (a: along), 2 the camera (a: 0
+  // its lens, 1 the ring round it), 3 the person on the screen, 4 the mark on their eyes, 5 the
+  // gap (a: from the mark, 0, up to the camera, 1), 6 your own small picture and the call's
+  // buttons, 7 dust.
+  var IC_CALL = { cam: [0, 0.69], look: [0, 0.22], lid: [0, 0.14, 0.92, 0.64], screen: [0, 0.1, 0.84, 0.5] };
+  G.icCallLayout = IC_CALL;
+  G.icCall = function (N) {
+    var b = new Builder(N, 780), r = b.r, P = [0, 0], C = IC_CALL;
+    function ring(cx, cy, rx, ry, a0, a1) { var q = a0 + r() * (a1 - a0); P[0] = cx + Math.cos(q) * rx; P[1] = cy + Math.sin(q) * ry; }
+    function seg(x0, y0, x1, y1) { var t = r(); P[0] = x0 + (x1 - x0) * t; P[1] = y0 + (y1 - y0) * t; }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = r(), o = r() * 0.3, core = true;
+      if (u < 0.3) {
+        var v = r();
+        if (v < 0.4) onRoundRect(r, P, C.lid[0], C.lid[1], C.lid[2], C.lid[3], 0.06);
+        else if (v < 0.72) onRoundRect(r, P, C.screen[0], C.screen[1], C.screen[2], C.screen[3], 0.02);
+        else if (v < 0.86) seg(-1.02, -0.62, 1.02, -0.62);
+        else if (v < 0.93) seg(-0.2, -0.56, 0.2, -0.56);
+        else { var sd = r() < 0.5 ? -1 : 1; seg(sd * 0.92, -0.5, sd * 1.02, -0.62); }
+        x = P[0] + gauss(r) * 0.0022; y = P[1] + gauss(r) * 0.0022; k = 1; a = (x + 1.02) / 2.04; o = 0.05 + (y + 0.62) / 1.4 * 0.35;
+      } else if (u < 0.36) {
+        var lens = r() < 0.45, ca = r() * TAU, cr = lens ? Math.sqrt(r()) * 0.02 : 0.046 + gauss(r) * 0.003;
+        x = C.cam[0] + Math.cos(ca) * cr; y = C.cam[1] + Math.sin(ca) * cr; z = 0.01; k = 2; a = lens ? 0 : 1; o = 0.5;
+      } else if (u < 0.62) {
+        // the person you talk to: a head, their shoulders, and a hint of a face
+        var w = r();
+        if (w < 0.36) ring(0, 0.2, 0.15, 0.18, 0, TAU);
+        else if (w < 0.8) ring(0, -0.4, 0.44, 0.36, 0.06, Math.PI - 0.06);
+        else if (w < 0.9) { var es = r() < 0.5 ? -1 : 1; ring(es * 0.058, C.look[1], 0.022, 0.012, 0, TAU); }
+        else ring(0, 0.13, 0.05, 0.028, Math.PI + 0.3, TAU - 0.3);
+        x = P[0] + gauss(r) * 0.0026; y = P[1] + gauss(r) * 0.0026; k = 3; o = 0.3 + r() * 0.2;
+      } else if (u < 0.7) {
+        // the mark: a ring, and four ticks out from it
+        if (r() < 0.6) ring(C.look[0], C.look[1], 0.105, 0.105, 0, TAU);
+        else { var tk = ((r() * 4) | 0) * Math.PI / 2, tr = 0.125 + r() * 0.05; P[0] = C.look[0] + Math.cos(tk) * tr; P[1] = C.look[1] + Math.sin(tk) * tr; }
+        x = P[0] + gauss(r) * 0.002; y = P[1] + gauss(r) * 0.002; z = 0.02; k = 4; o = 0.6;
+      } else if (u < 0.8) {
+        a = r(); x = gauss(r) * 0.0028; y = C.look[1] + 0.19 + a * (C.cam[1] - 0.06 - C.look[1] - 0.19); z = 0.02; k = 5; o = 0.7 + a * 0.2;
+      } else if (u < 0.9) {
+        var s = r();
+        if (s < 0.45) onRoundRect(r, P, 0.6, -0.22, 0.17, 0.115, 0.02);
+        else if (s < 0.6) ring(0.6, -0.2, 0.04, 0.045, 0, TAU);
+        else if (s < 0.7) ring(0.6, -0.36, 0.1, 0.07, 0.5, Math.PI - 0.5);
+        else { var bn = (r() * 3) | 0; ring(-0.68 + bn * 0.11, -0.3, 0.032, 0.032, 0, TAU); bb = (bn + 1) / 8; }
+        x = P[0] + gauss(r) * 0.002; y = P[1] + gauss(r) * 0.002; k = 6; o = 0.4 + r() * 0.2;
+      } else { x = (r() * 2 - 1) * 1.1; y = (r() * 2 - 1) * 0.85; z = -0.08 + gauss(r) * 0.04; k = 7; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [1.04, 0.8];
+    return b.done();
+  };
+
+  // Icontact: a face as the tracker sees it, 478 points (as many as the face mesh it uses gives:
+  // 468 on the face and five on each iris). This is a drawing of a face, not the mesh's own
+  // layout: its outline, eyes, irises, brows, nose and lips, and the skin between them filled in
+  // evenly. Each point is a small ball of particles, joined to its nearest neighbours by faint
+  // lines. z is depth, so the face has a shape when it turns. Built at its final size
+  // (IC_FACE gives where the eyes are). Kinds: 1 a point (a: its own number, for a twinkle;
+  // b: what it is on / 8: 0 skin, 1 an eye, 2 an iris, 3 a brow, 4 the lips, 5 the nose, 6 the
+  // outline), 2 a line between two points, both with c: how far down the face, 0 its top and 1
+  // its chin; 3 the box round an eye (a: along it), 5 dust.
+  var IC_FACE = { eye: [0.26, 0.2], box: [0.175, 0.117], n: 478, pts: null, edges: null };
+  G.icFaceLayout = IC_FACE;
+  function icFaceZ(x, y) {
+    var e = 1 - (x / 0.68) * (x / 0.68) - (y / 0.95) * (y / 0.95), z = 0.42 * Math.sqrt(Math.max(0, e)), ax = Math.abs(x) - IC_FACE.eye[0];
+    z += 0.17 * Math.exp(-(x * x) / 0.012 - (y + 0.1) * (y + 0.1) / 0.05);
+    z -= 0.05 * Math.exp(-(ax * ax) / 0.018 - (y - 0.2) * (y - 0.2) / 0.008);
+    z += 0.04 * Math.exp(-(x * x) / 0.05 - (y + 0.44) * (y + 0.44) / 0.012);
+    return z;
+  }
+  function icFacePoints() {
+    if (IC_FACE.pts) return IC_FACE.pts;
+    var pts = [], r = rng(790), EX = IC_FACE.eye[0], EY = IC_FACE.eye[1], i, j, sd;
+    function add(x, y, reg) { pts.push([x, y, icFaceZ(x, y), reg]); }
+    function lid(x, w) { return Math.pow(Math.max(0, 1 - (x / w) * (x / w)), 0.85); }
+    // the outline: 36 points, narrower towards the chin
+    for (i = 0; i < 36; i++) {
+      var th = i / 36 * TAU, oy = 0.86 * Math.cos(th);
+      add(0.6 * Math.sin(th) * (oy < 0 ? 1 - 0.2 * Math.pow(-oy / 0.86, 1.6) : 1), oy, 6);
+    }
+    for (sd = -1; sd <= 1; sd += 2) {
+      // an eye: 16 points on its lids, 16 on a ring round them, 5 on its iris
+      for (j = 0; j < 2; j++) {
+        var sc = j ? 1.55 : 1, w = 0.125 * sc;
+        for (i = 0; i < 9; i++) { var ux = -w + i / 8 * 2 * w; add(sd * EX + ux, EY + 0.055 * sc * lid(ux, w), 1); }
+        for (i = 1; i < 8; i++) { var lx = -w + i / 8 * 2 * w; add(sd * EX + lx, EY - 0.042 * sc * lid(lx, w), 1); }
+      }
+      add(sd * EX, EY, 2);
+      for (i = 0; i < 4; i++) add(sd * EX + Math.cos(i * Math.PI / 2) * 0.04, EY + Math.sin(i * Math.PI / 2) * 0.04, 2);
+      // a brow: two rows of five
+      for (j = 0; j < 2; j++) for (i = 0; i < 5; i++) {
+        var bx = 0.1 + i / 4 * 0.32, bu = (bx - 0.26) / 0.16;
+        add(sd * bx, 0.365 + j * 0.03 + 0.03 * (1 - bu * bu) - (i === 4 ? 0.012 : 0), 3);
+      }
+      // the side of the nose
+      [[0.09, -0.12], [0.11, -0.17], [0.07, -0.2], [0.03, -0.21]].forEach(function (q) { add(sd * q[0], q[1], 5); });
+    }
+    for (i = 0; i < 5; i++) add(0, 0.16 - i * 0.065, 5);
+    for (i = -1; i <= 1; i++) add(i * 0.04, -0.15, 5);
+    // the lips: 20 points round them, 16 where they meet
+    for (i = 0; i < 10; i++) { var px = -0.2 + i / 9 * 0.4; add(px, -0.44 + 0.05 * lid(px, 0.2) - 0.018 * Math.exp(-px * px / 0.002), 4); }
+    for (i = 0; i < 10; i++) { var qx = -0.18 + i / 9 * 0.36; add(qx, -0.44 - 0.065 * lid(qx, 0.2), 4); }
+    for (i = 0; i < 8; i++) { var mx = -0.15 + i / 7 * 0.3; add(mx, -0.44 + 0.012 * lid(mx, 0.16), 4); }
+    for (i = 0; i < 8; i++) { var nx = -0.13 + i / 7 * 0.26; add(nx, -0.44 - 0.02 * lid(nx, 0.16), 4); }
+    // the skin between: points thrown at random, each kept if it is clear of every point so far
+    var d = 0.062, tries = 0;
+    while (pts.length < IC_FACE.n) {
+      if (++tries > 6000) { d *= 0.94; tries = 0; }
+      var sy = (r() * 2 - 1) * 0.8, st = sy / 0.86, hw = 0.6 * Math.sqrt(Math.max(0, 1 - st * st)) * (sy < 0 ? 1 - 0.2 * Math.pow(-st, 1.6) : 1) - 0.03, sx = (r() * 2 - 1) * hw, ok = hw > 0;
+      for (i = 0; ok && i < pts.length; i++) { var dx = pts[i][0] - sx, dy = pts[i][1] - sy; if (dx * dx + dy * dy < d * d) ok = false; }
+      if (ok) add(sx, sy, 0);
+    }
+    // each point joined to its three nearest
+    var edges = [], seen = {};
+    pts.forEach(function (p, pi) {
+      var near = [];
+      pts.forEach(function (q, qi) { if (qi !== pi) { var ex = q[0] - p[0], ey = q[1] - p[1]; near.push([ex * ex + ey * ey, qi]); } });
+      near.sort(function (m, n) { return m[0] - n[0]; });
+      for (var e = 0; e < 3; e++) { var q2 = near[e][1], key = pi < q2 ? pi + ',' + q2 : q2 + ',' + pi; if (!seen[key] && near[e][0] < 0.03) { seen[key] = 1; edges.push([pi, q2]); } }
+    });
+    IC_FACE.pts = pts; IC_FACE.edges = edges;
+    return pts;
+  }
+  G.icFace = function (N) {
+    var b = new Builder(N, 791), r = b.r, P = [0, 0, 0], Q = [0, 0], pts = icFacePoints(), edges = IC_FACE.edges, F = IC_FACE;
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = 0, o = 0, core = true;
+      if (u < 0.56) {
+        var pi = (r() * pts.length) | 0, p = pts[pi];
+        inBall(r, P, p[0], p[1], p[2], p[3] === 2 ? 0.0095 : 0.0075);
+        x = P[0]; y = P[1]; z = P[2]; k = 1; a = (pi * 37 % 251) / 251; bb = p[3] / 8;
+      } else if (u < 0.86) {
+        var e = edges[(r() * edges.length) | 0], A = pts[e[0]], B = pts[e[1]], t = r();
+        x = A[0] + (B[0] - A[0]) * t + gauss(r) * 0.0012; y = A[1] + (B[1] - A[1]) * t + gauss(r) * 0.0012; z = A[2] + (B[2] - A[2]) * t; k = 2;
+        bb = (A[3] === 1 || A[3] === 2) && (B[3] === 1 || B[3] === 2) ? 1 / 8 : 0;
+      } else if (u < 0.92) {
+        var sd = r() < 0.5 ? -1 : 1;
+        onRoundRect(r, Q, sd * F.eye[0], F.eye[1], F.box[0], F.box[1], 0.02);
+        x = Q[0] + gauss(r) * 0.0014; y = Q[1] + gauss(r) * 0.0014; z = icFaceZ(sd * F.eye[0], F.eye[1]) + 0.05; k = 3;
+        a = (Math.atan2(y - F.eye[1], x - sd * F.eye[0]) / TAU + 1) % 1; c = sd < 0 ? 0 : 1; o = 0.8;
+      } else { x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 1.0; z = -0.2 + gauss(r) * 0.06; k = 5; o = r() * 0.3; core = false; }
+      if (k === 1 || k === 2) { c = Math.max(0, Math.min(1, (0.86 - y) / 1.72)); o = 0.08 + c * 0.7 + r() * 0.08; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.66, 0.9];
+    return b.done();
+  };
+
+  // Icontact: two eyes from the front, with their brows. The shader turns them (the irises move
+  // with the gaze, and the lids follow), shuts them, and shows what the eye model does: the patch
+  // it is given, the pixels it moves, and the iris where it really is. Built at its final size,
+  // looking straight ahead (IC_EYES gives the sizes; the shader has the same ones). Kinds: 1 an
+  // iris (a: from the pupil's edge, 0, to its own, 1; b: round it), 2 a pupil (a: from its
+  // middle to its edge), 3 an upper lid, 4 a lower lid (both, b: through the line's thickness),
+  // 5 the reflection, 6 a brow, 7 the patch round an eye (a: along it), 8 pixels on the move
+  // (a: each one's own moment), 9 the white of the eye, 10 the iris where it really is (b: round
+  // it), 11 dust. c: which eye, 0 the left and 1 the right.
+  var IC_EYES = { ex: 0.52, ew: 0.4, up: 0.2, lo: 0.14, ri: 0.17, rp: 0.07, bw: 0.48, bh: 0.32 };
+  G.icEyesLayout = IC_EYES;
+  G.icEyes = function (N) {
+    var b = new Builder(N, 800), r = b.r, P = [0, 0], E = IC_EYES;
+    function lid(x) { return Math.pow(Math.max(0, 1 - (x / E.ew) * (x / E.ew)), 0.85); }
+    for (var i = 0; i < N; i++) {
+      var u = r(), sd = r() < 0.5 ? -1 : 1, cx = sd * E.ex, x = 0, y = 0, z = 0, k = 0, a = r(), bb = r(), o = 0, core = true;
+      if (u < 0.2) {
+        var up = r() < 0.62; x = (r() * 2 - 1) * E.ew;
+        y = (up ? E.up : -E.lo) * lid(x); z = 0.03; k = up ? 3 : 4; o = 0.05 + (x / E.ew * 0.5 + 0.5) * 0.3;
+      } else if (u < 0.52) {
+        var fib = (r() * 64) | 0, th = (fib / 64) * TAU + gauss(r) * 0.02, rr = E.rp + (E.ri - E.rp) * Math.pow(r(), 0.75);
+        if (r() < 0.26) { rr = E.ri - Math.abs(gauss(r)) * 0.004; th = r() * TAU; }
+        x = Math.cos(th) * rr; y = Math.sin(th) * rr; z = 0.05; k = 1; a = (rr - E.rp) / (E.ri - E.rp); bb = ((th / TAU) % 1 + 1) % 1; o = 0.45 + (1 - a) * 0.3;
+      } else if (u < 0.6) {
+        var rim = r() < 0.7, th2 = r() * TAU, rp = rim ? E.rp + gauss(r) * 0.002 : Math.sqrt(r()) * E.rp * 0.9;
+        x = Math.cos(th2) * rp; y = Math.sin(th2) * rp; z = 0.06; k = 2; a = rp / E.rp; o = 0.8;
+      } else if (u < 0.625) {
+        var th3 = r() * TAU, rh = Math.sqrt(r()) * 0.026; x = 0.055 + Math.cos(th3) * rh; y = 0.06 + Math.sin(th3) * rh; z = 0.08; k = 5; o = 0.9;
+      } else if (u < 0.74) {
+        // a brow: thick towards the nose, thin at its end
+        var bt = r(), bx = (bt * 2 - 1) * 0.44, nose = 0.5 - sd * bx / 0.88, th4 = 0.012 + 0.028 * nose;
+        x = bx; y = 0.38 + 0.07 * (1 - Math.pow(bx / 0.44 - sd * 0.25, 2)) + gauss(r) * th4 * 0.5; z = 0.02; k = 6; a = nose; o = 0.1 + r() * 0.2;
+      } else if (u < 0.82) {
+        onRoundRect(r, P, 0, 0, E.bw, E.bh, 0.03);
+        x = P[0] + gauss(r) * 0.0016; y = P[1] + gauss(r) * 0.0016; z = 0.04; k = 7; a = (Math.atan2(y, x) / TAU + 1) % 1; o = 0.9;
+      } else if (u < 0.88) {
+        var fa = r() * TAU, fr = Math.sqrt(r()); x = Math.cos(fa) * fr * 0.2; y = Math.sin(fa) * fr * 0.15; z = 0.07; k = 8; o = 0.95;
+      } else if (u < 0.94) {
+        x = (r() * 2 - 1) * E.ew; var hf = lid(x); y = -E.lo * hf + r() * (E.up + E.lo) * hf; z = 0.01; k = 9; o = 0.3 + r() * 0.2;
+      } else if (u < 0.965) {
+        var ga = r() * TAU; x = Math.cos(ga) * E.ri; y = Math.sin(ga) * E.ri; z = 0.07; k = 10; bb = ga / TAU; o = 0.95;
+      } else {
+        x = (r() * 2 - 1) * 1.0 - cx; y = (r() * 2 - 1) * 0.6; z = -0.1 + gauss(r) * 0.04; k = 11; o = r() * 0.3; core = false;
+      }
+      b.put(cx + x, y, z, o, k, a, bb, sd < 0 ? 0 : 1, core);
+    }
+    b.box = [1.02, 0.52];
+    return b.done();
+  };
+
+  // Icontact: its training data, a wall of rendered pictures of eyes, 5 across and 7 down. Each
+  // picture is an eye that looks one of eight ways (the shader turns it); a quarter of them wear
+  // glasses. Built at its final size, every eye looking straight ahead. Kinds: 1 a picture's
+  // edge, 2 an upper lid, 3 a lower lid, 4 an iris, 5 a pupil, 6 glasses, 7 dust. b: the picture
+  // / 64 (across first, from the top left), c: the order the pictures come in / 64.
+  var IC_WALL = { cols: 5, rows: 7, dx: 0.37, dy: 0.26, fw: 0.165, fh: 0.11, ew: 0.115, up: 0.055, lo: 0.042, ri: 0.05, rp: 0.02 };
+  G.icWallLayout = IC_WALL;
+  G.icWall = function (N) {
+    var b = new Builder(N, 810), r = b.r, P = [0, 0], Wl = IC_WALL, n = Wl.cols * Wl.rows, order = [], rank = [], glasses = [], q;
+    for (q = 0; q < n; q++) order.push(q);
+    for (q = n - 1; q > 0; q--) { var j = (r() * (q + 1)) | 0, tmp = order[q]; order[q] = order[j]; order[j] = tmp; }
+    order.forEach(function (ph, i) { rank[ph] = i; });
+    // (a quarter wear glasses: every fourth picture in the order they come in)
+    for (q = 0; q < n; q++) glasses[q] = rank[q] % 4 === 2;
+    function lid(x) { return Math.pow(Math.max(0, 1 - (x / Wl.ew) * (x / Wl.ew)), 0.85); }
+    for (var i = 0; i < N; i++) {
+      var u = r(), id = (r() * n) | 0, cx = (id % Wl.cols - (Wl.cols - 1) / 2) * Wl.dx, cy = ((Wl.rows - 1) / 2 - Math.floor(id / Wl.cols)) * Wl.dy;
+      var x = 0, y = 0, z = 0, k = 0, a = r(), o = rank[id] / n * 0.8 + r() * 0.1, core = true;
+      if (u < 0.24) { onRoundRect(r, P, 0, 0, Wl.fw, Wl.fh, 0.018); x = P[0] + gauss(r) * 0.0012; y = P[1] + gauss(r) * 0.0012; k = 1; }
+      else if (u < 0.46) { var up = r() < 0.6; x = (r() * 2 - 1) * Wl.ew; y = (up ? Wl.up : -Wl.lo) * lid(x) + gauss(r) * (up ? 0.0028 : 0.0016); z = 0.01; k = up ? 2 : 3; }
+      else if (u < 0.8) {
+        var th = r() * TAU, rr = r() < 0.3 ? Wl.ri - Math.abs(gauss(r)) * 0.002 : Wl.rp + (Wl.ri - Wl.rp) * Math.pow(r(), 0.8);
+        x = Math.cos(th) * rr; y = Math.sin(th) * rr; z = 0.02; k = 4; a = rr / Wl.ri;
+      } else if (u < 0.86) { var th2 = r() * TAU, rp = Wl.rp + gauss(r) * 0.0012; x = Math.cos(th2) * rp; y = Math.sin(th2) * rp; z = 0.025; k = 5; }
+      else if (u < 0.95) {
+        if (!glasses[id]) { i--; continue; }
+        if (r() < 0.85) onRoundRect(r, P, 0, 0.004, 0.135, 0.078, 0.04); else { P[0] = (r() < 0.5 ? -1 : 1) * (0.135 + r() * 0.03); P[1] = 0.03 + gauss(r) * 0.002; }
+        x = P[0] + gauss(r) * 0.0016; y = P[1] + gauss(r) * 0.0016; z = 0.03; k = 6;
+      } else { b.put((r() * 2 - 1) * 1.0, (r() * 2 - 1) * 1.0, -0.08 + gauss(r) * 0.04, r() * 0.3, 7, r(), 0, 0, false); continue; }
+      b.put(cx + x, cy + y, z, o, k, a, id / 64, rank[id] / 64, core);
+    }
+    b.box = [0.92, 0.9];
+    return b.done();
+  };
+
+  /* ---- Icontact's explainer: end ---- */
+
   // HotelOps: the pilot hotel, floor by floor, as its seed builds it. The Main Building has five
   // floors of 26 rooms and the Garden Wing three floors of 22: 196 rooms. Each floor is a ring of
   // rooms round a corridor and a core (26 is the edge of an 8 by 7 grid, 22 of a 7 by 6), and
@@ -1473,6 +1713,177 @@
     return b.done();
   };
 
+  /* ---------- logistics: the AI logistics platform's explainer (stories/logistics.js) ---------- */
+
+  // Logistics: the nine sources a shipment's times come from, each its own kind of window, three by
+  // three: a carrier's API (lines between braces), a carrier's web page (a header and a table) or a
+  // tracking service (rings and lines). Two of them are guarded (a shield over the window). Built at
+  // its final size (DOORS gives the windows). Kinds: 1 a window's frame, 2 what it shows (a: how far
+  // down the window, 0-1), 3 its top bar, 4 its guard, all with b: the window / 16 and c: when it
+  // opens / 16; 5 dust.
+  // The windows, row by row: API, web page, API; API, API, web page; web page, tracking, tracking.
+  var DOORS = { x: [-0.6, 0, 0.6], y: [0.52, 0, -0.52], hw: 0.25, hh: 0.17, type: [0, 1, 0, 0, 0, 1, 1, 2, 2], guard: [2, 5], order: [4, 0, 8, 2, 6, 1, 7, 3, 5] };
+  G.doorsLayout = DOORS;
+  G.doors = function (N) {
+    var b = new Builder(N, 541), r = b.r, P = [0, 0], HW = DOORS.hw, HH = DOORS.hh, rank = [];
+    DOORS.order.forEach(function (w, i) { rank[w] = i; });
+    for (var i = 0; i < N; i++) {
+      var u = r(), w = (r() * 9) | 0, cx = DOORS.x[w % 3], cy = DOORS.y[(w / 3) | 0], ty = DOORS.type[w];
+      var x = 0, y = 0, z = 0, k = 0, a = r(), o = rank[w] / 9 * 0.7 + r() * 0.2, core = true;
+      var top = cy + HH - 0.07, bot = cy - HH + 0.035;
+      if (u < 0.27) {
+        onRoundRect(r, P, cx, cy, HW, HH, 0.022); x = P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018; k = 1;
+      } else if (u < 0.35) {
+        // the top bar: a line under it and three dots
+        if (r() < 0.6) { x = cx - HW + r() * 2 * HW; y = cy + HH - 0.052 + gauss(r) * 0.0015; }
+        else { var dn = (r() * 3) | 0, da = r() * TAU, dr = Math.sqrt(r()) * 0.008; x = cx - HW + 0.03 + dn * 0.026 + Math.cos(da) * dr; y = cy + HH - 0.027 + Math.sin(da) * dr; }
+        k = 3;
+      } else if (u < 0.88) {
+        var v = r();
+        if (ty === 0) {
+          // an API's answer: a brace on each side, and four indented lines between them
+          if (v < 0.26) {
+            var sd = r() < 0.5 ? -1 : 1, q = r(), bx = cx + sd * (HW - 0.05), hy = (top - bot) / 2, my = (top + bot) / 2;
+            x = bx + sd * (0.012 - 0.026 * Math.pow(Math.abs(q * 2 - 1), 3)) - sd * 0.022 * Math.exp(-Math.pow((q - 0.5) * 9, 2)); y = my + (q * 2 - 1) * hy;
+          } else {
+            var ln = (r() * 4) | 0, len = [0.2, 0.28, 0.16, 0.24][(ln + w) % 4], ind = ln === 0 || ln === 3 ? 0 : 0.04;
+            x = cx - HW + 0.1 + ind + r() * len; y = top - 0.02 - ln * ((top - bot - 0.04) / 3) + gauss(r) * 0.002;
+          }
+        } else if (ty === 1) {
+          // a web page: a heading, then a table of three rows and three columns
+          if (v < 0.2) { x = cx - HW + 0.04 + r() * 0.24; y = top - 0.012 + gauss(r) * 0.004; }
+          else {
+            var row = (r() * 3) | 0, col = (r() * 3) | 0, cw = (2 * HW - 0.08) / 3;
+            x = cx - HW + 0.04 + col * cw + r() * (cw - 0.035) * (0.55 + 0.45 * (((w + row * 2 + col) % 3) / 2));
+            y = top - 0.07 - row * ((top - bot - 0.085) / 2) + gauss(r) * 0.002;
+          }
+        } else {
+          // a tracking service: a signal (three rings round a dot) and two lines beside it
+          if (v < 0.6) {
+            var rg = (r() * 4) | 0, an = r() * TAU, rd = rg === 0 ? Math.sqrt(r()) * 0.012 : rg * 0.03;
+            x = cx - HW + 0.13 + Math.cos(an) * rd; y = (top + bot) / 2 + Math.sin(an) * rd;
+          } else { var l2 = r() < 0.5 ? 0 : 1; x = cx + 0.02 + r() * (l2 ? 0.12 : 0.18); y = (top + bot) / 2 + (l2 ? -0.03 : 0.03) + gauss(r) * 0.002; }
+        }
+        x += gauss(r) * 0.0012; k = 2; a = Math.min(1, Math.max(0, (top - y) / (top - bot)));
+      } else if (u < 0.93) {
+        // the guard: a shield over the middle of the window, a little in front (only two windows have one)
+        w = DOORS.guard[(r() * DOORS.guard.length) | 0]; cx = DOORS.x[w % 3]; cy = DOORS.y[(w / 3) | 0];
+        var g = r(), gy = cy - 0.015, gw = 0.072, gh = 0.092, e = r();
+        if (g < 0.72) {
+          // its outline: flat on top, the sides run down into a point
+          if (e < 0.3) { x = cx + (r() * 2 - 1) * gw; y = gy + gh; }
+          else { var sg = r() < 0.5 ? -1 : 1, t2 = r(); x = cx + sg * gw * (t2 < 0.45 ? 1 : 1 - Math.pow((t2 - 0.45) / 0.55, 1.6)); y = gy + gh - t2 * 2 * gh; }
+        } else { var t3 = r(); if (t3 < 0.4) { x = cx - 0.032 + t3 / 0.4 * 0.024; y = gy + 0.004 - t3 / 0.4 * 0.03; } else { x = cx - 0.008 + (t3 - 0.4) / 0.6 * 0.045; y = gy - 0.026 + (t3 - 0.4) / 0.6 * 0.062; } }
+        x += gauss(r) * 0.0016; y += gauss(r) * 0.0016; z = 0.03; k = 4; core = false; o = 0.9;
+      } else {
+        x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 0.8; z = -0.08 + gauss(r) * 0.04; k = 5; core = false; w = 0; o = r() * 0.3;
+      }
+      b.put(x, y, z, o, k, a, w / 16, rank[w] / 16, core);
+    }
+    b.box = [0.86, 0.7];
+    return b.done();
+  };
+
+  // Logistics: two clocks side by side, the port's own and UTC (the shader turns their hands).
+  // Built at its final size (CLOCKS gives the centres and the radius). Kinds: 0 a ring (a: round
+  // it), 1 a minute hand, 2 an hour hand (both built pointing to 12; a: along the hand), 3 the
+  // twelve hour marks (a: which / 12), 4 a hub and a faint face, 5 the link from the first clock
+  // to the second (a: along it), all with c: the clock / 8; 6 dust.
+  var CLOCKS = { x: [-0.5, 0.5], y: 0, r: 0.4 };
+  G.clocksLayout = CLOCKS;
+  G.clocks = function (N) {
+    var b = new Builder(N, 551), r = b.r, R = CLOCKS.r;
+    for (var i = 0; i < N; i++) {
+      var u = r(), w = r() < 0.5 ? 0 : 1, cx = CLOCKS.x[w], cy = CLOCKS.y, x = 0, y = 0, z = 0, k = 0, a = r(), bb = r(), o = w * 0.3 + r() * 0.3, core = true;
+      if (u < 0.34) {
+        var ang = r() * TAU, rr = R + gauss(r) * 0.004 + (r() < 0.2 ? r() * 0.02 : 0);
+        x = cx + Math.sin(ang) * rr; y = cy + Math.cos(ang) * rr; z = gauss(r) * 0.008; k = 0; a = ang / TAU;
+      } else if (u < 0.5) {
+        var tk = (r() * 12) | 0, big = tk % 3 === 0, a2 = tk / 12 * TAU, dd = R * (0.9 - r() * (big ? 0.16 : 0.08)), wd = (r() - 0.5) * (big ? 0.014 : 0.008);
+        x = cx + Math.sin(a2) * dd + Math.cos(a2) * wd; y = cy + Math.cos(a2) * dd - Math.sin(a2) * wd; k = 3; a = tk / 12; bb = big ? 1 : 0.4;
+      } else if (u < 0.66) {
+        var s = r(); x = cx + gauss(r) * 0.0045 * (1.2 - s); y = cy - R * 0.1 + s * R * 0.88; z = 0.02; k = 1; a = s;
+      } else if (u < 0.8) {
+        var s2 = r(); x = cx + gauss(r) * 0.0075 * (1.2 - s2); y = cy - R * 0.08 + s2 * R * 0.58; z = 0.035; k = 2; a = s2;
+      } else if (u < 0.86) {
+        var a3 = r() * TAU, d3 = r() < 0.4 ? Math.sqrt(r()) * 0.022 : Math.sqrt(r()) * R * 0.86;
+        x = cx + Math.sin(a3) * d3; y = cy + Math.cos(a3) * d3; z = d3 < 0.03 ? 0.05 : -0.02; k = 4; a = d3 < 0.03 ? 1 : 0;
+      } else if (u < 0.93) {
+        // the link: an arc over the two clocks, from the first to the second, with an arrowhead
+        var t = r(), ax0 = CLOCKS.x[0] + 0.12, ax1 = CLOCKS.x[1] - 0.12, top = cy + R + 0.2;
+        if (t < 0.86) { var q = t / 0.86; x = ax0 + (ax1 - ax0) * q; y = cy + R + 0.06 + (top - cy - R - 0.06) * Math.sin(Math.PI * q); a = q; }
+        else { var hd = (t - 0.86) / 0.14, up = r() < 0.5 ? 1 : -1; x = ax1 - hd * 0.05 * (up > 0 ? 0.25 : 1.1); y = cy + R + 0.06 + hd * 0.055 * (up > 0 ? 1.15 : 0.35); a = 1; }
+        x += gauss(r) * 0.002; y += gauss(r) * 0.002; k = 5; w = 0; core = false; o = 0.7 + a * 0.2;
+      } else {
+        x = (r() * 2 - 1) * 1.0; y = (r() * 2 - 1) * 0.7; z = -0.08 + gauss(r) * 0.04; k = 6; core = false; o = r() * 0.3;
+      }
+      b.put(x, y, z, o, k, a, bb, w / 8, core);
+    }
+    b.box = [0.92, 0.62];
+    return b.done();
+  };
+
+  // Logistics: one sailing, seen from the side: three ports on the water (loading, a stop on the way,
+  // discharge), each a crane over the berth and a ring above it, and a ship that the shader moves
+  // from one to the next. Built at its final size, the ship at the first port (SAIL gives the ports,
+  // the waterline, and how far above it the rings are). Kinds: 1 the sea (a: across; b: how deep /
+  // 8), 2 a port (b: which / 8; c: 0 its quay and crane, 1 its ring), 3 the route (a: along it,
+  // 0-1), 4 the ship, 5 its boxes (c: which / 16; a: 1 on the one the story follows), 6 dust.
+  var SAIL = { x: [-0.66, 0, 0.66], y: -0.16, ring: 0.4 };
+  G.sailLayout = SAIL;
+  G.sail = function (N) {
+    var b = new Builder(N, 561), r = b.r, WY = SAIL.y, P = [0, 0];
+    function seg(x0, y0, x1, y1) { var t = r(); P[0] = x0 + (x1 - x0) * t; P[1] = y0 + (y1 - y0) * t; }
+    function box(x0, y0, w, h) { var e = r() * 4, q = e % 1; P[0] = x0 + (e < 1 ? q * w : e < 2 ? w : e < 3 ? w - q * w : 0); P[1] = y0 + (e < 1 ? 0 : e < 2 ? q * h : e < 3 ? h : h - q * h); }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = 0, o = r() * 0.3, core = true;
+      if (u < 0.28) {
+        // the sea: six lines of waves under the waterline
+        var wl = (r() * 6) | 0; x = (r() * 2 - 1) * 1.0; y = WY - 0.04 - wl * 0.048 + gauss(r) * 0.002; z = wl * 0.03; k = 1; a = (x + 1) / 2; bb = wl / 8; o = r() * 0.25;
+      } else if (u < 0.48) {
+        var p = (r() * 3) | 0, px = SAIL.x[p], v = r(); bb = p / 8; o = 0.1 + p * 0.2 + r() * 0.15;
+        if (v < 0.18) {
+          // the ring over the port
+          var an = r() * TAU, rd = 0.05 + gauss(r) * 0.003; x = px + Math.cos(an) * rd; y = WY + SAIL.ring + Math.sin(an) * rd; k = 2; c = 1 / 8; a = an / TAU;
+        } else {
+          // the quay beyond the ship's bow, and a crane on it: a leg, a boom over the berth, a cable
+          var e = r();
+          if (e < 0.16) seg(px + 0.25, WY - 0.012, px + 0.33, WY - 0.012);
+          else if (e < 0.46) seg(px + 0.31, WY - 0.012, px + 0.31, WY + 0.33);
+          else if (e < 0.5) seg(px + 0.27, WY - 0.012, px + 0.31, WY + 0.1);
+          else if (e < 0.9) seg(px - 0.2, WY + 0.3, px + 0.33, WY + 0.3);
+          else seg(px, WY + 0.3, px, WY + 0.235);
+          x = P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018; z = -0.03; k = 2; c = 0;
+        }
+      } else if (u < 0.56) {
+        // the route: a dotted line along the water, from the first port to the last
+        var t = r(), dot = Math.round(t * 40) / 40; x = SAIL.x[0] + (SAIL.x[2] - SAIL.x[0]) * dot + gauss(r) * 0.004; y = WY - 0.014 + gauss(r) * 0.002; z = 0.05; k = 3; a = dot; o = 0.2 + dot * 0.4;
+      } else if (u < 0.71) {
+        // the ship, bow to the right: the hull, the bridge at the stern, a funnel
+        var h = r();
+        if (h < 0.3) seg(-0.26, WY + 0.075, 0.29, WY + 0.075);
+        else if (h < 0.5) seg(-0.22, WY - 0.006, 0.2, WY - 0.006);
+        else if (h < 0.57) seg(-0.26, WY + 0.075, -0.22, WY - 0.006);
+        else if (h < 0.66) seg(0.29, WY + 0.075, 0.2, WY - 0.006);
+        else if (h < 0.74) { P[0] = -0.2 + r() * 0.4; P[1] = WY + 0.03 + gauss(r) * 0.002; }
+        else if (h < 0.94) box(-0.235, WY + 0.075, 0.075, 0.13);
+        else seg(-0.185, WY + 0.205, -0.185, WY + 0.255);
+        x = SAIL.x[0] + P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018; z = 0.02; k = 4; o = 0.3 + r() * 0.2;
+      } else if (u < 0.82) {
+        // its boxes: two rows of four on deck
+        var bi = (r() * 8) | 0, bx0 = -0.125 + (bi % 4) * 0.097, by0 = WY + 0.086 + ((bi / 4) | 0) * 0.058, bw = 0.085, bh = 0.046;
+        if (r() < 0.62) box(bx0, by0, bw, bh);
+        else { P[0] = bx0 + r() * bw; P[1] = by0 + r() * bh; }
+        x = SAIL.x[0] + P[0] + gauss(r) * 0.001; y = P[1] + gauss(r) * 0.001; z = 0.02; k = 5; c = bi / 16; a = bi === 5 ? 1 : 0; o = 0.4 + bi * 0.04;
+      } else {
+        x = (r() * 2 - 1) * 1.0; y = (r() * 2 - 1) * 0.5; z = -0.08 + gauss(r) * 0.04; k = 6; core = false;
+      }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [1.0, 0.5];
+    return b.done();
+  };
+
   /* ---------- AI assistant (Sompo): the people who ask, the chat, the data it protects ---------- */
   // AI assistant: the people in customer support, each with a question in a speech bubble over their
   // shoulder. Built at its final size (ASKERS gives the grid: six across, five down, every other row
@@ -1620,6 +2031,407 @@
     return b.done();
   };
   /* ---------- AI assistant (Sompo): end ---------- */
+
+  /* ---------- turkic-git (stories/turkic.js): begin ---------- */
+
+  // turkic-git: where everything in its history graph is. Time runs upwards, on a scale that gives
+  // the crowded later centuries more room: when(year) goes from 0 (c. 200 BCE) to 1 (today), and a
+  // point is at x = X(lane), y = Y(year). The branches, their commits and their merges are the
+  // repository's own (github.com/berkayozdemr/turkic), read from its history: 28 branches and 90
+  // dated commits, 86 of them in the lanes and 4 in the crown (the turkic-states branch).
+  // A branch: id (its language group * 8 + its number in it; engine.js, fx 84, reads groups and a
+  // few branches by id), ref, lane, from: [lane, year] where it leaves its parent, land: the year
+  // its line reaches its own lane, c: its commits' years, end: where its line stops (2026: today),
+  // dash: drawn dashed up to its first commit (earlier origins debated).
+  // A merge: n, into: [lane, year], from: [lane, the year its link leaves that lane], src: the
+  // branch its second parent is on.
+  var GIT = (function () {
+    var TK = [[-200, 0], [500, 0.12], [1000, 0.34], [1300, 0.46], [1600, 0.66], [1900, 0.8], [2026, 1]];
+    function when(yr) {
+      for (var i = 1; i < TK.length; i++) if (yr <= TK[i][0]) return TK[i - 1][1] + (yr - TK[i - 1][0]) / (TK[i][0] - TK[i - 1][0]) * (TK[i][1] - TK[i - 1][1]);
+      return 1;
+    }
+    // (and back: the year a point of the scale stands for)
+    function year(w) {
+      for (var i = 1; i < TK.length; i++) if (w <= TK[i][1]) return TK[i - 1][0] + (w - TK[i - 1][1]) / (TK[i][1] - TK[i - 1][1]) * (TK[i][0] - TK[i - 1][0]);
+      return 2026;
+    }
+    function B(id, ref, lane, from, land, c, end, dash) { return { id: id, ref: ref, lane: lane, from: from, land: land, c: c, end: end, dash: !!dash }; }
+    var Y1 = -1 + 1.74;
+    return {
+      when: when, year: year, box: [0.9, 1.02],
+      X: function (lane) { return (lane - 9) * 0.095; },
+      Y: function (yr) { return -1 + when(yr) * 1.74; },
+      branches: [
+        B(0, 'main', 7, null, -200, [-200, 552, 603, 682, 732, 744, 840], 840),
+        B(8, 'oghur/trunk', 1, [7, -200], 0, [0, 463, 632], 632),
+        B(9, 'oghur/danube-bulgar', 0, [1, 632], 681, [681, 864], 864),
+        B(10, 'oghur/volga-bulgar', 1, [1, 632], 632, [700, 922, 1236], 1236),
+        B(11, 'oghur/chuvash', 1, [1, 1236], 1236, [1500, 1920, 1992], 2026),
+        B(16, 'kipchak/trunk', 4, [7, 840], 850, [850, 1050, 1242, 1303], 1303),
+        B(17, 'kipchak/tatar', 2, [4, 1303], 1400, [1400, 1420, 1438, 1552, 1920], 2026),
+        B(18, 'kipchak/bashkir', 3, [4, 1303], 1420, [1557, 1919], 2026),
+        B(19, 'kipchak/crimean-tatar', 4, [4, 1303], 1303, [1441, 1783, 1944], 2026),
+        B(20, 'kipchak/kazakh', 5, [4, 1303], 1420, [1465, 1731, 1936, 1991], 2026),
+        B(21, 'kipchak/kyrgyz', 6, [4, 1303], 1440, [1510, 1515, 1876, 1936, 1991], 2026),
+        B(24, 'karluk/trunk', 10, [7, 603], 650, [650, 766, 960, 1072, 1370, 1480], 1480),
+        B(25, 'karluk/uzbek', 10, [10, 1480], 1480, [1490, 1500, 1924, 1991], 2026),
+        B(26, 'karluk/uyghur', 9, [10, 1370], 1400, [1400, 1450, 1514, 1921], 2026),
+        B(32, 'oghuz/trunk', 12, [7, 744], 750, [750], 750),
+        B(33, 'oghuz/seljuk', 12, [12, 750], 750, [1037, 1071], 1071),
+        B(34, 'oghuz/turkmen', 11, [12, 750], 860, [1000, 1750, 1881, 1924, 1991], 2026),
+        B(35, 'oghuz/azerbaijani', 12, [12, 1071], 1071, [1100, 1501, 1918, 1991], 2026),
+        B(36, 'oghuz/turkish', 13, [12, 1071], 1077, [1077, 1299, 1453, 1923, 1928], 2026),
+        B(37, 'oghuz/gagauz', 14, [12, 750], 900, [1812, 1994], 2026, true),
+        B(40, 'siberian/trunk', 16, [7, 552], 600, [600], 600),
+        B(41, 'siberian/yenisei-kyrgyz', 15, [16, 600], 700, [840], 840),
+        B(42, 'siberian/khakas', 15, [15, 840], 840, [1703, 1991], 2026),
+        B(43, 'siberian/altai', 16, [16, 600], 600, [1991], 2026),
+        B(44, 'siberian/tuvan', 17, [16, 600], 700, [1921, 1944], 2026),
+        B(45, 'siberian/sakha', 18, [16, 600], 760, [1300, 1632, 1922, 1992], 2026),
+        B(48, 'old-uyghur', 8, [7, 840], 841, [841], 2026)
+      ],
+      merges: [
+        { n: 1, into: [2, 1420], from: [1, 1236], src: 10 },     // Volga Bulgar heritage into the Kipchak-speaking Volga: the Kazan Tatars
+        { n: 2, into: [10, 1500], from: [4, 1303], src: 16 },    // the Kipchak-speaking Shaybanid Uzbeks into Transoxiana: the Uzbeks
+        { n: 3, into: [9, 1450], from: [8, 1390], src: 48 },     // Qocho Uyghur heritage into the Tarim Basin: the Uyghurs
+        { n: 4, into: [6, 1515], from: [15, 1250], src: 41 }     // Yenisei Kyrgyz roots: the Kyrgyz
+      ],
+      // the crown, the turkic-states branch: the octopus merge of 2009 (its parents: Kazakhstan's, Kyrgyzstan's and
+      // Azerbaijan's commits of 1991 and, through the Nakhchivan Agreement, Turkey's line), Uzbekistan's merge of
+      // 2019, and the new name of 2021. arms: the lanes its links rise from, at 1991.
+      crown: { x: 0, y: [0.86, 0.92, 0.98], arms: [5, 6, 12, 13], late: 10, at: 1991 },
+      tipY: Y1
+    };
+  })();
+  G.gitLayout = GIT;
+  // turkic-git: that graph, in particles. Built at its final size (GIT.box). Kinds: 1 a branch's line
+  // (a: when, 0 to 1; b: the branch / 64; c: at random), 2 a commit (the same), 8 a merge commit, a
+  // ring (c: which merge / 8), 3 a merge's second parent, a dashed link (a: when; b: the branch it
+  // comes from / 64; c: which merge / 8), 9 the tip of a branch that lives today, 5 the cross on the
+  // archived branch (a: when), 4 the crown (a: along a link, from its lane to its node, or 1 on a node;
+  // b: which / 16: 0-3 the four founders' links, 4 Uzbekistan's, 5 the stem between the nodes, 8 the
+  // octopus merge, 9 the merge of 2019, 10 the commit of 2021, 11 the Nakhchivan Agreement, on
+  // Turkey's link), 6 the lines of the centuries behind it all (a: when).
+  G.gitgraph = function (N) {
+    var b = new Builder(N, 311), r = b.r, L = GIT, P = [0, 0];
+    var segs = [], nodes = [], tips = [], links = [], total = 0;
+    function seg(x0, y0, x1, y1, w0, w1, id, dashTo) {
+      var s = { x0: x0, y0: y0, x1: x1, y1: y1, w0: w0, w1: w1, id: id, dashTo: dashTo || 0, len: Math.max(0.02, Math.hypot(x1 - x0, y1 - y0)) };
+      segs.push(s); total += s.len;
+    }
+    // a point of a link that leaves one lane upwards and arrives in another upwards (a straight line in one lane)
+    function sCurve(s, t) {
+      var ym = (s.y0 + s.y1) / 2, u = 1 - t;
+      P[0] = u * u * u * s.x0 + 3 * u * u * t * s.x0 + 3 * u * t * t * s.x1 + t * t * t * s.x1;
+      P[1] = u * u * u * s.y0 + 3 * u * u * t * ym + 3 * u * t * t * ym + t * t * t * s.y1;
+    }
+    L.branches.forEach(function (B) {
+      var x = L.X(B.lane);
+      if (B.from && (B.from[0] !== B.lane || B.land > B.from[1])) seg(L.X(B.from[0]), L.Y(B.from[1]), x, L.Y(B.land), L.when(B.from[1]), L.when(B.land), B.id, B.dash ? 2 : 0);
+      if (B.end > B.land) seg(x, L.Y(B.land), x, L.Y(B.end), L.when(B.land), L.when(B.end), B.id, B.dash ? L.when(B.c[0]) : 0);
+      B.c.forEach(function (yr, j) {
+        var mg = 0;
+        L.merges.forEach(function (m) { if (m.into[0] === B.lane && m.into[1] === yr) mg = m.n; });
+        var nd = { x: x, y: L.Y(yr), w: L.when(yr), id: B.id, merge: mg, R: B.id === 0 && j === 0 ? 0.03 : 0.019 };
+        // (a merge's ring and the root are bigger, so they get more of the points)
+        for (var q = mg ? 3 : nd.R > 0.02 ? 2 : 1; q > 0; q--) nodes.push(nd);
+      });
+      if (B.end === 2026) tips.push({ x: x, id: B.id });
+    });
+    L.merges.forEach(function (m) {
+      links.push({ x0: L.X(m.from[0]), y0: L.Y(m.from[1]), x1: L.X(m.into[0]), y1: L.Y(m.into[1]), w0: L.when(m.from[1]), w1: L.when(m.into[1]), src: m.src, n: m.n });
+    });
+    links.forEach(function (l) { l.len = Math.hypot(l.x1 - l.x0, l.y1 - l.y0); });
+    var linkSum = links.reduce(function (s, l) { return s + l.len; }, 0);
+    function pickSeg() { var u = r() * total; for (var i = 0; i < segs.length; i++) { u -= segs[i].len; if (u <= 0) return segs[i]; } return segs[segs.length - 1]; }
+    function pickLink() { var u = r() * linkSum; for (var i = 0; i < links.length; i++) { u -= links[i].len; if (u <= 0) return links[i]; } return links[links.length - 1]; }
+    function disc(x, y, R, ring) {
+      var q = r() * TAU, d = ring ? R + gauss(r) * 0.0025 : Math.sqrt(r()) * R;
+      P[0] = x + Math.cos(q) * d; P[1] = y + Math.sin(q) * d;
+    }
+    var C = L.crown, yA = L.Y(C.at);
+    // a point of the crown's link from a lane (at 1991) up to its node: up first, then in to the middle
+    function arm(x0, y1, t) {
+      var u = 1 - t, cy = yA + (y1 - yA) * 0.62;
+      P[0] = u * u * u * x0 + 3 * u * u * t * x0 + 3 * u * t * t * x0 * 0.32 + t * t * t * C.x;
+      P[1] = u * u * u * yA + 3 * u * u * t * cy + 3 * u * t * t * (y1 - 0.012) + t * t * t * y1;
+    }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = 0, bb = 0, c = r(), o = 0, core = true, t, s;
+      if (u < 0.42) {                 // the branches' lines
+        s = pickSeg(); t = r();
+        if (s.x0 === s.x1) { P[0] = s.x0; P[1] = s.y0 + (s.y1 - s.y0) * t; } else sCurve(s, t);
+        a = s.w0 + (s.w1 - s.w0) * t;
+        // (a line whose early part is debated is dashed up to its first commit)
+        if (s.dashTo && a < s.dashTo && ((P[1] + 2) * 36) % 1 > 0.5) { i--; continue; }
+        x = P[0] + gauss(r) * 0.0028; y = P[1] + gauss(r) * 0.0028; z = gauss(r) * 0.004;
+        k = 1; bb = s.id / 64; o = a;
+      } else if (u < 0.68) {          // the commits (a merge: a ring round a small dot)
+        var n = nodes[(r() * nodes.length) | 0];
+        if (n.merge) { if (r() < 0.72) disc(n.x, n.y, 0.033, true); else disc(n.x, n.y, 0.012, false); k = 8; c = n.merge / 8; }
+        else { disc(n.x, n.y, n.R, r() < 0.34); k = 2; }
+        x = P[0]; y = P[1]; z = 0.02 + gauss(r) * 0.003; a = n.w; bb = n.id / 64; o = a;
+      } else if (u < 0.75) {          // the merges' second parents: dashed links from another line
+        var l = pickLink(); t = r();
+        if ((t * l.len / 0.034) % 1 > 0.58) { i--; continue; }
+        sCurve(l, t);
+        x = P[0] + gauss(r) * 0.0024; y = P[1] + gauss(r) * 0.0024; z = 0.01;
+        k = 3; a = l.w0 + (l.w1 - l.w0) * t; bb = l.src / 64; c = l.n / 8; o = a;
+      } else if (u < 0.845) {         // the crown
+        var v = r(), e = 0;
+        if (v < 0.5) { e = (r() * 4) | 0; t = r(); arm(L.X(C.arms[e]), C.y[0], t); a = t; }
+        else if (v < 0.62) { e = 4; t = r(); arm(L.X(C.late), C.y[1], t); a = t; }
+        else if (v < 0.7) { e = 5; t = r(); P[0] = C.x; P[1] = C.y[0] + (C.y[2] - C.y[0]) * t; a = t; }
+        else if (v < 0.84) { e = 8; if (r() < 0.6) disc(C.x, C.y[0], 0.04, true); else disc(C.x, C.y[0], 0.016, false); a = 1; }
+        else if (v < 0.91) { e = 9; if (r() < 0.7) disc(C.x, C.y[1], 0.03, true); else disc(C.x, C.y[1], 0.011, false); a = 1; }
+        else if (v < 0.96) { e = 10; disc(C.x, C.y[2], 0.02, r() < 0.34); a = 1; }
+        else { e = 11; arm(L.X(C.arms[3]), C.y[0], 0.5); disc(P[0], P[1], 0.017, r() < 0.34); a = 0.5; }
+        x = P[0] + (e < 6 ? gauss(r) * 0.0026 : 0); y = P[1] + (e < 6 ? gauss(r) * 0.0026 : 0); z = e < 6 ? 0.005 : 0.025;
+        k = 4; bb = e / 16; o = 0.97 + r() * 0.03;
+      } else if (u < 0.875) {         // the tips of the branches that live today
+        var tp = tips[(r() * tips.length) | 0];
+        disc(tp.x, L.tipY, 0.012, false);
+        x = P[0]; y = P[1]; z = 0.02; k = 9; a = 1; bb = tp.id / 64; o = 1;
+      } else if (u < 0.89) {          // the cross on the archived branch, over its last commit
+        var ax = L.X(0), ay = L.Y(864) + 0.07, d2 = (r() * 2 - 1) * 0.03, sg = r() < 0.5 ? 1 : -1;
+        x = ax + d2 + gauss(r) * 0.003; y = ay + d2 * sg + gauss(r) * 0.003; z = 0.02;
+        k = 5; a = L.when(864); bb = 9 / 64; o = a;
+      } else {                        // the centuries: dotted lines across
+        var yr = [1, 500, 1000, 1500, 1900][(r() * 5) | 0];
+        x = Math.round((r() * 2 - 1) * 30) / 30 * 0.92 + gauss(r) * 0.002; y = L.Y(yr) + gauss(r) * 0.002; z = -0.06;
+        k = 6; a = L.when(yr); o = a; core = false;
+      }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = L.box;
+    return b.done();
+  };
+
+  /* ---------- turkic-git: end ---------- */
+
+  /* ---------- BrickTrack: the explainer's pictures (stories/bricktrack.js; engine.js fx 90-92) ---------- */
+  // The build: a simplified stand-in for the first ten instruction steps of the set the project
+  // works on (an orange hull of plates, lime, tan and azure plates and a red tile on its deck,
+  // and small orange pieces last), on studs one unit apart (a plate is 0.4 high, a brick 1.2,
+  // a stud 0.2). A piece: [x0, x1, z0, z1, y0, y1, step (0-9), colour, studs (1) or a tile (0)];
+  // colours: 0 orange, 1 lime, 2 tan, 3 red, 4 azure. Steps 8 to 10 add only small pieces.
+  var BT = {
+    pieces: [
+      [0, 8, 1, 3, 0, 0.4, 0, 0, 1],
+      [-1, 0, 0, 4, 0, 0.4, 1, 0, 1],
+      [0, 8, 0, 1, 0, 0.4, 2, 0, 1], [0, 8, 3, 4, 0, 0.4, 2, 0, 1],
+      [0, 4, 1, 3, 0.4, 0.8, 3, 1, 1], [6, 8, 1, 3, 0.4, 0.8, 3, 2, 1],
+      [4, 6, 1, 3, 0.4, 0.8, 4, 3, 0],
+      [-1, 0, 0, 4, 0.4, 1.6, 5, 0, 1],
+      [0, 2, 1, 3, 0.8, 1.2, 6, 4, 1], [3, 4, 1, 3, 0.8, 1.2, 6, 4, 1],
+      [0, 6, 0, 1, 0.4, 0.8, 7, 0, 1], [0, 6, 3, 4, 0.4, 0.8, 7, 0, 1],
+      [-1, 0, 1, 3, 1.6, 2.8, 8, 0, 1],
+      [7, 8, 0, 1, 0.4, 0.8, 9, 0, 1], [7, 8, 3, 4, 0.4, 0.8, 9, 0, 1]
+    ],
+    SH: 0.2, SR: 0.3,
+    // the build in 3D, at its final size: a stud is s wide, and the build's middle is (cx, cy, cz);
+    // how the story tilts it [yaw, pitch] (what is hidden from there is left out)
+    s: 0.15, cx: 3.5, cy: 1.3, cz: 2, tilt: [-0.6, 0.5],
+    // the manual's ten panels: two across and five down (centres, half sizes); how it draws the
+    // build [yaw, pitch], and how big (a stud; the piece in its box)
+    px: [-0.44, 0.44], py: [0.72, 0.36, 0, -0.36, -0.72], hw: 0.4, hh: 0.162, view: [-0.62, 0.45], ms: 0.044, cs: 0.03,
+    // the test photos, a tile each: 31 across (one step's photos) and ten down (the steps)
+    tx0: -0.76, tdx: 0.0545, ty0: 0.72, tdy: 0.16, tw: 0.0165, th: 0.052,
+    // The baseline (BT-10, 13 December 2026): leave-one-out over the 310 labeled photos, the
+    // production method (spatial top-5, then the patch rerank). For each true step 1 to 10, of
+    // its 31 photos: how many got the exact step, and how many more were one step off (the rest
+    // were further off). 195 exact, 109 one off, 6 further: 62.9 % exact, 98.1 % within one step.
+    exact: [31, 31, 30, 27, 17, 14, 19, 12, 5, 9], off1: [0, 0, 1, 4, 13, 17, 11, 17, 26, 20]
+  };
+  G.btLayout = BT;
+  function btSize(B) { return B[1] - B[0] + B[3] - B[2] + (B[5] - B[4]) * 2 + 1.5; }
+  // one of the pieces of the first n steps, the larger ones more often (pieces come in step order)
+  function btPick(r, n) {
+    var w = 0, i, P = BT.pieces;
+    for (i = 0; i < P.length && P[i][6] < n; i++) w += btSize(P[i]);
+    var u = r() * w;
+    for (i = 0; i < P.length && P[i][6] < n; i++) { u -= btSize(P[i]); if (u <= 0) return i; }
+    return i - 1;
+  }
+  // A random point of piece B, into out (x, y, z, in studs). Returns 1 for an edge (out[3]: along
+  // it), 2 for a face (out[3]: its shade, lightest on top) or 3 for a stud. With a view V (a
+  // drawing), a stud is its top, the near half of its foot and its two outlines.
+  function btPoint(r, B, out, V) {
+    var X0 = B[0], X1 = B[1], Z0 = B[2], Z1 = B[3], Y0 = B[4], Y1 = B[5], dx = X1 - X0, dz = Z1 - Z0, dy = Y1 - Y0;
+    var u = r(), t = r(), v, e1 = r() < 0.5, e2 = r() < 0.5, es = B[8] ? 0.46 : 0.7;
+    out[3] = t;
+    if (u < es) {
+      v = r() * (dx + dz + dy);
+      if (v < dx) { out[0] = X0 + dx * t; out[1] = e1 ? Y1 : Y0; out[2] = e2 ? Z1 : Z0; }
+      else if (v < dx + dz) { out[2] = Z0 + dz * t; out[1] = e1 ? Y1 : Y0; out[0] = e2 ? X1 : X0; }
+      else { out[1] = Y0 + dy * t; out[0] = e1 ? X1 : X0; out[2] = e2 ? Z1 : Z0; }
+      return 1;
+    }
+    if (u < es + 0.2 || !B[8]) {
+      v = r() * (dx * dz + 2 * dx * dy + 2 * dz * dy);
+      var s2 = r();
+      if (v < dx * dz) { out[0] = X0 + dx * t; out[2] = Z0 + dz * s2; out[1] = Y1; out[3] = 1; }
+      else if (v < dx * dz + 2 * dx * dy) { out[0] = X0 + dx * t; out[1] = Y0 + dy * s2; out[2] = e1 ? Z0 : Z1; out[3] = 0.6; }
+      else { out[2] = Z0 + dz * t; out[1] = Y0 + dy * s2; out[0] = e1 ? X0 : X1; out[3] = 0.35; }
+      return 2;
+    }
+    var cx = X0 + ((r() * dx) | 0) + 0.5, cz = Z0 + ((r() * dz) | 0) + 0.5, q = r() * TAU, w = r(), rad = BT.SR, y = Y1 + BT.SH;
+    if (w >= 0.8) rad = Math.sqrt(r()) * BT.SR;                                   // its top
+    else if (w >= 0.65) { y = Y1 + t * BT.SH; if (V) q = V.q + (e1 ? 0.5 : -0.5) * Math.PI; }   // its side
+    else if (w >= 0.45) { y = Y1; if (V) q = V.q + (t - 0.5) * Math.PI; }         // its foot
+    out[0] = cx + Math.cos(q) * rad; out[1] = y; out[2] = cz + Math.sin(q) * rad;
+    return 3;
+  }
+  // a view of the build from yaw and pitch: v points at the eye; put lays a point on paper
+  function btView(yaw, pitch) {
+    var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    return {
+      v: [-sy * cp, sp, cy * cp], q: Math.atan2(cy, -sy),
+      put: function (P, out, C) {
+        var x = P[0] - (C ? C[0] : BT.cx), y = P[1] - (C ? C[1] : BT.cy), z = P[2] - (C ? C[2] : BT.cz);
+        out[0] = cy * x + sy * z; out[1] = cp * y - sp * (-sy * x + cy * z);
+      }
+    };
+  }
+  // is the piece B between the point P and the eye (at v)?
+  function btBehind(P, v, B) {
+    var lo = [B[0], B[4], B[2]], hi = [B[1], B[5], B[3]], t0 = 1e-3, t1 = 1e9;
+    for (var k = 0; k < 3; k++) {
+      if (Math.abs(v[k]) < 1e-6) { if (P[k] < lo[k] + 1e-3 || P[k] > hi[k] - 1e-3) return false; continue; }
+      var a = (lo[k] + 1e-3 - P[k]) / v[k], b2 = (hi[k] - 1e-3 - P[k]) / v[k];
+      if (a > b2) { var sw = a; a = b2; b2 = sw; }
+      if (a > t0) t0 = a;
+      if (b2 < t1) t1 = b2;
+      if (t0 > t1) return false;
+    }
+    return true;
+  }
+  // is the point P in plain sight from v, or behind one of the pieces i0 to i1 - 1?
+  function btSeen(P, v, i0, i1) {
+    for (var i = i0; i < i1; i++) if (btBehind(P, v, BT.pieces[i])) return false;
+    return true;
+  }
+  // A point of a drawing of the build after n steps (or of the pieces step `only` adds, by
+  // themselves, about their own middle), with what is hidden left out. Into out: x, y on paper
+  // (in studs), the piece, and along / the shade. Returns the kind, as btPoint.
+  var btP = [0, 0, 0, 0], btC = [0, 0, 0];
+  function btSketch(r, n, V, out, only) {
+    var k = 1, i = 0, P = BT.pieces, i0 = 0, i1 = 0, j;
+    if (only != null) { while (P[i0][6] < only) i0++; i1 = i0; while (i1 < P.length && P[i1][6] === only) i1++; }
+    else while (i1 < P.length && P[i1][6] < n) i1++;
+    for (var tries = 0; tries < 80; tries++) {
+      i = only != null ? i0 + ((r() * (i1 - i0)) | 0) : btPick(r, n);
+      k = btPoint(r, P[i], btP, V);
+      if (btSeen(btP, V.v, i0, i1)) break;
+    }
+    if (only != null) {
+      btC[0] = btC[1] = btC[2] = 0;
+      for (j = i0; j < i1; j++) { btC[0] += (P[j][0] + P[j][1]) / 2; btC[1] += (P[j][4] + P[j][5]) / 2; btC[2] += (P[j][2] + P[j][3]) / 2; }
+      btC[0] /= i1 - i0; btC[1] /= i1 - i0; btC[2] /= i1 - i0;
+      V.put(btP, out, btC);
+    } else V.put(btP, out);
+    out[2] = i; out[3] = btP[3];
+    return k;
+  }
+  // (a piece's step and colour in one number, as the shader reads it back: step * 8 + colour, / 255)
+  function btCode(i) { return (BT.pieces[i][6] * 8 + BT.pieces[i][7]) / 255; }
+
+  // BrickTrack: the build, in 3D, on a desk. Built at its final size (a stud is BT.s wide; the
+  // shader sets pieces down and lifts the next one as a ghost). Kinds: 1 a piece's edges (a:
+  // along the edge), 2 its faces (a: the shade), 3 its studs, all three with c: its step and
+  // colour, and b: the step (/ 16) whose pieces hide the point from where the story looks
+  // (BT.tilt), 0 for none (what is always hidden is left out, so the build reads as solid);
+  // 4 the desk's grain (a: along the line), 6 loose pieces lying next to the build (c: step and
+  // colour), 5 dust.
+  G.btBuild = function (N) {
+    var b = new Builder(N, 251), r = b.r, P = [0, 0, 0, 0], s = BT.s, V = btView(BT.tilt[0], BT.tilt[1]), j;
+    // loose pieces on the desk: [x, z, turn, long, wide, colour]
+    var loose = [[-2.6, 5.6, 0.5, 2, 1, 4], [9.6, 5.2, -0.4, 2, 2, 0], [9.4, -1.8, 0.9, 4, 1, 0], [-2.2, -2.0, -0.7, 1, 1, 1]];
+    for (var i = 0; i < N; i++) {
+      var u = r(), x, y, z, t = r();
+      if (u < 0.09) {
+        // the desk: lines of wood grain along it, a little wavy
+        var ln = Math.floor(r() * 9), gz = -3 + ln * 1.25 + Math.sin(t * 7 + ln * 2.1) * 0.16;
+        x = -5 + t * 17; z = gz;
+        if (x > -1.3 && x < 8.3 && z > -0.3 && z < 4.3) { i--; continue; }
+        b.put((x - BT.cx) * s, -BT.cy * s, (z - BT.cz) * s, r() * 0.2, 4, t, ln / 16, 0, false);
+      } else if (u < 0.15) {
+        var L = loose[(r() * loose.length) | 0], c = Math.cos(L[2]), sn = Math.sin(L[2]);
+        var LB = [0, L[3], 0, L[4], 0, 0.4, 0, L[5], 1];
+        btPoint(r, LB, P);
+        // (its far sides are left out too: the eye, in the piece's own frame)
+        if (btBehind(P, [c * V.v[0] + sn * V.v[2], V.v[1], -sn * V.v[0] + c * V.v[2]], LB)) { i--; continue; }
+        x = L[0] + c * P[0] - sn * P[2]; z = L[1] + sn * P[0] + c * P[2];
+        b.put((x - BT.cx) * s, (P[1] - BT.cy) * s, (z - BT.cz) * s, r() * 0.3, 6, P[3], 0, L[5] / 255, false);
+      } else if (u < 0.18) {
+        b.put((r() * 2 - 1) * 0.95, (r() * 2 - 1) * 0.8, (r() * 2 - 1) * 0.6, r() * 0.3, 5, r(), 0, 0, false);
+      } else {
+        var bi = btPick(r, 10), k = btPoint(r, BT.pieces[bi], P), g = k === 2 ? 0 : 0.0014, cov = 0, hid = false;
+        for (j = 0; j < BT.pieces.length && !hid; j++) {
+          if (!btBehind(P, V.v, BT.pieces[j])) continue;
+          if (BT.pieces[j][6] <= BT.pieces[bi][6]) hid = true;
+          else if (!cov || BT.pieces[j][6] < cov) cov = BT.pieces[j][6];
+        }
+        if (hid) { i--; continue; }
+        b.put((P[0] - BT.cx) * s + gauss(r) * g, (P[1] - BT.cy) * s + gauss(r) * g, (P[2] - BT.cz) * s + gauss(r) * g, 0.08 + BT.pieces[bi][6] * 0.07 + r() * 0.15, k, P[3], cov / 16, btCode(bi));
+      }
+    }
+    b.box = [0.78, 0.5];
+    return b.done();
+  };
+
+  // BrickTrack: the manual, ten panels, a step each: the build so far, drawn, and in a box the
+  // pieces the step adds. Built at its final size (BT gives the panels). Kinds: 1 a panel's
+  // frame, 2 the drawing's lines, 3 its faces (a: the shade), 6 the box, 7 the pieces in it, all
+  // with b: the panel / 16 and (2, 3, 7) c: the piece's step and colour; 5 dust.
+  G.btManual = function (N) {
+    var b = new Builder(N, 252), r = b.r, P = [0, 0, 0, 0], Q = [0, 0], V = btView(BT.view[0], BT.view[1]), s = BT.ms;
+    // (the pieces in a box are drawn as large as the box allows, up to BT.cs a stud)
+    var cal = [], q, m;
+    for (q = 0; q < 10; q++) {
+      var hx = 0.01, hy = 0.01;
+      for (m = 0; m < 400; m++) { btSketch(r, 0, V, P, q); hx = Math.max(hx, Math.abs(P[0])); hy = Math.max(hy, Math.abs(P[1])); }
+      cal.push(Math.min(BT.cs, 0.07 / hx, 0.038 / hy));
+    }
+    for (var i = 0; i < N; i++) {
+      var u = r(), w = r() * 23.5, pn = 0;
+      while (pn < 9 && w > 1 + pn * 0.3) { w -= 1 + pn * 0.3; pn++; }
+      var cx = BT.px[pn % 2], cy = BT.py[(pn / 2) | 0], bb = pn / 16, o = pn * 0.07 + r() * 0.25, bx = cx - BT.hw + 0.1, by = cy + BT.hh - 0.07, k;
+      if (u < 0.13) { onRoundRect(r, Q, cx, cy, BT.hw, BT.hh, 0.025); b.put(Q[0] + gauss(r) * 0.0015, Q[1] + gauss(r) * 0.0015, 0, o, 1, r(), bb, 0); }
+      else if (u < 0.17) { onRoundRect(r, Q, bx, by, 0.085, 0.052, 0.012); b.put(Q[0] + gauss(r) * 0.0011, Q[1] + gauss(r) * 0.0011, 0, o, 6, r(), bb, 0); }
+      else if (u < 0.27) {
+        k = btSketch(r, 0, V, P, pn);
+        if (k === 2 && r() < 0.6) { i--; continue; }
+        b.put(bx + P[0] * cal[pn] + gauss(r) * 0.0009, by - 0.003 + P[1] * cal[pn] + gauss(r) * 0.0009, 0, o, 7, P[3], bb, btCode(P[2]));
+      } else if (u < 0.96) {
+        k = btSketch(r, pn + 1, V, P);
+        var g = k === 2 ? 0 : 0.0011;
+        b.put(cx + 0.115 + P[0] * s + gauss(r) * g, cy - 0.012 + P[1] * s + gauss(r) * g, 0, o, k === 2 ? 3 : 2, P[3], bb, btCode(P[2]));
+      } else b.put((r() * 2 - 1) * 0.95, (r() * 2 - 1) * 1.0, -0.08 + gauss(r) * 0.04, r() * 0.3, 5, r(), 0, 0, false);
+    }
+    b.box = [0.86, 0.9];
+    return b.done();
+  };
+
+  // BrickTrack: the 310 labeled test photos, a tile each: a row for each step (step 1 on top),
+  // its 31 photos across. A tile also holds how the baseline did on one photo of its step: the
+  // exact step first, then one step off, then further off (BT.exact, BT.off1; the measured
+  // counts, not which photo it was). Built at its final size. Kinds: 1 a tile's edge, 2 its
+  // inside, both with a: its place across / 31, b: its row / 16 and c: 0 exact, 1/4 one off,
+  // 2/4 further; 5 dust.
+  G.btPhotos = function (N) {
+    var b = new Builder(N, 253), r = b.r, Q = [0, 0];
+    for (var i = 0; i < N; i++) {
+      var u = r(), row = (r() * 10) | 0, col = (r() * 31) | 0, cx = BT.tx0 + col * BT.tdx, cy = BT.ty0 - row * BT.tdy;
+      var res = col < BT.exact[row] ? 0 : col < BT.exact[row] + BT.off1[row] ? 1 : 2, o = col / 31 * 0.6 + row * 0.03 + r() * 0.1;
+      if (u < 0.5) { onRoundRect(r, Q, cx, cy, BT.tw, BT.th, 0.008); b.put(Q[0] + gauss(r) * 0.0009, Q[1] + gauss(r) * 0.0009, 0, o, 1, (col + 0.5) / 31, row / 16, res / 4); }
+      else if (u < 0.955) b.put(cx + (r() * 2 - 1) * (BT.tw - 0.004), cy + (r() * 2 - 1) * (BT.th - 0.004), 0, o, 2, (col + 0.5) / 31, row / 16, res / 4);
+      else b.put((r() * 2 - 1) * 0.98, (r() * 2 - 1) * 0.95, -0.08 + gauss(r) * 0.04, r() * 0.3, 5, r(), 0, 0, false);
+    }
+    b.box = [0.9, 0.8];
+    return b.done();
+  };
 
   // The end card: the BÖ monogram inside a ring. Kinds: 0/1 text, 3 ring, 4 sparkles.
   G.mark = function (N, font) {
