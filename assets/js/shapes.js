@@ -2690,6 +2690,234 @@
 
   /* ---------- (end of Site Visit Copilot's pictures) ---------- */
 
+  /* ---------- Knowledge graph (its explainer): the same papers, drawn four ways ---------- */
+
+  // The dots are a sample to draw with: 128 of them, one for about 500 papers. How many there are
+  // in each month is real (arXivgraph's export of 24 November 2026: 64,513 papers in cs.AI,
+  // November 2025 to November 2026, counted by month; KG_MONTHS). Their topics and who cites whom
+  // are made up, so that the pictures have something to show: five topics, and each dot citing one
+  // or two earlier ones (mostly of its own topic, and the already cited more often).
+  // Every dot has a place by time (a column a month), in a flat list, by content (a cluster a
+  // topic; the outer dots of each are the papers its first clustering left in no cluster) and by
+  // citation (links pull, dots push apart). One recent dot is followed back to its sources (q,
+  // chain), one question is asked (ask: where it lands among the topics; hits: the dots closest to
+  // it; added: what those cite), and one dot outside every cluster is placed by its nearest
+  // cluster members (vote, voters).
+  var KG_MONTHS = [3928, 3377, 4211, 4455, 5039, 5039, 7057, 5617, 4579, 5116, 6064, 6571, 3460];
+  var KGM = null, KGA = {};
+  function kgModel() {
+    if (KGM) return KGM;
+    var r = rng(1207), PER = KG_MONTHS.map(function (c) { return Math.round(c / 500); }), TW = [0.26, 0.22, 0.2, 0.17, 0.15];
+    var P = [], E = [], i, j, m;
+    for (m = 0; m < PER.length; m++) for (i = 0; i < PER[m]; i++) {
+      var u = r(), tp = 0;
+      while (tp < 4 && u > TW[tp]) { u -= TW[tp]; tp++; }
+      P.push({ id: P.length, month: m, topic: tp, slot: i, out: [], inn: 0, depth: 0, rank: 0, loose: 0, vote: 0 });
+    }
+    var n = P.length;
+    P.forEach(function (p) {
+      if (!p.month) return;
+      var want = 1 + (r() < 0.5 ? 1 : 0), cand = P.filter(function (q) { return q.month < p.month; });
+      for (var c = 0; c < want; c++) {
+        var w = cand.map(function (q) { return p.out.indexOf(q.id) >= 0 ? 0 : (q.topic === p.topic ? 6 : 1) * (1 + q.inn * 1.2) * Math.exp(-(p.month - q.month) * 0.22); });
+        var s = w.reduce(function (acc, v) { return acc + v; }, 0);
+        if (s <= 0) break;
+        var x = r() * s, k = 0;
+        while (k < w.length - 1 && (x -= w[k]) > 0) k++;
+        p.out.push(cand[k].id); cand[k].inn++; E.push({ u: p.id, v: cand[k].id, i: E.length, depth: 0, ask: 0 });
+      }
+    });
+    // (no dot on its own: one of the first month that nobody cites is cited by the next of its topic)
+    P.forEach(function (p) {
+      if (p.out.length || p.inn) return;
+      var later = P.filter(function (q) { return q.month > p.month && q.topic === p.topic; })[0] || P[P.length - 1];
+      later.out.push(p.id); p.inn++; E.push({ u: later.id, v: p.id, i: E.length, depth: 0, ask: 0 });
+    });
+    // by time: a column a month, stacked from the baseline
+    var T = { x0: -0.9, dx: 0.15, y0: -0.74, dy: 0.094, r: 0.031, n: PER.length };
+    P.forEach(function (p) { p.time = [T.x0 + p.month * T.dx, T.y0 + 0.075 + p.slot * T.dy, T.r]; });
+    // a flat list: 22 rows (the dots share them), in no order that means anything
+    var L = { rows: 22, h: 1.8, x: -0.86, r: 0.021 }, ord = P.map(function (p) { return p.id; });
+    for (i = n - 1; i > 0; i--) { j = (r() * (i + 1)) | 0; var sw = ord[i]; ord[i] = ord[j]; ord[j] = sw; }
+    ord.forEach(function (id, at) { var row = at % L.rows; P[id].row = row; P[id].list = [L.x, L.h / 2 - (row + 0.5) * L.h / L.rows, L.r]; });
+    L.len = []; for (i = 0; i < L.rows; i++) L.len.push([0.75 + r() * 0.8, 0.3 + r() * 0.5]);
+    // by content: a cluster a topic, the most cited in the middle; the outer 46% of each are loose
+    var TC = [[-0.55, 0.47], [0.57, 0.5], [0.02, -0.04], [-0.58, -0.56], [0.58, -0.56]], topics = [];
+    TC.forEach(function (C, tpi) {
+      var mine = P.filter(function (p) { return p.topic === tpi; }).sort(function (a, b) { return b.inn - a.inn || a.id - b.id; });
+      mine.forEach(function (p, k) {
+        var rad = 0.054 * Math.sqrt(k + 0.35), ang = k * 2.39996 + tpi * 1.3;
+        p.top = [C[0] + Math.cos(ang) * rad, C[1] + Math.sin(ang) * rad, 0.023];
+        p.loose = k >= Math.round(mine.length * 0.54) ? 1 : 0;
+      });
+      topics.push({ x: C[0], y: C[1], r: 0.054 * Math.sqrt(mine.length) + 0.05, n: mine.length });
+    });
+    // by citation: a force layout, started from the topics
+    var pos = P.map(function (p) { return [p.top[0] * 0.75, p.top[1] * 0.75]; }), K = 0.17, IT = 300;
+    for (var it = 0; it < IT; it++) {
+      var temp = 0.09 * (1 - it / IT) + 0.003, D = pos.map(function () { return [0, 0]; });
+      for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
+        var dx = pos[i][0] - pos[j][0], dy = pos[i][1] - pos[j][1], d2 = dx * dx + dy * dy + 1e-4, f = K * K / d2;
+        D[i][0] += dx * f; D[i][1] += dy * f; D[j][0] -= dx * f; D[j][1] -= dy * f;
+      }
+      E.forEach(function (e) {
+        var dx2 = pos[e.u][0] - pos[e.v][0], dy2 = pos[e.u][1] - pos[e.v][1], d = Math.sqrt(dx2 * dx2 + dy2 * dy2) + 1e-4, f2 = d / K;
+        D[e.u][0] -= dx2 * f2; D[e.u][1] -= dy2 * f2; D[e.v][0] += dx2 * f2; D[e.v][1] += dy2 * f2;
+      });
+      for (i = 0; i < n; i++) {
+        D[i][0] -= pos[i][0] * 0.35; D[i][1] -= pos[i][1] * 0.5;
+        var dl = Math.sqrt(D[i][0] * D[i][0] + D[i][1] * D[i][1]) + 1e-6, mv = Math.min(dl, temp);
+        pos[i][0] += D[i][0] / dl * mv; pos[i][1] += D[i][1] / dl * mv;
+      }
+    }
+    var bx0 = 9, bx1 = -9, by0 = 9, by1 = -9;
+    pos.forEach(function (q) { bx0 = Math.min(bx0, q[0]); bx1 = Math.max(bx1, q[0]); by0 = Math.min(by0, q[1]); by1 = Math.max(by1, q[1]); });
+    P.forEach(function (p, k2) {
+      p.cite = [((pos[k2][0] - bx0) / (bx1 - bx0) * 2 - 1) * 0.92, ((pos[k2][1] - by0) / (by1 - by0) * 2 - 1) * 0.8, Math.min(0.056, 0.019 + 0.0105 * Math.sqrt(p.inn))];
+    });
+    // (no two dots on top of each other)
+    for (it = 0; it < 60; it++) for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
+      var a = P[i].cite, b = P[j].cite, ex = a[0] - b[0], ey = a[1] - b[1], ed = Math.sqrt(ex * ex + ey * ey) + 1e-6, need = a[2] + b[2] + 0.028;
+      if (ed < need) { var push = (need - ed) / 2; a[0] += ex / ed * push; a[1] += ey / ed * push; b[0] -= ex / ed * push; b[1] -= ey / ed * push; }
+    }
+    P.forEach(function (p) { p.cite[0] = Math.max(-0.95, Math.min(0.95, p.cite[0])); p.cite[1] = Math.max(-0.84, Math.min(0.84, p.cite[1])); });
+    // one recent dot, followed back to its sources: up to three hops
+    function back(q) {
+      var dep = {}, lv = [q.id], all = [[q.id]];
+      dep[q.id] = 0;
+      for (var h = 1; h <= 3; h++) {
+        var nx = [];
+        lv.forEach(function (id) { P[id].out.forEach(function (v) { if (dep[v] == null) { dep[v] = h; nx.push(v); } }); });
+        all.push(nx); lv = nx;
+      }
+      return { dep: dep, all: all };
+    }
+    var best = null, bs = -1e9;
+    P.forEach(function (p) {
+      if (p.month < 10) return;
+      var B = back(p), c1 = B.all[1].length, c2 = B.all[2].length, c3 = B.all[3].length, tot = c1 + c2 + c3;
+      // (two sources, a handful behind them, and not at the picture's edge)
+      var sc = (c1 >= 2 ? 4 : 0) + (c2 >= 2 ? 3 : 0) + (c3 >= 1 ? 2 : 0) - Math.abs(tot - 6) * 0.5 - Math.abs(p.cite[0] + 0.15) * 1.5 - Math.abs(p.cite[1]) * 0.8;
+      if (sc > bs) { bs = sc; best = p; }
+    });
+    var CH = back(best);
+    Object.keys(CH.dep).forEach(function (id) { P[+id].depth = CH.dep[id] + 1; });
+    E.forEach(function (e) { var du = CH.dep[e.u], dv = CH.dep[e.v]; if (du != null && dv != null && dv === du + 1) e.depth = dv + 1; });
+    // one question: it lands in the first topic, a little off its middle
+    function dTop(p, q) { return Math.hypot(p.top[0] - q[0], p.top[1] - q[1]); }
+    var ask = [TC[0][0] + 0.06, TC[0][1] - 0.04], near = P.slice().sort(function (p1, p2) { return dTop(p1, ask) - dTop(p2, ask); });
+    var hits = near.slice(0, 7), added = [];
+    hits.forEach(function (p, k3) { p.rank = k3 + 1; });
+    hits.forEach(function (p) { p.out.forEach(function (v) { if (!P[v].rank && added.indexOf(P[v]) < 0) added.push(P[v]); }); });
+    added.sort(function (p1, p2) { return p2.inn - p1.inn || p1.id - p2.id; });
+    added = added.slice(0, 5);
+    added.forEach(function (p, k4) { p.rank = 8 + k4; });
+    E.forEach(function (e) { if (P[e.u].rank && P[e.u].rank <= 7 && P[e.v].rank) e.ask = 1; });
+    var askR = dTop(hits[6], ask) + 0.045;
+    // one loose dot (of the middle topic, on the side of the fourth), placed by its nearest cluster members
+    var loose = P.filter(function (p) { return p.topic === 2 && p.loose; }).sort(function (p1, p2) { return (p1.top[0] + p1.top[1]) - (p2.top[0] + p2.top[1]); });
+    var vote = loose[0], voters = P.filter(function (p) { return !p.loose; }).sort(function (p1, p2) { return dTop(p1, vote.top) - dTop(p2, vote.top); }).slice(0, 15);
+    vote.vote = 1; voters.forEach(function (p) { p.vote = 2; });
+    KGM = { P: P, E: E, T: T, L: L, topics: topics, q: best, chain: CH.all, ask: ask, askR: askR, hits: hits, added: added, vote: vote, voters: voters, months: KG_MONTHS, box: [1.0, 0.9] };
+    return KGM;
+  }
+  G.kg = kgModel;
+  // what each particle is, the same in all four pictures (so a dot's particles stay that dot's):
+  // cat 0 a dot's disc, 1 its outline, 2 a citation, 3 a guide, 4 the question, 5 dust
+  function kgAssign(N) {
+    if (KGA[N]) return KGA[N];
+    var M = kgModel(), r = rng(9001), cat = new Uint8Array(N), ent = new Uint16Array(N), v = new Float32Array(N * 3);
+    var wp = M.P.map(function (p) { return 1 + 0.3 * p.inn; }), wps = wp.reduce(function (s, x) { return s + x; }, 0);
+    var we = M.E.map(function (e) { return 0.1 + Math.hypot(M.P[e.u].cite[0] - M.P[e.v].cite[0], M.P[e.u].cite[1] - M.P[e.v].cite[1]); }), wes = we.reduce(function (s, x) { return s + x; }, 0);
+    function pick(w, sum, u) { var x = u * sum; for (var i = 0; i < w.length; i++) { x -= w[i]; if (x <= 0) return i; } return w.length - 1; }
+    for (var i = 0; i < N; i++) {
+      var u = r(), u2 = r();
+      if (u < 0.27) { cat[i] = 0; ent[i] = pick(wp, wps, u2); }
+      else if (u < 0.4) { cat[i] = 1; ent[i] = pick(wp, wps, u2); }
+      else if (u < 0.76) { cat[i] = 2; ent[i] = pick(we, wes, u2); }
+      else if (u < 0.83) { cat[i] = 3; ent[i] = (u2 * 65535) | 0; }
+      else if (u < 0.86) { cat[i] = 4; ent[i] = (u2 * 65535) | 0; }
+      else { cat[i] = 5; ent[i] = 0; }
+      v[i * 3] = r(); v[i * 3 + 1] = r(); v[i * 3 + 2] = r();
+    }
+    KGA[N] = { cat: cat, ent: ent, v: v };
+    return KGA[N];
+  }
+  // One of the four pictures (view: 'time', 'list', 'top', 'cite'). k holds the kind (its low three
+  // bits), the topic (0-4, the next three) and, above them, 1 the dot placed by a vote, 2 one of
+  // its 15 voters. Kinds: 1 a dot's disc, 2 its outline (in the list: its title), 5 its halo (the
+  // list: a second line), all three with a: the dot / 255, b: its month + 16 x (1 the dot followed
+  // back, 2-4 its sources, by hop), c: its place among the question's finds (1-7 the closest, 8-12
+  // what they cite) + 64 if its first clustering left it in no cluster; 3 a citation (a: from the
+  // dot, 0, to the one it cites, 1; b: 1 if the question follows it + 16 x the hop it is followed
+  // back on; c: which); 4 a guide (the months' axis, a: along; a topic's ring, a: round); 6 the
+  // question (a: how far out, b: 1 its mark); 0 dust.
+  function kgView(N, view) {
+    var M = kgModel(), A = kgAssign(N), b = new Builder(N, 577), r = b.r, P = M.P;
+    var tsum = M.topics.reduce(function (s, t) { return s + t.r; }, 0);
+    for (var i = 0; i < N; i++) {
+      var cat = A.cat[i], e = A.ent[i], v1 = A.v[i * 3], v2 = A.v[i * 3 + 1], v3 = A.v[i * 3 + 2];
+      var x = 0, y = 0, z = 0, k = 0, a = 0, bb = 0, c = 0, o = v3, core = false;
+      if (cat <= 1 || (cat === 2 && view !== 'cite')) {
+        var p = cat === 2 ? P[M.E[e].u] : P[e], C = p[view], R = C[2], ang = v2 * TAU;
+        a = p.id / 255; bb = (p.month + 16 * p.depth) / 255; c = (p.rank + 64 * p.loose) / 255;
+        if (view === 'list') {
+          var ln = M.L.len[p.row];
+          if (cat === 0) { var rd0 = R * Math.sqrt(v1); x = C[0] + Math.cos(ang) * rd0; y = C[1] + Math.sin(ang) * rd0; k = 1; }
+          else if (cat === 1) { x = C[0] + 0.07 + v1 * ln[0]; y = C[1] + 0.008 + gauss(r) * 0.0035; k = 2; }
+          else { x = C[0] + 0.07 + v1 * ln[1]; y = C[1] - 0.021 + gauss(r) * 0.0025; k = 5; }
+          o = p.row / M.L.rows * 0.7 + v3 * 0.2;
+        } else {
+          if (cat === 0) { var rd = R * 0.9 * Math.sqrt(v1); x = C[0] + Math.cos(ang) * rd; y = C[1] + Math.sin(ang) * rd; k = 1; }
+          else if (cat === 1) { x = C[0] + Math.cos(ang) * R + gauss(r) * 0.0016; y = C[1] + Math.sin(ang) * R + gauss(r) * 0.0016; k = 2; }
+          else { var rh = R * (1.2 + v1 * v1 * 1.1); x = C[0] + Math.cos(ang) * rh; y = C[1] + Math.sin(ang) * rh; k = 5; }
+          o = view === 'time' ? p.month / 13 * 0.75 + v3 * 0.15 : view === 'top' ? p.topic / 5 * 0.6 + v3 * 0.3 : v3 * 0.8;
+        }
+        z = gauss(r) * 0.004; k += 8 * p.topic + 64 * p.vote; core = true;
+      } else if (cat === 2) {
+        // a citation: a gentle curve from the dot's rim to the rim of the one it cites
+        var ed = M.E[e], U = P[ed.u].cite, V = P[ed.v].cite, dx = V[0] - U[0], dy = V[1] - U[1], len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+        var x0 = U[0] + ux * U[2] * 1.15, y0 = U[1] + uy * U[2] * 1.15, x2 = V[0] - ux * V[2] * 1.15, y2 = V[1] - uy * V[2] * 1.15;
+        var bend = ((ed.i % 2) ? 0.12 : -0.12) * len, mx = (x0 + x2) / 2 - uy * bend, my = (y0 + y2) / 2 + ux * bend, t = v1, s1 = 1 - t;
+        x = s1 * s1 * x0 + 2 * s1 * t * mx + t * t * x2 + gauss(r) * 0.0022; y = s1 * s1 * y0 + 2 * s1 * t * my + t * t * y2 + gauss(r) * 0.0022; z = -0.01 + gauss(r) * 0.003;
+        k = 3 + 8 * P[ed.u].topic; a = t; bb = (ed.ask + 16 * ed.depth) / 255; c = (ed.i % 255) / 255; o = 0.2 + v3 * 0.7; core = true;
+      } else if (cat === 3 && view === 'time') {
+        // the months' axis: a line under the columns, a tick a month, an arrowhead at today's end
+        var Tm = M.T, w = e / 65535;
+        if (w < 0.62) { x = -1 + v1 * 2; y = Tm.y0 + gauss(r) * 0.0025; }
+        else if (w < 0.88) { var mo = (v1 * Tm.n) | 0; x = Tm.x0 + mo * Tm.dx + gauss(r) * 0.002; y = Tm.y0 - v2 * 0.035; }
+        else { var s = v1 * 0.05, up = v2 < 0.5 ? 1 : -1; x = 1 - s; y = Tm.y0 + up * s * 0.7; }
+        k = 4; a = (x + 1) / 2; o = a * 0.75;
+      } else if (cat === 3 && view === 'top') {
+        // a ring round each topic
+        var w2 = e / 65535 * tsum, ti = 0;
+        while (ti < 4 && w2 > M.topics[ti].r) { w2 -= M.topics[ti].r; ti++; }
+        var Tp = M.topics[ti], an = v1 * TAU;
+        x = Tp.x + Math.cos(an) * Tp.r + gauss(r) * 0.002; y = Tp.y + Math.sin(an) * Tp.r + gauss(r) * 0.002;
+        k = 4 + 8 * ti; a = v1; o = ti / 5 * 0.6 + 0.3;
+      } else if (cat === 3 && view === 'list') {
+        // the list's edge, down its left side
+        x = -0.95 + gauss(r) * 0.002; y = (v1 * 2 - 1) * 0.9; k = 4; a = v1; o = v1;
+      } else if (cat === 4 && view === 'top') {
+        // the question: its mark (a small diamond), and the ground a ripple from it crosses
+        if (e < 14000) {
+          var q4 = v1 * 4, sd = Math.floor(q4), fr = q4 - sd, R4 = 0.034, cx = [R4, 0, -R4, 0, R4], cy = [0, R4, 0, -R4, 0];
+          x = M.ask[0] + cx[sd] + (cx[sd + 1] - cx[sd]) * fr + gauss(r) * 0.0016; y = M.ask[1] + cy[sd] + (cy[sd + 1] - cy[sd]) * fr + gauss(r) * 0.0016; k = 6; a = 0; bb = 1 / 255; z = 0.02;
+        } else { var ra = Math.sqrt(v1), an2 = v2 * TAU; x = M.ask[0] + Math.cos(an2) * ra * M.askR; y = M.ask[1] + Math.sin(an2) * ra * M.askR; k = 6; a = ra; z = -0.015; }
+        o = 0.5 + v3 * 0.4;
+      } else {
+        x = (v1 * 2 - 1) * 1.02; y = (v2 * 2 - 1) * 0.92; z = -0.1 + gauss(r) * 0.03; k = 0; a = v3; o = v3 * 0.4;
+      }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = M.box;
+    return b.done();
+  }
+  G.kgTime = function (N) { return kgView(N, 'time'); };
+  G.kgList = function (N) { return kgView(N, 'list'); };
+  G.kgTopic = function (N) { return kgView(N, 'top'); };
+  G.kgCite = function (N) { return kgView(N, 'cite'); };
+
   // The end card: the BÖ monogram inside a ring. Kinds: 0/1 text, 3 ring, 4 sparkles.
   G.mark = function (N, font) {
     var b = new Builder(N, 101), r = b.r, nText = Math.round(N * 0.6);
