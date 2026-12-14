@@ -736,6 +736,81 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
       } else br = 0.16 + reached * 0.14 + (bad + done) * 0.12;
     } else if (k == 3) { float passed = step(a, s / 2.0); col = mix(vec3(0.6, 0.66, 0.85), mix(c1, vec3(1.0), 0.4), passed); br = 0.16 + passed * 0.3; }
     else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 66) {               // story (AI assistant): the people in customer support and their questions (Shapes.askers).
+    // uStory.x: the floor's clock; uStory.y: the questions come, one person after another (0-1), then the strain, in
+    // red (1-2); uStory.z: the assistant answers them, a wave from the middle (0-1), and from then on questions come
+    // and are answered, each person at their own pace (1-2); uStory.w: the two kinds of question, insurance business
+    // picked out (0-1), then the technical ones (1-2), then both (2-3)
+    float id = floor(b * 64.0 + 0.5), row = floor(id / 6.0), cl = id - row * 6.0;
+    vec2 ctr = vec2((cl - 2.5 + (mod(row, 2.0) > 0.5 ? 0.25 : -0.25)) * 0.31 - 0.02, (2.0 - row) * 0.37);
+    float h1 = hq(id * 1.7 + 0.3), h2 = hq(id * 3.1 + 0.9), tech = mod(id + row, 2.0);
+    float live = clamp(uStory.z - 1.0, 0.0, 1.0), strain = clamp(uStory.y - 1.0, 0.0, 1.0);
+    float dd = length(ctr) / 1.2, wave = smoothstep(dd, dd + 0.18, uStory.z * 1.2);
+    float ph = fract(uStory.x * (0.1 + h2 * 0.08) + h1);
+    float asks = mix(smoothstep(h1 * 0.86, h1 * 0.86 + 0.1, uStory.y), smoothstep(0.0, 0.04, ph) * (1.0 - smoothstep(0.86, 0.94, ph)), live);
+    float done = mix(wave, smoothstep(0.3, 0.36, ph), live);
+    float cOn = clamp(uStory.w, 0.0, 1.0);
+    float dimK = tech > 0.5 ? cOn * (1.0 - clamp(uStory.w - 1.0, 0.0, 1.0)) : clamp(uStory.w - 1.0, 0.0, 1.0) * (1.0 - clamp(uStory.w - 2.0, 0.0, 1.0));
+    float dim = mix(1.0, 0.14, dimK), blink = 0.6 + 0.4 * sin(t * 8.0 + id);
+    vec3 AMB = vec3(1.0, 0.62, 0.18), RED = vec3(1.0, 0.13, 0.11), TEC = vec3(0.3, 0.85, 1.0), INS = mix(c1, vec3(1.0), 0.1);
+    vec3 qc = mix(mix(AMB, RED, strain), mix(vec3(0.9, 0.92, 1.0), tech > 0.5 ? TEC : INS, cOn), step(0.001, uStory.z));
+    if (k == 3 || k == 4 || k == 6) {  // the bubble pops up from its tail, and shakes under the strain
+      vec2 an = ctr + vec2(-0.015, -0.01);
+      p.xy = an + (p.xy - an) * (0.3 + 0.7 * asks * (2.0 - asks));
+      p.xy += vec2(sin(t * 31.0 + id), cos(t * 27.0 + id * 2.0)) * 0.004 * strain;
+      if (k == 3) { col = mix(qc, vec3(1.0), done * 0.15); br = asks * (0.62 + done * 0.2 + strain * blink * 0.5) * dim; }
+      else if (k == 4) { col = mix(qc, vec3(1.0), 0.3); br = asks * (1.0 - done) * (1.15 + strain * blink * 0.6) * dim; }
+      else { col = mix(mix(vec3(0.4, 1.0, 0.7), qc, cOn), vec3(1.0), 0.4); br = asks * done * 1.3 * dim; }
+    } else if (k == 1 || k == 2) {     // the person: lit once they have their answer
+      float got = done * asks;
+      col = mix(mix(vec3(0.5, 0.56, 0.74), RED, strain * 0.35), mix(c1, vec3(1.0), 0.5), got);
+      br = (k == 1 ? 0.5 : 0.4) * (0.6 + 0.6 * got) * dim;
+    } else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 67) {               // story (AI assistant): the chat (Shapes.chat). uStory.x: how far the talk has got: the
+    // first question comes in (0-1), the assistant types (1-2) and writes its answer (2-3), the second question
+    // (3-3.5), it types (3.5-4) and writes (4-5)
+    float m = floor(b * 8.0 + 0.5), P = uStory.x;
+    if (k == 4 || k == 5) {
+      float me = m == 0.0 || m == 2.0 ? 1.0 : 0.0, st = m < 0.5 ? 0.15 : m < 1.5 ? 2.0 : m < 2.5 ? 3.0 : 4.0;
+      float inn = clamp((P - st) / (me > 0.5 ? 0.4 : 0.22), 0.0, 1.0), e = 1.0 - pow(1.0 - inn, 3.0);
+      p.y -= (1.0 - e) * 0.07; p.x += (1.0 - e) * (me > 0.5 ? 0.06 : -0.03);
+      if (k == 4) { col = me > 0.5 ? mix(c2, vec3(1.0), 0.3) : mix(c1, vec3(1.0), 0.25); br = 0.7 * e; }
+      else {
+        float w = me > 0.5 ? e * 1.05 : clamp((P - st) / 0.92, 0.0, 1.0) * 1.05, on = smoothstep(a - 0.015, a + 0.015, w);
+        float head = (1.0 - me) * exp(-pow((a - w) * 16.0, 2.0)) * step(w, 1.04);
+        col = mix(me > 0.5 ? vec3(1.0, 0.93, 0.97) : vec3(0.88, 0.9, 1.0), vec3(1.0), head); br = (0.62 * on + head * 1.1) * e;
+      }
+    } else if (k == 6) {
+      float st = m < 2.0 ? 2.0 : 4.0, t0 = m < 2.0 ? 1.0 : 3.5;
+      float vis = smoothstep(t0, t0 + 0.1, P) * (1.0 - smoothstep(st - 0.06, st, P)), di = floor(a * 3.0 + 0.5);
+      p.y += max(0.0, sin(t * 7.0 - di * 0.9)) * 0.028;
+      col = mix(c1, vec3(1.0), 0.55); br = vis * 1.2;
+    } else if (k == 1) { float g = sweep(a, 0.07); col = mix(vec3(0.5, 0.56, 0.76), mix(c1, c2, a), 0.35); br = 0.3 + g * 0.3; }
+    else if (k == 2) { col = mix(c1, c2, 0.5 + 0.5 * sin(t * 1.3)); br = 0.95 + 0.25 * sin(t * 2.6); }
+    else if (k == 3) { col = vec3(0.85, 0.88, 1.0); br = 0.6; }
+    else if (k == 7) { col = a > 0.99 ? mix(c1, vec3(1.0), 0.3) : vec3(0.5, 0.56, 0.76); br = a > 0.99 ? 0.8 : 0.3; }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 68) {               // story (AI assistant): a person's record inside a shield (Shapes.guard). uStory.y: the
+    // record is out in the open, its lines hot (0-1); the shield closes round it, from its top down both sides
+    // (1-2); the lock shuts (2-3)
+    float ex = clamp(uStory.y, 0.0, 1.0), sh = clamp(uStory.y - 1.0, 0.0, 1.0), lk = clamp(uStory.y - 2.0, 0.0, 1.0);
+    vec3 HOT = vec3(1.0, 0.36, 0.3), SAFE = mix(c1, vec3(1.0), 0.3);
+    if (k == 1 || k == 7) {
+      float v = min(a, 1.0 - a) * 2.0, on = smoothstep(v - 0.03, v + 0.03, sh * 1.06);
+      float head = exp(-pow((v - sh * 1.06) * 14.0, 2.0)) * step(0.001, sh) * step(sh, 0.999), run = exp(-fract(v - t * 0.22) * 6.0) * lk;
+      col = mix(mix(vec3(0.5, 0.56, 0.74), mix(c1, c2, v), on), vec3(1.0), clamp(head + run * 0.5, 0.0, 1.0));
+      br = k == 1 ? 0.1 + on * 0.55 + head * 1.6 + run * 0.6 : (0.04 + lk * 0.22 + run * 0.2) * on;
+    } else if (k == 4) {
+      float jit = ex * (1.0 - sh), bl = 0.7 + 0.3 * sin(t * 7.0 + b * 50.0);
+      p.xy += vec2(sin(t * 23.0 + a * 40.0 + b * 60.0), cos(t * 19.0 + a * 31.0)) * 0.004 * jit;
+      col = mix(mix(vec3(0.82, 0.86, 1.0), HOT, jit), SAFE, sh); br = 0.55 + jit * bl * 0.8 + sh * 0.15;
+    } else if (k == 2) { col = mix(mix(vec3(0.6, 0.66, 0.85), HOT, ex * (1.0 - sh) * 0.6), SAFE, sh * 0.6); br = 0.5; }
+    else if (k == 3) { col = mix(vec3(0.8, 0.85, 1.0), SAFE, sh * 0.5); br = 0.7; }
+    else if (k == 6) {
+      float pop = lk * (1.0 - lk) * 4.0;
+      p.xy = vec2(0.0, -0.4) + (p.xy - vec2(0.0, -0.4)) * (1.0 + pop * 0.12);
+      col = mix(mix(vec3(0.5, 0.56, 0.74), mix(c2, vec3(1.0), 0.4), lk), vec3(1.0), pop * 0.6); br = 0.12 + lk * 0.8 + pop * 1.0;
+    } else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
   } else if (f == 84) {               // story (turkic-git): the repository's history as a git graph (Shapes.gitgraph); time
     // runs upwards. a: when a point is (0 c. 200 BCE, 1 today); b: its branch (/ 64; the branches of one language
     // group share a colour: floor(branch / 8)). uStory.x: how far the history has been told (the same scale):
