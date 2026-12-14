@@ -89,7 +89,7 @@
       // the branches, to today
       k.ev(23.6, 'whoosh', 0.5); k.ev(24, 'impact', 0.9, true);
       for (var i = 0; i < 12; i++) k.ev(24.5 + i * 0.44, 'tick', 0.17, false, 1.05 + i * 0.06);
-      k.ev(28, 'impact', 0.5, true); k.ev(30, 'impact', 0.6, true);
+      k.ev(28, 'impact', 0.5); k.ev(30, 'impact', 0.6);     // (no shockwave under the pinned names)
       // merges: one, then all four
       k.ev(31.6, 'whoosh', 0.45); k.ev(32, 'impact', 0.7, true); k.ev(33.4, 'tick', 0.45, false, 1.5);
       k.ev(36, 'impact', 0.5, true);
@@ -112,13 +112,13 @@
       [64.6, 65.2, 65.8, 66.4].forEach(function (b) { k.ev(b, 'tick', 0.3, false, 1.6); });
       // the site: the graph again
       k.seg(67.5, 2.5, 'scatter', 'graph', 2); k.ev(67.4, 'whoosh', 0.6); k.ev(68, 'impact', 0.85, true);
-      k.ev(72, 'impact', 0.6, true);
+      k.ev(72, 'impact', 0.6);
       [72.8, 73.3, 73.8, 74.3].forEach(function (b, j) { k.ev(b, 'tick', 0.32, false, 1.5 - j * 0.12); });
-      k.ev(76, 'impact', 0.5, true);
+      k.ev(76, 'impact', 0.5);
       // who it is for
-      k.ev(80, 'impact', 0.7, true);
+      k.ev(80, 'impact', 0.7);
       [80.9, 81.4, 81.9].forEach(function (b) { k.ev(b, 'tick', 0.3, false, 1.3); });
-      k.ev(84, 'impact', 0.55, true); k.ev(84.3, 'riser', 0.45);
+      k.ev(84, 'impact', 0.55); k.ev(84.3, 'riser', 0.45);
       // and back to the name
       k.seg(88, 3, 'graph', 'word', 1); k.ev(88, 'whoosh', 0.55); k.ev(89.25, 'riser', 0.6); k.ev(92, 'impact', 1, true);
       return 96;
