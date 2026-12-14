@@ -363,12 +363,13 @@
       note: "",
       full: "Site Visit Copilot",
       meta: "Big Berlin Hack, Reonic track · November 2026 · Solo build",
-      about: "Energy consultants fill a checklist of about 64 items after each site visit, at a desk and from memory, so gaps are found when closing them needs a second trip. Site Visit Copilot is a phone and tablet web app that fills the checklist on site from unsorted photos and the conversation transcript, shows where every answer came from, and closes gaps before the consultant leaves.",
+      about: "Energy consultants fill a checklist of about 64 items after each site visit, at a desk and from memory, so gaps are found when closing them needs a second trip. Site Visit Copilot is a phone and tablet web app that fills the checklist on site from unsorted photos and the conversation transcript, shows where every answer came from, and closes gaps before the consultant leaves. I built it in one night at Big Berlin Hack, for Reonic's track. It has not been on a real visit yet: its test photos are generated, so the next step is a pilot with real ones.",
       more: [
         ["What it does", [
           "An eight-step pipeline turns photos and transcript into small facts with one source each, then fills the checklist only from those facts. Only four steps call a model.",
           "Code, not the model, decides each answer's status, nine risk flags and the feasibility verdict. Every model reply is checked against a Zod schema and every quote against the transcript.",
-          "A guided camera, voice notes, offline mode, and a WhatsApp/SMS chatbot that asks the homeowner for what only they can give.",
+          "A guided camera that checks focus and light and gives a hint, voice notes, offline mode, and a WhatsApp/SMS chatbot that asks the homeowner for what only they can give, checks every photo they send and answers in their language (tried in German, Turkish and English).",
+          "On 20 test visits with planted traps, 2,314 of 2,353 checks are right (98.3%) and 120 of the 130 planted cases pass in full. All 80 deliberately hard photos are handled without an invented detail.",
           "A CRM integration API with signed webhooks, roles and SMS sign-in, plus ops and accuracy pages with cost per visit."
         ]]
       ],

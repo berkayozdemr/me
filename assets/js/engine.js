@@ -951,6 +951,123 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
       br = ((k == 1 ? 0.5 : 0.16) + rv * (k == 1 ? 0.45 : 0.62)) * on * late * (1.0 + flare * 1.2 + in1 * 0.45);
       if (res > 1.5) br *= 1.0 + rv * 0.5;
     }
+  } else if (f == 72) {               // story (Site Visit Copilot): the checklist (Shapes.svList). uStory.y: how far it is
+    // filled, row by row (0-1); uStory.z: who fills it (0: a person, from memory, and some rows stay empty; 1: the
+    // copilot, and every row gets its status: filled, needs a look, missing, conflict); uStory.w: from memory, the
+    // empty rows show up, in red (0-1), and press (1-2); with the copilot, the open rows are closed on site, the most
+    // important first (0-3), and the ones that needed a look are confirmed (3-4); uStory.x: the guide picks the open
+    // rows out and the rest dim (0 to 1), or the statuses stand out, the part that code decides (0 to -1)
+    float row = floor(b * 16.0 + 0.5), st = floor(c * 8.0 + 0.5), cp = clamp(uStory.z, 0.0, 1.0);
+    float got = clamp(uStory.y * 13.0 - row, 0.0, 1.0), gap = step(0.5, st), open = step(1.5, st);
+    float rank = row < 5.0 ? 1.0 : row < 8.0 ? 0.0 : 2.0;
+    float closed = max(open * clamp(uStory.w - rank, 0.0, 1.0), (gap - open) * clamp(uStory.w - 3.0, 0.0, 1.0)) * cp;
+    float strain = uStory.w * (1.0 - cp), red = gap * clamp(strain, 0.0, 1.0) * got, urg = clamp(strain - 1.0, 0.0, 1.0);
+    float guide = clamp(uStory.x, 0.0, 1.0), boxes = clamp(-uStory.x, 0.0, 1.0);
+    float pick = open * (1.0 - closed) * guide, dimr = mix(1.0, 0.3, guide * (1.0 - open * (1.0 - closed)));
+    float blink = 0.6 + 0.4 * sin(t * 7.0 + row * 1.3);
+    vec3 PAPER = vec3(0.8, 0.86, 1.0), GREEN = mix(c2, vec3(1.0), 0.12), RED = vec3(1.0, 0.16, 0.14), VIO = vec3(0.74, 0.5, 1.0);
+    vec3 sc = mix(st < 0.5 ? GREEN : st < 1.5 ? c1 : st < 2.5 ? RED : VIO, GREEN, closed);
+    float has = st > 1.5 && st < 2.5 ? closed : 1.0;      // a missing row has no answer and no evidence until it is closed
+    if (k == 1) { col = mix(PAPER, c1, 0.2); br = 0.24; }
+    else if (k == 2) { col = mix(c1, c2, a); br = 0.75; }
+    else if (k == 3) {
+      col = mix(mix(PAPER, RED, red), sc, cp);
+      br = (mix(0.16 + 0.3 * got + red * (0.9 + urg * blink), 0.95 * got, cp) + pick * blink * 1.3 + boxes * 0.5) * dimr;
+    } else if (k == 4) {
+      float m0 = (1.0 - gap) * got * 0.7, m1 = st < 0.5 ? 0.95 : st < 1.5 ? 0.6 : st < 2.5 ? 0.0 : 0.5 + 0.4 * blink;
+      m1 = mix(m1, 0.95, closed) * got;
+      col = mix(PAPER, sc, cp); br = (mix(m0, m1, cp) + boxes * 0.5 * step(0.01, m1)) * dimr;
+    } else if (k == 5) {
+      col = mix(PAPER, RED, red * 0.7 * (1.0 - cp)); br = (0.2 + 0.36 * got + red * urg * blink * 0.5 + pick * 0.5) * dimr * (1.0 - boxes * 0.35);
+    } else if (k == 6) {
+      col = mix(mix(PAPER, c1, 0.25), mix(sc, vec3(1.0), 0.35), cp); br = mix((1.0 - gap) * 0.8, has * 0.9, cp) * got * dimr * (1.0 - boxes * 0.3);
+    } else if (k == 7) { col = mix(c1, vec3(1.0), 0.3); br = (0.04 + cp * has * got * 0.85) * dimr * (1.0 - boxes * 0.3); }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 73) {               // story (Site Visit Copilot): the visit's photos (Shapes.svPile). uStory.y: they are
+    // sorted, from an unsorted pile into the grid of photo slots (0-1, one after another); uStory.z: each is read
+    // once (0-1: a light goes from photo to photo); uStory.w: the bad ones are put aside, in red (0-1), and the
+    // good ones get their tick (1-2)
+    float idx = floor(b * 16.0 + 0.5), bad = step(0.25, c), blurd = bad * step(c, 0.75);
+    vec2 ctr = vec2((mod(idx, 3.0) - 1.0) * 0.52, 0.66 - floor(idx / 3.0) * 0.44);
+    float sg = clamp(uStory.y * 1.5 - idx * 0.04, 0.0, 1.0), e = sg * sg * (3.0 - 2.0 * sg);
+    float flag = bad * clamp(uStory.w, 0.0, 1.0), ok = (1.0 - bad) * clamp(uStory.w - 1.0 - idx * 0.03, 0.0, 1.0);
+    if (k != 5) {
+      vec2 lo = p.xy - ctr;
+      if (k == 2 && blurd > 0.5) lo += (vec2(hq(a * 91.0), hq(a * 53.0 + 0.3)) - 0.5) * vec2(0.075, 0.055);
+      vec2 pc = (vec2(hq(idx * 1.7 + 0.2), hq(idx * 2.9 + 0.6)) - 0.5) * vec2(0.9, 1.12);
+      float ang = (hq(idx * 4.3 + 0.9) - 0.5) * 1.5 + sin(t * 0.6 + idx) * 0.03;
+      vec2 pl = pc + rot(ang) * lo + vec2(0.0, sin(t * 0.8 + idx * 1.3) * 0.012);
+      p.xy = mix(pl, ctr + lo * (1.0 - 0.16 * flag), e);
+      p.z += (1.0 - e) * (idx / 12.0 - 0.5) * 0.35;
+    }
+    float cur = uStory.z * 12.6 - 0.3, now = exp(-pow((cur - idx - 0.5) * 2.2, 2.0)) * step(0.001, uStory.z) * step(uStory.z, 0.999), seen = clamp(cur - idx, 0.0, 1.0);
+    vec3 PAPER = vec3(0.8, 0.86, 1.0), RED = vec3(1.0, 0.16, 0.14), tint = mix(c1, c2, hq(idx * 0.37));
+    if (k == 1) { col = mix(mix(mix(PAPER, tint, 0.3 + 0.3 * seen), RED, flag), vec3(1.0), now * 0.6); br = (0.6 + now * 1.6 + ok * 0.25) * (1.0 - 0.4 * flag); }
+    else if (k == 2) { col = mix(mix(PAPER, tint, 0.2), vec3(1.0), now * 0.5); br = (0.52 + now * 1.2) * (1.0 - 0.62 * flag) * (1.0 - 0.3 * blurd); }
+    else if (k == 3) { col = mix(tint, vec3(1.0), 0.25); br = 0.7 * e * e * (1.0 - bad); }
+    else if (k == 4) { col = mix(mix(c2, vec3(1.0), 0.2), RED, bad); br = 1.7 * max(flag, ok); }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 74) {               // story (Site Visit Copilot): one answer, two sources (Shapes.svVersus). uStory.y: the
+    // conversation is read, and the sentence a fact is quoted from stays lit (0-1); uStory.z: the photo is read, top
+    // to bottom (0-1); uStory.w: code finds that the two facts disagree (0-1), and the photo's is pre-selected (1-2)
+    float q = clamp(uStory.y, 0.0, 1.0), ph = clamp(uStory.z, 0.0, 1.0), cf = clamp(uStory.w, 0.0, 1.0), pre = clamp(uStory.w - 1.0, 0.0, 1.0);
+    float side = floor(b * 8.0 + 0.5), on = side < 0.5 ? smoothstep(0.7, 1.0, q) : smoothstep(0.75, 1.0, ph);
+    float pulse = 0.6 + 0.4 * sin(t * 7.0), wait = mix(0.34, 1.0, smoothstep(0.0, 0.1, ph));   // (the photo's side waits, dim, until it is read)
+    vec3 PAPER = vec3(0.8, 0.86, 1.0), AMB = vec3(1.0, 0.5, 0.1);
+    if (k == 1) { col = mix(PAPER, c1, 0.3 + 0.3 * q); br = 0.5 * (1.0 - 0.4 * pre); }
+    else if (k == 2) {
+      float isq = 1.0 - step(0.5, abs(side - 3.0)), rd = q * 5.8 - 0.4;
+      float now = exp(-pow((rd - side) * 1.5, 2.0)) * step(0.001, q) * (1.0 - smoothstep(0.82, 1.0, q)), lock = isq * smoothstep(0.5, 0.85, q);
+      col = mix(mix(PAPER, vec3(1.0), now * 0.5), mix(c1, vec3(1.0), 0.15), lock);
+      br = (0.42 * (1.0 - 0.45 * q * (1.0 - isq)) + now * 0.9 + lock * 1.0) * (1.0 - 0.4 * pre);
+    } else if (k == 3) { col = mix(PAPER, c2, 0.3 + 0.4 * ph); br = (0.5 + 0.3 * ph + pre * 0.5) * wait; }
+    else if (k == 4) {
+      float sy = mix(0.56, -0.24, ph), g = exp(-pow((p.y - sy) * 14.0, 2.0)) * step(0.001, ph) * step(ph, 0.999);
+      float rd2 = smoothstep(sy - 0.02, sy + 0.06, p.y) * step(0.001, ph);
+      col = mix(mix(PAPER, c2, 0.2 + 0.45 * rd2), vec3(1.0), g * 0.6); br = (0.4 + 0.32 * rd2 + g * 1.5 + pre * 0.25) * wait;
+    } else if (k == 5) {
+      vec3 own = side < 0.5 ? c1 : c2;
+      col = mix(mix(PAPER, own, on), AMB, cf * (1.0 - pre));
+      col = mix(col, side < 0.5 ? own : mix(own, vec3(1.0), 0.3), pre);
+      br = (0.22 + 0.7 * on + cf * (1.0 - pre) * pulse * 0.6) * (side < 0.5 ? 1.0 - 0.5 * pre : (1.0 + 0.6 * pre) * wait);
+    } else if (k == 6) { col = mix(PAPER, side < 0.5 ? c1 : c2, on); br = (0.12 + 0.5 * on) * (side < 0.5 ? 1.0 : wait); }
+    else if (k == 7) { col = mix(AMB, vec3(1.0, 0.2, 0.14), 0.35); br = cf * (1.5 + 0.8 * pulse) * (1.0 - 0.45 * pre); }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 75) {               // story (Site Visit Copilot): the guided camera (Shapes.svCam). uStory.y: the subject
+    // comes into the outline and into focus, and the light comes up (0-1); uStory.z: the photo is taken (0-1)
+    float foc = clamp(uStory.y, 0.0, 1.0), cap = clamp(uStory.z, 0.0, 1.0), bl = 1.0 - foc;
+    float fl = exp(-pow((cap - 0.3) * 5.0, 2.0)) * step(0.001, cap);
+    vec3 PAPER = vec3(0.8, 0.86, 1.0), AMB = vec3(1.0, 0.55, 0.12);
+    if (k == 3) {
+      vec2 j = vec2(hq(a * 91.0 + c * 7.0), hq(c * 53.0 + a * 3.0)) - 0.5, o2 = vec2(0.0, 0.16);
+      p.xy = o2 + (p.xy - o2) * mix(1.0, 0.8, bl) + (vec2(0.12, -0.07) + vec2(sin(t * 2.3), cos(t * 1.9)) * 0.014) * bl;
+      p.xy += j * bl * vec2(0.1, 0.085);
+      col = mix(mix(vec3(0.45, 0.5, 0.66), mix(PAPER, c1, 0.25), foc), vec3(1.0), fl * 0.7);
+      br = 0.2 + 0.5 * foc + fl * 1.6 + cap * 0.12;
+    } else if (k == 1) { col = mix(PAPER, mix(c2, vec3(1.0), 0.2), smoothstep(0.7, 1.0, foc)); br = 0.75 + fl * 2.2; }
+    else if (k == 2) {
+      float dash = step(0.5, fract(a * 26.0 - t * 0.35));
+      col = mix(c1, mix(c2, vec3(1.0), 0.2), smoothstep(0.7, 1.0, foc)); br = (0.3 + 0.5 * smoothstep(0.7, 1.0, foc)) * mix(dash, 1.0, cap) + fl * 1.2;
+    } else if (k == 4) {
+      float which = floor(b * 8.0 + 0.5), fill = (0.18 + 0.78 * smoothstep(0.0, 1.0, foc)) * (which < 0.5 ? 1.0 : 0.86), lit = step(a, fill);
+      col = mix(vec3(0.5, 0.55, 0.68), mix(AMB, mix(c2, vec3(1.0), 0.15), smoothstep(0.55, 0.85, foc)), lit); br = 0.16 + lit * 0.95;
+    } else if (k == 5) { col = mix(PAPER, vec3(1.0), 0.3 + fl * 0.7); br = (a > 0.5 ? 0.55 + 0.4 * smoothstep(0.8, 1.0, foc) : 0.8) + fl * 2.6; }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 76) {               // story (Site Visit Copilot): the chat with the homeowner (Shapes.svChat). uStory.y: its
+    // messages arrive, one per unit (0-5); the homeowner's first photo is too dark
+    float bi = floor(b * 8.0 + 0.5), on = clamp(uStory.y - bi, 0.0, 1.0), pop = on * (1.0 + 0.22 * sin(3.14159265 * on));
+    vec2 ctr = bi < 0.5 ? vec2(-0.1, 0.5) : bi < 1.5 ? vec2(0.2, 0.2) : bi < 2.5 ? vec2(-0.1, -0.09) : bi < 3.5 ? vec2(0.2, -0.37) : vec2(-0.2, -0.65);
+    float mine = step(0.5, mod(bi, 2.0)), dark = 1.0 - step(0.5, abs(bi - 1.0));
+    vec3 PAPER = vec3(0.8, 0.86, 1.0);
+    if (k == 2 || k == 3 || k == 4) p.xy = ctr + (p.xy - ctr) * pop;
+    if (k == 1) { col = mix(PAPER, c2, 0.2); br = 0.5; }
+    else if (k == 2) { col = mine > 0.5 ? mix(c2, vec3(1.0), 0.25) : mix(PAPER, c1, 0.35); br = 0.85 * on * (1.0 - 0.35 * dark); }
+    else if (k == 3) {
+      if (dark > 0.5) p.xy += (vec2(hq(a * 91.0 + c * 7.0), hq(c * 53.0 + a * 3.0)) - 0.5) * vec2(0.06, 0.05) * on;
+      col = dark > 0.5 ? vec3(0.42, 0.46, 0.62) : mix(PAPER, mine > 0.5 ? c2 : c1, 0.2);
+      br = (dark > 0.5 ? 0.24 : mine > 0.5 ? 0.9 : 0.6) * on;
+    } else if (k == 4) { col = mix(c2, vec3(1.0), 0.3); br = 1.8 * on; }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
   } else if (f >= 15) {               // a pipeline: its steps light up one by one, and light runs along the links
     // b: the step a point belongs to (/ 8). uPipe: how far the case study has got (2.4: step 2
     // lit, step 3 on its way). The newest step is the brightest.
