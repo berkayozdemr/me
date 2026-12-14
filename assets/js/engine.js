@@ -187,8 +187,9 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
       float pulse = a < 0.1 ? pow(0.5 + 0.5 * sin(t * 4.0), 6.0) : 0.0;
       col = mix(vec3(0.9), c1, a < 0.1 ? 0.8 : 0.1); br = 0.6 + pulse * 0.9;
     } else { col = c1 * 0.7; br = 0.08 + 0.06 * (p.y + 1.0) * 0.5; }
-  } else if (f == 14) {               // support copilot: an email crosses the board while the AI works on it
-    float cyc = fract(t * 0.1);
+  } else if (f == 14 || f == 62) {    // support copilot: an email crosses the board while the AI works on it
+    // (62, its explainer: uStory.x says how far the email has got, 0-1)
+    float cyc = f == 62 ? clamp(uStory.x, 0.0, 0.999) : fract(t * 0.1);
     float land = exp(-pow((cyc - 0.79) * 22.0, 2.0));
     if (k == 3) {
       // the travelling email: in from the top left, read by the AI in the inbox, taken by an
@@ -524,6 +525,125 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
     else if (k == 1) { col = mix(vec3(0.55, 0.62, 0.85), mix(c1, c2, s / 3.0), 0.45 * on); br = 0.3 + on * 0.35; }
     else if (k == 4) { col = mix(c1, c2, a) * 0.7; br = 0.3; }
     else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 60) {               // story (Support copilot): the support inbox (Shapes.inbox). uStory.x: how many emails
+    // have come in (the list moves down a row per unit, and the one that leaves comes back in at the top as a new
+    // one); uStory.y: most of them lead nowhere, and grey out (0-1); uStory.w: the strain (0-1, amber then red);
+    // uStory.z: the copilot reads them (0-1: a scan runs down the list, and behind it every email is read and ticked)
+    if (k >= 1 && k <= 5) {
+      float row = floor(b * 16.0 + 0.5), q = row + uStory.x, s = mod(q, 11.0), id = row + floor(q / 11.0) * 11.0;
+      p.y += (row - s) * 0.17;
+      float vis = smoothstep(0.0, 0.45, s) * (1.0 - smoothstep(10.2, 10.8, s));
+      p.z += (1.0 - smoothstep(0.0, 0.6, s)) * 0.25;
+      float going = step(0.001, uStory.z), done = step(0.999, uStory.z), sy = mix(1.0, -1.12, uStory.z);
+      float read = max(done, going * smoothstep(sy - 0.03, sy + 0.03, p.y));
+      float scan = exp(-pow((p.y - sy) * 14.0, 2.0)) * going * (1.0 - done);
+      float noise = step(hq(id * 0.37 + 0.11), 0.64) * uStory.y;
+      float st = clamp(uStory.w * 2.0, 0.0, 1.0) * (1.0 - read), sh = uStory.w * uStory.w * 0.012 * (1.0 - read);
+      p.x += sin(t * 41.0 + id * 3.1) * sh; p.y += cos(t * 37.0 + id * 1.7) * sh;
+      vec3 warm = mix(vec3(1.0, 0.62, 0.18), vec3(1.0, 0.16, 0.14), clamp(uStory.w * 2.0 - 1.0, 0.0, 1.0));
+      vec3 cc = mix(mix(mix(c1, c2, hq(id * 0.53)), vec3(1.0), 0.15), warm, st);
+      cc = mix(cc, vec3(0.42, 0.46, 0.6), noise * 0.85);
+      float dimN = mix(1.0 + 0.3 * uStory.y, 0.42, noise);
+      if (k == 1) { col = mix(cc, vec3(1.0), scan * 0.5); br = (0.6 + scan * 1.4) * dimN; }
+      else if (k == 2) { col = mix(cc, vec3(1.0), 0.3 + scan * 0.4); br = (0.75 + scan * 1.2) * dimN; }
+      else if (k == 3) { col = mix(vec3(0.85, 0.88, 1.0), cc, 0.3); br = (0.44 + scan * 1.0) * dimN; }
+      else if (k == 4) {               // not read yet
+        col = mix(mix(c1, vec3(1.0), 0.25), warm, st); br = (1.3 + 0.5 * sin(t * 5.0 + id) * st) * (1.0 - read) * mix(1.0, 0.55, noise);
+      } else { col = mix(vec3(0.4, 1.0, 0.62), vec3(1.0), 0.2); br = 1.15 * read * mix(1.0, 0.45, noise); }
+      br *= vis;
+    } else if (k == 6) { float g = sweep(a, 0.07); col = mix(vec3(0.45, 0.52, 0.72), mix(c1, c2, a), 0.3); br = 0.2 + g * 0.22; }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 61) {               // story (Support copilot): one email, investigated (Shapes.probe): the email on top, and
+    // under it the source code, the logs and the past tickets. uStory.x: they come in, one per unit (0-3); uStory.y:
+    // the search (0-1: a scan runs down all three, and what matches the email lights up behind it); uStory.z: an
+    // error that comes and goes (0-1: the logs alone, the rest dim, and its lines blink in and out); uStory.w: the
+    // finding (0-1: light runs back up to the email, and the words about the error turn from red to green)
+    float pn = floor(b * 8.0 + 0.5), mine = k >= 3 && k <= 6 ? 1.0 : 0.0;
+    float on = mix(1.0, clamp(uStory.x - pn, 0.0, 1.0), mine);
+    float going = step(0.001, uStory.y), done = step(0.999, uStory.y), sy = mix(0.16, -0.88, uStory.y);
+    float seen = max(done, going * smoothstep(sy - 0.02, sy + 0.02, p.y));
+    float scan = exp(-pow((p.y - sy) * 16.0, 2.0)) * going * (1.0 - done) * mine;
+    float dim = mix(1.0, mine > 0.5 && pn == 1.0 ? 1.0 : 0.2, uStory.z);
+    vec3 PAPER = vec3(0.8, 0.84, 1.0), RED = vec3(1.0, 0.2, 0.16), GREEN = vec3(0.4, 1.0, 0.62);
+    vec3 pc = pn < 0.5 ? c2 : pn < 1.5 ? mix(c1, c2, 0.5) : c1;
+    p.z += (1.0 - on) * 0.3;
+    if (k == 1) { col = mix(mix(c1, c2, 0.3), vec3(1.0), 0.2 + uStory.w * 0.4); br = (0.7 + uStory.w * 0.7) * dim; }
+    else if (k == 2) {
+      float hot = step(0.5, c);
+      col = mix(PAPER, mix(RED, GREEN, uStory.w), hot);
+      br = (0.5 + hot * (0.55 + 0.3 * sin(t * 5.0)) * (1.0 - uStory.w) + hot * uStory.w * 0.9) * dim;
+    } else if (k == 3) { col = mix(vec3(0.5, 0.56, 0.74), pc, 0.4 + scan * 0.6); br = (0.42 + scan * 1.2) * on * dim; }
+    else if (k == 4) { col = mix(PAPER, pc, 0.25); br = (0.34 + scan * 0.9) * on * dim; }
+    else if (k == 5) {                 // what matches: lit once the scan has passed; in the logs, the error comes and goes
+      float line = floor(c * 32.0 + 0.5);
+      float blink = pn == 1.0 ? mix(1.0, step(0.5, hq(line * 0.91 + floor(t * 2.6) * 0.37)), uStory.z) : 1.0;
+      vec3 mc = pn == 1.0 ? RED : mix(pc, vec3(1.0), 0.35);
+      col = mix(mix(PAPER, pc, 0.25), mc, seen);
+      br = (0.34 + seen * (1.0 + 0.25 * sin(t * 4.0 + pn * 2.0)) + scan * 0.9) * on * dim * mix(1.0, blink, seen);
+    } else if (k == 6) {               // a link: light runs down it while the search is on, and back up with the finding
+      float back = step(0.001, uStory.w), aa = mix(a, 1.0 - a, back);
+      float u = fract((t * 0.6 - aa) * 2.0 + pn * 0.37), g = exp(-u * 6.0);
+      col = mix(pc, vec3(1.0), g * 0.6); br = (0.13 + g * (0.5 + going * 0.5 + uStory.w * 0.8)) * on * dim;
+    } else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 63) {               // story (Support copilot): the reply (Shapes.reply), rough notes rewritten in corporate
+    // language. uStory.y: the rewrite (0-1, line by line from the top: each line straightens, then the letterhead and
+    // the signature come in); uStory.w: the engineer's tick (0-1); uStory.z: sent (0-1: it leaves to the right)
+    if (k >= 1 && k <= 5) {
+      float l = floor(c * 16.0 + 0.5);
+      float e = k == 2 ? smoothstep(0.0, 1.0, clamp(uStory.y * 1.6 - l * 0.06, 0.0, 1.0)) : smoothstep(0.62, 1.0, uStory.y);
+      if (k == 2) {
+        float r1 = hq(l * 1.7 + 0.3), r2 = hq(l * 2.9 + 0.7), r3 = hq(l * 4.3 + 0.1), r4 = hq(l * 5.1 + 0.5), x0 = -0.47;
+        float xr = x0 + (p.x - x0) * (0.42 + 0.5 * r4) + (r1 - 0.2) * 0.2;
+        float yr = p.y + (r2 - 0.5) * 0.07 + (p.x - x0) * (r3 - 0.5) * 0.2 + sin(p.x * 46.0 + l * 2.0) * 0.008;
+        p.x = mix(xr, p.x, e); p.y = mix(yr, p.y, e);
+        float fl = e * (1.0 - e) * 4.0;
+        col = mix(mix(vec3(0.66, 0.68, 0.78), vec3(0.88, 0.9, 1.0), e), vec3(1.0), fl * 0.6); br = 0.4 + e * 0.12 + fl * 1.3;
+      } else if (k == 1) { col = mix(vec3(0.5, 0.56, 0.74), mix(c1, c2, a), 0.3 + e * 0.35); br = 0.42 + e * 0.25 + sweep(a, 0.09) * 0.2 * e; }
+      else if (k == 3) { col = mix(c1, c2, clamp(a, 0.0, 1.0)); br = e * 1.05; p.x -= (1.0 - e) * 0.06; }
+      else if (k == 4) { col = mix(c2, vec3(1.0), 0.3); br = 0.95 * step(a, e * 1.05) * step(0.001, e); }
+      else {
+        float w = uStory.w, pop = w * (1.0 + 0.35 * sin(3.14159265 * w));
+        p.xy = vec2(0.36, -0.66) + (p.xy - vec2(0.36, -0.66)) * pop;
+        col = mix(vec3(0.4, 1.0, 0.62), vec3(1.0), 0.2); br = 1.5 * w;
+      }
+      float zz = clamp(uStory.z * 1.4 - hq(a * 3.7 + b * 1.1) * 0.4, 0.0, 1.0);
+      p.x += zz * zz * 2.6; p.y += zz * 0.22; p.z += sin(3.14159265 * zz) * 0.25;
+      br *= 1.0 - smoothstep(0.55, 1.0, zz);
+    } else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 64) {               // story (Support copilot): where the model runs (Shapes.onprem): its server, what it
+    // reads round it, a wall round them all, and a cloud outside. uStory.y: the wall closes (0-1; until it has, data
+    // leaves for the cloud, in red); uStory.z: the way out is crossed (0-1), and the cloud goes dark
+    float wall = uStory.y;
+    vec3 RED = vec3(1.0, 0.2, 0.16), STEEL = vec3(0.55, 0.62, 0.85);
+    if (k == 1) {                      // the wall: drawn round, and then a light runs along it
+      float drawn = smoothstep(a - 0.02, a, wall * 1.03) * step(0.001, wall), g = exp(-fract(a - t * 0.1) * 6.0);
+      col = mix(c2, vec3(1.0), 0.25 + g * 0.5); br = drawn * (0.5 + g * 1.5);
+    } else if (k == 2) {
+      float srv = step(3.5, floor(b * 8.0 + 0.5));
+      col = mix(STEEL, mix(c2, c1, srv), 0.45); br = 0.5 + srv * 0.25;
+    } else if (k == 3) {
+      float on = step(0.35, hq(a * 31.0 + floor(t * 3.0 + a * 7.0) * 0.37));
+      col = mix(mix(c1, vec3(1.0), 0.3), vec3(0.4, 1.0, 0.62), step(0.5, fract(a * 4.0))); br = 0.3 + on * 1.5;
+    } else if (k == 4) {               // an email, some code, a log line: to the model and back, never further
+      float idx = floor(b * 8.0 + 0.5), sx = mod(idx, 2.0) < 0.5 ? -1.0 : 1.0, sv = idx < 1.5 ? 1.0 : -1.0;
+      vec2 A = vec2(sx * 0.42, -0.24 + sv * 0.3), B2 = vec2(sx * 0.23, -0.24 + sv * 0.13);
+      float u = fract(a + t * 0.42), uu = mix(u, 1.0 - u, step(0.5, c));
+      p.xy = mix(A, B2, uu) + (vec2(hq(a * 7.7), hq(a * 5.5 + 0.3)) - 0.5) * 0.024;
+      col = mix(mix(c1, c2, step(0.5, c)), vec3(1.0), 0.4); br = sin(3.14159265 * u) * 1.25;
+    } else if (k == 5) { col = mix(mix(STEEL, RED, (1.0 - wall) * 0.55), vec3(0.4, 0.44, 0.58), uStory.z); br = mix(0.8, 0.22, uStory.z); }
+    else if (k == 6) {
+      float z = uStory.z, pop = z * (1.0 + 0.4 * sin(3.14159265 * z));
+      p.xy = vec2(0.3, 0.38) + (p.xy - vec2(0.3, 0.38)) * pop;
+      col = mix(RED, vec3(1.0), 0.15); br = z * (1.5 + 0.4 * sin(t * 6.0));
+    } else if (k == 7) {               // the way out: dashes that run outwards, until the wall is there
+      float dash = step(0.5, fract(a * 9.0 - t * 0.8 * (1.0 - wall)));
+      col = mix(RED, STEEL, wall); br = dash * mix(0.75, a > 0.5 ? 0.07 : 0.22, wall);
+    } else if (k == 8) {               // what would leave on it: out to the cloud, or only as far as the wall, and back
+      float u = fract(a + t * 0.4), out1 = u, in1 = (1.0 - abs(2.0 * u - 1.0)) * 0.44, uu = mix(out1, in1, wall);
+      vec2 S0 = vec2(0.1, 0.06), S1 = vec2(0.3, 0.38), S2 = vec2(0.4, 0.68);
+      p.xy = (uu < 0.5 ? mix(S0, S1, uu * 2.0) : mix(S1, S2, uu * 2.0 - 1.0)) + (vec2(hq(a * 7.7), hq(a * 5.5 + 0.3)) - 0.5) * 0.02;
+      col = mix(RED, mix(c1, vec3(1.0), 0.4), wall); br = sin(3.14159265 * u) * mix(1.5, 1.0, wall);
+    } else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
   } else if (f >= 15) {               // a pipeline: its steps light up one by one, and light runs along the links
     // b: the step a point belongs to (/ 8). uPipe: how far the case study has got (2.4: step 2
     // lit, step 3 on its way). The newest step is the brightest.

@@ -198,9 +198,10 @@
       tag: "",
       word: ["ON", "PREM"],
       hook: "Support emails, debugged by <b>AI</b>. Nothing leaves.",
-      pitch: "An AI copilot that debugs B2B support emails and helps write the replies.",
+      pitch: "An AI copilot that debugs B2B support emails and drafts the replies, on the company's own server.",
       role: "<b>I built it end to end:</b> React, .NET, the mail sync and the AI.",
       kpis: [
+        ["4", 4, "", "", "engineers, back on revenue-making development"],
         ["On-prem", null, "", "", "no email or code leaves the company"],
         ["10 min", 10, "", " min", "mail sync: new emails in, replies out"]
       ],
@@ -208,7 +209,7 @@
       how: "Every support email debugged, answered and tracked, by an AI that stays inside the company.",
       steps: [
         ["Sync", "Every <b>10</b> minutes, a Python job syncs the mail."],
-        ["Debug", "On-prem AI debugs each email against our data and code."],
+        ["Debug", "On-prem AI debugs each email against the code, the logs and past tickets."],
         ["Answer", "It suggests a fix and a reply in corporate language."],
         ["Track", "Every email gets an owner and a reminder."]
       ],
@@ -219,17 +220,21 @@
       note: "Internal system",
       full: "Support copilot",
       meta: "Sompo, insurance · 2023 – 2026 · Built end to end",
-      about: "B2B customers write to support by email, and each email can mean digging through data and code. The support copilot reads every email, investigates it against database records and source code, suggests the engineer a solution and helps them answer faster, in corporate language. A board like Jira makes sure no email is missed and no two people work on the same one. The model runs on the company's own Ollama server, so no email and no code leaves the company.",
+      about: "B2B customers write to support by email. There were too many emails and too little time to read, understand and debug each one, and most of the effort went into emails that led nowhere: a team of four engineers dealt with them. The support copilot reads every email first. It investigates it against the source code, the logs, past tickets and database records, suggests likely causes, debugging steps and a solution, and drafts the reply in corporate language. A board like Jira makes sure no email is missed and no two people work on the same one. Bringing AI into an insurance company is tricky because of compliance, so the model runs on the company's own Ollama server: no email and no code leaves the company. The four engineers no longer have to deal with these emails, and work on revenue-making development instead.",
       more: [
         ["What I built", [
           "A React app and a .NET backend for the support engineers.",
           "A Python job that runs every 10 minutes: it reads the inbox and outbox tables and checks the mail server for new emails and for replies waiting to be sent.",
-          "The investigation: for each email the AI retrieves the matching database records and the relevant source code (RAG) and suggests likely causes, debugging steps and a solution.",
+          "The investigation: for each email the AI retrieves the source code, the logs, the past tickets and the database records that match (RAG) and suggests likely causes, debugging steps and a solution. Intermittent errors are the most challenging to debug.",
           "Help with the answer: the reply is rewritten in corporate language before it goes out.",
-          "A board like Jira: every email has an owner and a status, reminders make sure none is missed, and everyone sees who is working on what, so no email is handled twice."
+          "A board like Jira: every email has an owner and a status, reminders make sure none is missed, and everyone sees who is working on what, so no email is handled twice.",
+          "Compliance: the model runs on an Ollama server the company hosts itself, so no email and no code leaves the company."
+        ]],
+        ["What changed", [
+          "A team of four engineers used to deal with these emails. They no longer have to, and work on revenue-making development."
         ]]
       ],
-      fullStack: "React, .NET, Python, Ollama (hosted by the company), RAG over database records and source code",
+      fullStack: "React, .NET, Python, Ollama (hosted by the company), RAG over source code, logs, past tickets and database records",
       caseNote: "Internal system: the code is private."
     },
     {
@@ -539,7 +544,7 @@
       edges: [[0, 2], [1, 2], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [7, 1]] },
     logistics: { seed: 304, nodes: [[-0.92, 0.44, 0, 1, 'Evergreen'], [-0.92, 0.02, 0, 1, 'Hapag-Lloyd'], [-0.92, -0.4, 0, 1, 'ShipsGo'], [-0.42, 0.02, 2, 2, 'Adapters'], [0.08, 0.14, 3, 2, 'Shipment model'], [-0.06, -0.46, 2, 3, 'Sync · retries'], [0.66, 0.42, 5, 4, 'Alerts'], [0.74, -0.24, 1, 4, 'AI features']],
       edges: [[0, 3], [1, 3], [2, 3], [5, 3], [3, 4], [4, 6], [4, 7]] },
-    support: { seed: 305, fence: 2, nodes: [[-0.92, 0.12, 0, 1, 'Mail server'], [-0.52, 0.12, 2, 1, 'Python sync'], [-0.06, 0.12, 1, 2, 'Ollama, on-prem'], [-0.32, -0.42, 3, 2, 'Database'], [0.2, -0.42, 3, 2, 'Source code'], [0.42, 0.4, 4, 3, 'Engineer'], [0.92, 0.4, 5, 3, 'Reply'], [0.72, -0.22, 2, 4, 'Board']],
+    support: { seed: 305, fence: 2, nodes: [[-0.92, 0.12, 0, 1, 'Mail server'], [-0.52, 0.12, 2, 1, 'Python sync'], [-0.06, 0.12, 1, 2, 'Ollama, on-prem'], [-0.32, -0.42, 3, 2, 'Logs · tickets'], [0.2, -0.42, 3, 2, 'Source code'], [0.42, 0.4, 4, 3, 'Engineer'], [0.92, 0.4, 5, 3, 'Reply'], [0.72, -0.22, 2, 4, 'Board']],
       edges: [[0, 1], [1, 2], [3, 2], [4, 2], [2, 5], [5, 6], [5, 7]] },
     fleet: { seed: 306, nodes: [[-0.92, 0.3, 4, 1, 'Sales team'], [-0.54, 0.3, 2, 1, 'Web platform'], [-0.08, 0.02, 2, 2, 'Concurrency'], [0.2, 0.4, 2, 2, 'Parallel work'], [0.2, -0.2, 3, 2, 'SQL Server'], [-0.46, -0.42, 2, 3, 'Monitoring'], [0.58, 0.14, 5, 2, 'Excel reports'], [0.5, -0.5, 1, 4, 'AI analysis'], [0.92, -0.18, 5, 4, 'Insights']],
       edges: [[0, 1], [1, 2], [2, 3], [2, 4], [3, 6], [4, 6], [2, 5], [6, 7], [7, 8]] },
