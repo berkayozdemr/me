@@ -2918,6 +2918,187 @@
   G.kgTopic = function (N) { return kgView(N, 'top'); };
   G.kgCite = function (N) { return kgView(N, 'cite'); };
 
+  /* ---------- the Support copilot's explainer (stories/support.js) ---------- */
+
+  // Support copilot: the support inbox, a list of emails that never ends. Built at its final size,
+  // eleven emails in their places (INBOX gives the rows); the shader scrolls them down, and the one
+  // that leaves at the bottom comes back in at the top as a new one. Kinds: 1 an email's edge, 2 its
+  // envelope, 3 its two lines (a: along), 4 its unread dot, 5 its tick (once it is read), all with
+  // b: the row / 16; 6 the inbox's frame (a: round it); 7 dust.
+  var INBOX = { rows: 11, top: 0.78, rh: 0.17, hw: 0.68, hh: 0.064, fy: -0.07, fhw: 0.78, fhh: 0.99 };
+  G.inboxLayout = INBOX;
+  G.inbox = function (N) {
+    var b = new Builder(N, 251), r = b.r, P = [0, 0, 0];
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = r(), o = r() * 0.3, core = true;
+      if (u < 0.86) {
+        var row = (r() * INBOX.rows) | 0, cy = INBOX.top - row * INBOX.rh, v = r();
+        bb = row / 16; o = 0.1 + row * 0.07 + r() * 0.12;
+        if (v < 0.36) { onRoundRect(r, P, 0, cy, INBOX.hw, INBOX.hh, 0.03); x = P[0] + gauss(r) * 0.0016; y = P[1] + gauss(r) * 0.0016; k = 1; }
+        else if (v < 0.5) {
+          // the envelope: a box and its flap
+          var ex = -0.45, w2 = r();
+          if (w2 < 0.6) onRoundRect(r, P, ex, cy, 0.058, 0.038, 0.006);
+          else { var sd = w2 < 0.8 ? -1 : 1; onLine(r, P, ex + sd * 0.058, cy + 0.038, 0, ex, cy - 0.004, 0, 0.0015); }
+          x = P[0]; y = P[1]; k = 2;
+        } else if (v < 0.9) {
+          // who it is from, and what it is about
+          var ln = v < 0.62 ? 0 : 1, len = ln ? 0.5 + ((row * 7) % 5) / 4 * 0.36 : 0.2 + ((row * 3) % 4) / 3 * 0.14, t = r();
+          x = -0.33 + t * len; y = cy + (ln ? -0.024 : 0.024) + gauss(r) * (ln ? 0.0032 : 0.0045); k = 3; a = t;
+        } else if (v < 0.95) { var da = r() * TAU, dr = Math.sqrt(r()) * 0.02; x = -0.6 + Math.cos(da) * dr; y = cy + Math.sin(da) * dr; z = 0.01; k = 4; }
+        else {
+          var tt = r();
+          if (tt < 0.36) { x = 0.585 + tt / 0.36 * 0.024; y = cy + 0.004 - tt / 0.36 * 0.026; } else { var t2 = (tt - 0.36) / 0.64; x = 0.609 + t2 * 0.046; y = cy - 0.022 + t2 * 0.052; }
+          x += gauss(r) * 0.0022; y += gauss(r) * 0.0022; z = 0.01; k = 5;
+        }
+      } else if (u < 0.94) {
+        onRoundRect(r, P, 0, INBOX.fy, INBOX.fhw, INBOX.fhh, 0.06);
+        x = P[0] + gauss(r) * 0.002; y = P[1] + gauss(r) * 0.002; k = 6; a = (Math.atan2(y - INBOX.fy, x) / TAU + 1) % 1; o = r() * 0.2;
+      } else { x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 1.1; z = -0.08 + gauss(r) * 0.04; k = 7; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.78, 1.06];
+    return b.done();
+  };
+
+  // Support copilot: one email, investigated. The email on top, and under it what the copilot reads
+  // it against: the source code, the logs and the past tickets, each a panel (PROBE gives them).
+  // Kinds: 1 the email's edge, 2 what it says (c: 1 for the words about the error), 3 a panel's edge,
+  // 4 what is in it (c: the line / 32), 5 the lines in it that match the email (the same), 6 its link
+  // to the email (a: from 0 at the email to 1 at the panel), all four with b: the panel / 8; 7 dust.
+  var PROBE = { ey: 0.7, ehw: 0.62, ehh: 0.21, px: [-0.585, 0, 0.585], py: -0.36, phw: 0.262, phh: 0.47 };
+  G.probeLayout = PROBE;
+  G.probe = function (N) {
+    var b = new Builder(N, 261), r = b.r, P = [0, 0, 0];
+    var IND = [0, 1, 2, 2, 1, 1, 2, 3, 2, 1, 0, 0], top = PROBE.py + PROBE.phh;
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = 0, o = r() * 0.3, core = true;
+      if (u < 0.09) { onRoundRect(r, P, 0, PROBE.ey, PROBE.ehw, PROBE.ehh, 0.045); x = P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018; k = 1; o = r() * 0.15; }
+      else if (u < 0.22) {
+        // the email: an envelope, who it is from, and three lines; some of the second are about the error
+        var v = r(); k = 2; o = 0.1 + r() * 0.15;
+        if (v < 0.2) { var w2 = r(), ex = -0.47, ey = PROBE.ey + 0.115; if (w2 < 0.6) onRoundRect(r, P, ex, ey, 0.062, 0.042, 0.007); else { var sd = w2 < 0.8 ? -1 : 1; onLine(r, P, ex + sd * 0.062, ey + 0.042, 0, ex, ey - 0.004, 0, 0.0015); } x = P[0]; y = P[1]; }
+        else if (v < 0.32) { x = -0.36 + r() * 0.34; y = PROBE.ey + 0.115 + gauss(r) * 0.005; }
+        else { var ln = (r() * 3) | 0, t = r(); x = -0.52 + t * [1.0, 1.04, 0.62][ln]; y = PROBE.ey + 0.015 - ln * 0.075 + gauss(r) * 0.004; if (ln === 1 && x > -0.12 && x < 0.34) c = 1; }
+      } else if (u < 0.92) {
+        var pn = (r() * 3) | 0, cx = PROBE.px[pn], w = r();
+        bb = pn / 8; o = 0.3 + pn * 0.12 + r() * 0.15;
+        if (w < 0.2) { onRoundRect(r, P, cx, PROBE.py, PROBE.phw, PROBE.phh, 0.03); x = P[0] + gauss(r) * 0.0016; y = P[1] + gauss(r) * 0.0016; k = 3; }
+        else if (w < 0.3) {
+          // its link: a curve from under the email to the panel's top
+          var t3 = r(), s1 = 1 - t3, x0 = cx * 0.62, y0 = PROBE.ey - PROBE.ehh - 0.02, x2 = cx, y2 = top + 0.02, mx = cx, my = y0 - 0.02;
+          x = s1 * s1 * x0 + 2 * s1 * t3 * mx + t3 * t3 * x2 + gauss(r) * 0.003; y = s1 * s1 * y0 + 2 * s1 * t3 * my + t3 * t3 * y2 + gauss(r) * 0.003; k = 6; a = t3;
+        } else if (pn === 0) {
+          // code: twelve indented lines; one block of them is the code that handles the case
+          var cl = (r() * 12) | 0, ind = IND[cl] * 0.042, len = Math.min(0.1 + ((cl * 5) % 4) / 3 * 0.2, 0.43 - ind), tc = r();
+          if (r() < 0.12) { x = cx - 0.225 + gauss(r) * 0.003; } else x = cx - 0.185 + ind + tc * len;
+          y = top - 0.11 - cl * 0.07 + gauss(r) * 0.0035; k = cl >= 5 && cl <= 7 ? 5 : 4; c = cl / 32;
+        } else if (pn === 1) {
+          // logs: fifteen lines, each a time and a message; three of them are the same error
+          var ll = (r() * 15) | 0, tl = r();
+          x = r() < 0.24 ? cx - 0.225 + tl * 0.075 : cx - 0.125 + tl * (0.2 + ((ll * 7) % 5) / 4 * 0.14);
+          y = top - 0.1 - ll * 0.057 + gauss(r) * 0.003; k = ll === 3 || ll === 8 || ll === 12 ? 5 : 4; c = ll / 32;
+        } else {
+          // past tickets: four cards, each an envelope's worth of lines and a tick; one was the same problem
+          var tk = (r() * 4) | 0, ty = top - 0.15 - tk * 0.22, w3 = r(); k = tk === 1 ? 5 : 4; c = tk / 32;
+          if (w3 < 0.45) { onRoundRect(r, P, cx, ty, 0.215, 0.088, 0.02); x = P[0] + gauss(r) * 0.0014; y = P[1] + gauss(r) * 0.0014; }
+          else if (w3 < 0.85) { var tn = r() < 0.5 ? 0 : 1; x = cx - 0.17 + r() * (tn ? 0.2 : 0.26); y = ty + (tn ? -0.028 : 0.026) + gauss(r) * 0.0035; }
+          else { var tq = r(); if (tq < 0.36) { x = cx + 0.125 + tq / 0.36 * 0.02; y = ty - 0.01 - tq / 0.36 * 0.022; } else { var t4 = (tq - 0.36) / 0.64; x = cx + 0.145 + t4 * 0.04; y = ty - 0.032 + t4 * 0.046; } x += gauss(r) * 0.002; y += gauss(r) * 0.002; }
+        }
+      } else { x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 1.05; z = -0.08 + gauss(r) * 0.04; k = 7; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.86, 0.92];
+    return b.done();
+  };
+
+  // Support copilot: the reply, a sheet. Built as the finished letter (a letterhead, a greeting,
+  // three paragraphs, a closing and a signature); the shader starts it as rough notes and
+  // straightens it line by line. Kinds: 1 the sheet's edge, 2 its lines (a: along, c: the line / 16),
+  // 3 the letterhead, 4 the signature (a: along), 5 the engineer's tick, in a ring; 6 dust.
+  var REPLY = { hw: 0.6, hh: 0.86, ly: [0.5, 0.36, 0.27, 0.18, 0.02, -0.07, -0.16, -0.32, -0.41, -0.57], ll: [0.34, 1, 1, 0.62, 1, 1, 0.8, 1, 0.5, 0.3], tick: [0.36, -0.66] };
+  G.replyLayout = REPLY;
+  G.reply = function (N) {
+    var b = new Builder(N, 271), r = b.r, P = [0, 0, 0];
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = r(), c = 0, o = r() * 0.3, core = true;
+      if (u < 0.2) { onRoundRect(r, P, 0, 0, REPLY.hw, REPLY.hh, 0.04); x = P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018; k = 1; a = (Math.atan2(y, x) / TAU + 1) % 1; }
+      else if (u < 0.74) { var ln = (r() * REPLY.ly.length) | 0, t = r(); x = -0.47 + t * 0.94 * REPLY.ll[ln]; y = REPLY.ly[ln] + gauss(r) * 0.0045; k = 2; a = t; c = ln / 16; o = 0.2 + ln * 0.06 + r() * 0.1; }
+      else if (u < 0.82) {
+        // the letterhead: a mark and a name
+        if (r() < 0.5) { var qa = r() * TAU, qr = r() < 0.6 ? 0.045 : Math.sqrt(r()) * 0.03; x = -0.42 + Math.cos(qa) * qr; y = 0.7 + Math.sin(qa) * qr; } else { x = -0.33 + r() * 0.3; y = 0.7 + gauss(r) * 0.006; }
+        k = 3; a = (x + 0.47) / 0.5;
+      } else if (u < 0.87) { var s = r(); x = -0.47 + s * 0.3; y = -0.69 + Math.sin(s * 15) * 0.024 * (1 - s * 0.5) + gauss(r) * 0.003; k = 4; a = s; }
+      else if (u < 0.94) {
+        var tx = REPLY.tick[0], ty = REPLY.tick[1], w = r();
+        if (w < 0.55) { var ra = r() * TAU; x = tx + Math.cos(ra) * 0.1; y = ty + Math.sin(ra) * 0.1; }
+        else { var tq = r(); if (tq < 0.36) { x = tx - 0.05 + tq / 0.36 * 0.035; y = ty + 0.005 - tq / 0.36 * 0.04; } else { var t2 = (tq - 0.36) / 0.64; x = tx - 0.015 + t2 * 0.07; y = ty - 0.035 + t2 * 0.08; } }
+        x += gauss(r) * 0.0025; y += gauss(r) * 0.0025; z = 0.02; k = 5; core = false;
+      } else { x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 1.0; z = -0.08 + gauss(r) * 0.04; k = 6; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.8, 0.9];
+    return b.done();
+  };
+
+  // Support copilot: where the model runs. Its server in the middle, what it reads round it (the
+  // emails, the code, the logs, the tickets), a wall round them all (the company), and a cloud
+  // outside with a way out to it (ONPREM gives them). Kinds: 1 the wall (a: round it), 2 the
+  // server's rack and the four sources (b: which / 8, the server 4), 3 the server's lights (a:
+  // which), 4 what runs between a source and the server (a: its phase, b: the source / 8, c: 1 on
+  // its way back; the shader moves it), 5 the cloud, 6 the cross on the way out, 7 the way out
+  // (a: along it), 8 what leaves on it (a: its phase; the shader moves it), 9 dust.
+  var ONPREM = { wy: -0.24, whw: 0.84, whh: 0.62, sy: -0.24, src: [[-0.56, 0.1], [0.56, 0.1], [-0.56, -0.58], [0.56, -0.58]], cloud: [0.4, 0.78], out: [[0.1, 0.06], [0.3, 0.38], [0.4, 0.68]] };
+  G.onpremLayout = ONPREM;
+  G.onprem = function (N) {
+    var b = new Builder(N, 281), r = b.r, P = [0, 0, 0], O = ONPREM;
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = r(), bb = 0, c = r(), o = r() * 0.3, core = true;
+      if (u < 0.2) {
+        var in2 = r() < 0.3 ? 0.035 : 0;
+        onRoundRect(r, P, 0, O.wy, O.whw - in2, O.whh - in2, 0.09 - in2 * 0.6);
+        x = P[0] + gauss(r) * 0.002; y = P[1] + gauss(r) * 0.002; k = 1;
+        // (round it from where the way out crosses it, so that it closes there last)
+        a = ((Math.atan2(y - O.wy, x) - Math.atan2(O.out[1][1] - O.wy, O.out[1][0])) / TAU + 2) % 1; o = 0.5 + r() * 0.2;
+      } else if (u < 0.46) {
+        // the server: a rack of four units, each with a row of vents
+        var v = r(); k = 2; bb = 4 / 8; o = 0.2 + r() * 0.2;
+        if (v < 0.4) onRoundRect(r, P, 0, O.sy, 0.2, 0.3, 0.025);
+        else if (v < 0.7) { var un = (r() * 4) | 0; onRoundRect(r, P, 0, O.sy + 0.2 - un * 0.133, 0.165, 0.05, 0.012); }
+        else { var un2 = (r() * 4) | 0; P[0] = -0.02 + r() * 0.15; P[1] = O.sy + 0.2 - un2 * 0.133 + (r() < 0.5 ? 0.014 : -0.014); }
+        x = P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018;
+      } else if (u < 0.5) {
+        var un3 = (r() * 4) | 0, ld = r() < 0.5 ? 0 : 1, la = r() * TAU, lr = Math.sqrt(r()) * 0.012;
+        x = -0.125 + ld * 0.045 + Math.cos(la) * lr; y = O.sy + 0.2 - un3 * 0.133 + Math.sin(la) * lr; z = 0.01; k = 3; a = (un3 * 2 + ld) / 8 + 0.02;
+      } else if (u < 0.68) {
+        // a source: a small card with lines on it
+        var s = (r() * 4) | 0, S = O.src[s]; k = 2; bb = s / 8; o = 0.1 + s * 0.05 + r() * 0.15;
+        if (r() < 0.6) onRoundRect(r, P, S[0], S[1], 0.13, 0.1, 0.025);
+        else { var sl = (r() * 3) | 0; P[0] = S[0] - 0.085 + r() * [0.17, 0.11, 0.15][sl]; P[1] = S[1] + 0.045 - sl * 0.045; }
+        x = P[0] + gauss(r) * 0.0018; y = P[1] + gauss(r) * 0.0018;
+      } else if (u < 0.8) { k = 4; bb = ((r() * 4) | 0) / 8; c = r() < 0.5 ? 0 : 1; x = 0; y = O.sy; z = 0.02; core = false; o = 0.6 + r() * 0.2; }
+      else if (u < 0.87) {
+        // the cloud: three bumps on a flat base
+        var cx = O.cloud[0], cy = O.cloud[1], w = r();
+        if (w < 0.25) { x = cx - 0.2 + r() * 0.4; y = cy - 0.07; }
+        else if (w < 0.5) { var q1 = Math.PI * (0.5 + r()); x = cx - 0.2 + Math.cos(q1) * 0.07; y = cy + Math.sin(q1) * 0.07; }
+        else if (w < 0.8) { var q2 = Math.PI * r() * 1.0; x = cx - 0.02 + Math.cos(q2) * 0.13; y = cy + 0.03 + Math.sin(q2) * 0.11; }
+        else { var q3 = Math.PI * (r() - 0.5); x = cx + 0.2 + Math.cos(q3) * 0.07; y = cy + Math.sin(q3) * 0.07; }
+        x += gauss(r) * 0.002; y += gauss(r) * 0.002; k = 5; core = false; o = 0.05 + r() * 0.1;
+      } else if (u < 0.9) {
+        var cr = r() < 0.5 ? 1 : -1, ct = (r() * 2 - 1) * 0.06;
+        x = O.out[1][0] + ct + gauss(r) * 0.003; y = O.out[1][1] + cr * ct + gauss(r) * 0.003; z = 0.03; k = 6; core = false; o = 0.9;
+      } else if (u < 0.94) {
+        var t = r(), A = t < 0.5 ? O.out[0] : O.out[1], B = t < 0.5 ? O.out[1] : O.out[2], tt = t < 0.5 ? t * 2 : t * 2 - 1;
+        x = A[0] + (B[0] - A[0]) * tt + gauss(r) * 0.002; y = A[1] + (B[1] - A[1]) * tt + gauss(r) * 0.002; k = 7; a = t; core = false; o = 0.3 + t * 0.3;
+      } else if (u < 0.97) { k = 8; x = O.out[0][0]; y = O.out[0][1]; z = 0.02; core = false; o = 0.7; }
+      else { x = (r() * 2 - 1) * 0.95; y = (r() * 2 - 1) * 1.0; z = -0.08 + gauss(r) * 0.04; k = 9; core = false; }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = [0.86, 0.9];
+    return b.done();
+  };
+
   // The end card: the BÖ monogram inside a ring. Kinds: 0/1 text, 3 ring, 4 sparkles.
   G.mark = function (N, font) {
     var b = new Builder(N, 101), r = b.r, nText = Math.round(N * 0.6);
