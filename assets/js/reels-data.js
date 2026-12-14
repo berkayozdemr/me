@@ -459,25 +459,44 @@
       word: ["STEP ?"],
       hook: "Which LEGO step is this? <b>One photo</b> tells.",
       pitch: "Recognising from a photo which LEGO instruction step a build is on.",
-      role: "<b>University project.</b> I'm developing the recognition approach.",
-      kpis: [],
-      stack: ["Python", "OpenCV", "Vision models", "PyTorch (evaluating)"],
+      role: "<b>Team of three.</b> My part: the data, from preprocessing to the baseline evaluation.",
+      kpis: [
+        ["63%", 63, "", "%", "of 310 test photos land on the exact step"],
+        ["98%", 98, "", "%", "land within one step"],
+        ["310", 310, "", "", "labeled photos, 31 for each of the first 10 steps"]
+      ],
+      stack: ["Python", "OpenCV", "PyTorch", "DINOv3", "FastAPI", "pgvector", "Docker"],
       how: "Which instruction step a LEGO build is on, from one photo.",
       steps: [
-        ["Extract", "Step images come out of the instructions, cleaned with OpenCV."],
-        ["Match", "Pretrained vision models compare the photo with each step."],
-        ["Suggest", "It names the current step and the next pieces."],
-        ["Measure", "To be tested on labeled photos, in varied light and angles."]
+        ["Clean", "OpenCV cuts the model out of the photo, onto white."],
+        ["Embed", "DINOv3, pretrained, turns it into <b>3,840</b> numbers."],
+        ["Search", "pgvector finds the <b>5</b> closest labeled photos."],
+        ["Rerank", "Patch by patch, the best match names the step."]
       ],
-      figs: [],
+      figs: [
+        ["119 / 124", "exact on steps 1 to 4"],
+        ["26 / 93", "exact on steps 8 to 10, which differ by one small piece"]
+      ],
       links: [],
       note: "In progress",
       full: "BrickTrack: LEGO Assembly Progress Recognition",
-      meta: "University project, Hochschule Hof · 2026 – ongoing",
-      about: "Developing an approach to identify LEGO assembly progress from photos, determine the current instruction step, and suggest the next pieces.",
-      more: [],
-      fullStack: "Python, OpenCV, and pretrained vision models (evaluating PyTorch) for image segmentation, feature extraction, and comparison against instruction steps.",
-      caseNote: ""
+      meta: "University project, Hochschule Hof · 2026 – ongoing · Team of three",
+      about: "BrickTrack tells from one photo which instruction step a LEGO build is on, and shows that step's picture from the instructions. It is a university project at Hochschule Hof by a team of three, on one set of 198 pieces and its first 10 steps. A photo is cut down to the model with OpenCV, a pretrained DINOv3 model turns it into 3,840 numbers, pgvector finds the closest labeled photos, and a patch-by-patch comparison names the step. In a first baseline on 310 labeled photos (13 December 2026), 63% land on the exact step and 98% within one step; the last steps, which differ by one small piece, are the ones it mixes up. My part is the data: the preprocessing algorithm, the dataset's manifest, the instruction reference images and the baseline evaluation.",
+      more: [
+        ["My part", [
+          "The preprocessing algorithm: a colour seed finds the model, GrabCut adds its pale pieces, and the photo comes out cropped, on white, at 512 × 512.",
+          "The dataset's manifest and the 10 instruction reference images.",
+          "The baseline evaluation: leave-one-out over all 310 labeled photos, with the method the service runs.",
+          "In progress, not merged yet: a capture plan for photos in other light and on other backgrounds, synthetic renders from Blender, and a phone app with Expo."
+        ]],
+        ["What the first baseline says", [
+          "195 of the 310 photos land on the exact step, and 304 within one step.",
+          "Steps 1 to 4: 119 of 124 exact. Steps 8 to 10: 26 of 93, because they add only small pieces.",
+          "Every photo so far was taken on one desk in room light, so other light and other backgrounds are not tested yet."
+        ]]
+      ],
+      fullStack: "Python, OpenCV, PyTorch, DINOv3 (ViT-B/16), FastAPI, PostgreSQL with pgvector, Docker, nginx. In progress: Blender for synthetic renders, Expo for a phone app.",
+      caseNote: "The numbers are a first baseline from 13 December 2026, not a benchmark: 310 photos of one set's first 10 steps, all from one desk in room light. The code is on the university's GitLab."
     },
     {
       id: "kg",
@@ -551,8 +570,8 @@
       edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]] },
     turkic: { seed: 310, nodes: [[-0.92, 0.0, 2, 1, 'main'], [-0.4, 0.56, 0, 1, 'Oghur'], [-0.4, 0.28, 0, 1, 'Oghuz'], [-0.4, 0.0, 0, 1, 'Kipchak'], [-0.4, -0.28, 0, 1, 'Karluk'], [-0.4, -0.56, 0, 1, 'Siberian'], [0.16, -0.16, 2, 2, 'Merge'], [0.6, 0.2, 5, 3, 'Turkic States'], [0.92, -0.42, 3, 4, 'Historical-Date']],
       edges: [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [3, 6], [4, 6], [2, 7], [6, 7], [7, 8]], bend: [0.06, 0.06, 0.04, 0.06, 0.06] },
-    bricktrack: { seed: 311, nodes: [[-0.92, 0.36, 0, 1, 'Instructions'], [-0.5, 0.36, 2, 1, 'OpenCV'], [-0.08, 0.36, 3, 1, 'Step images'], [-0.92, -0.3, 0, 2, 'Build photo'], [-0.08, -0.22, 1, 2, 'Vision model'], [0.42, 0.04, 5, 3, 'Current step'], [0.9, 0.04, 5, 3, 'Next pieces'], [0.42, -0.5, 3, 4, 'Labeled photos']],
-      edges: [[0, 1], [1, 2], [2, 4], [3, 4], [4, 5], [5, 6], [7, 4]] },
+    bricktrack: { seed: 311, nodes: [[-0.92, 0.3, 0, 1, 'Build photo'], [-0.5, 0.3, 2, 1, 'OpenCV'], [-0.08, 0.3, 1, 2, 'DINOv3'], [-0.08, -0.38, 0, 3, 'Labeled photos'], [0.34, 0.0, 3, 3, 'pgvector'], [0.62, -0.42, 2, 4, 'Patch rerank'], [0.9, 0.1, 5, 4, 'Current step']],
+      edges: [[0, 1], [1, 2], [2, 4], [3, 4], [4, 5], [5, 6]] },
     kg: { seed: 312, nodes: [[-0.92, 0.0, 0, 1, 'arXiv papers'], [-0.54, 0.0, 2, 1, 'Ingestion'], [-0.12, 0.34, 3, 1, 'Neo4j graphs'], [-0.12, -0.34, 3, 2, 'Vector search'], [0.34, 0.0, 1, 3, 'RAG layer'], [0.88, 0.0, 5, 3, 'Answers'], [0.6, -0.46, 2, 4, 'Relevance, latency']],
       edges: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [4, 6]] }
   };

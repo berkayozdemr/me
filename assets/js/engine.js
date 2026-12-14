@@ -524,6 +524,90 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
     else if (k == 1) { col = mix(vec3(0.55, 0.62, 0.85), mix(c1, c2, s / 3.0), 0.45 * on); br = 0.3 + on * 0.35; }
     else if (k == 4) { col = mix(c1, c2, a) * 0.7; br = 0.3; }
     else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f >= 90 && f <= 92) {    // story (BrickTrack): its build (Shapes.btBuild), manual (btManual) and test photos (btPhotos)
+    // (a piece's step and colour are in c: step * 8 + colour)
+    float code = floor(c * 255.0 + 0.5), st = floor(code / 8.0), ci = code - st * 8.0;
+    vec3 PAPER = vec3(0.5, 0.56, 0.74);
+    vec3 bc = ci < 0.5 ? mix(c1, c2, 0.5) : ci < 1.5 ? vec3(0.42, 0.85, 0.05) : ci < 2.5 ? vec3(0.78, 0.62, 0.38) : ci < 3.5 ? c1 : vec3(0.05, 0.5, 1.0);
+    if (k == 5) { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+    else if (f == 90) {
+      // the build, in 3D, on a desk. uStory.x: how many steps are built (the next step's pieces come down as it grows:
+      // 6.5 is step 7 on its way); uStory.y: the next step's pieces wait over their places as a ghost (0-1);
+      // uStory.z: the photo is read (0-1: a band of light crosses the build); uStory.w, 0-1: what else is in the
+      // photo, the desk's grain and loose pieces (1: all there, 0: cut down to the build); 2-3: the last two steps'
+      // small pieces come and go (builds that differ by them alone); 4: low light, 5: harsh light, 6: another
+      // background, 7 and up: as it was
+      float w = uStory.w, clut = clamp(w, 0.0, 1.0) * clamp(2.0 - w, 0.0, 1.0), wd = clamp(w - 2.0, 0.0, 1.0) * clamp(4.0 - w, 0.0, 1.0);
+      float wl = max(0.0, 1.0 - abs(w - 4.0)), wh = max(0.0, 1.0 - abs(w - 5.0)), wa = max(0.0, 1.0 - abs(w - 6.0));
+      if (k == 4) { col = mix(vec3(0.62, 0.4, 0.22), vec3(0.1, 0.4, 0.95), wa); br = 0.34 * max(clut, wa * 1.5) * (0.55 + 0.45 * sin(a * 37.0 + b * 90.0)); }
+      else if (k == 6) { col = mix(bc, vec3(1.0), 0.1); br = 0.62 * clut; }
+      else {
+        float n = floor(uStory.x + 0.001), fr = uStory.x - n;
+        float on = step(st + 0.5, n), next = (1.0 - on) * step(st - 0.5, n);
+        float e = smoothstep(0.0, 0.62, fr), land = next * step(0.62, fr) * exp(-(fr - 0.62) * 9.0);
+        float gh = next * (1.0 - e), vis = on + next * mix(uStory.y, 1.0, e);
+        // (b: the step whose pieces hide this point, once they are down)
+        float cov = floor(b * 16.0 + 0.5);
+        if (cov > 0.5) vis *= 1.0 - step(cov + 0.5, n);
+        p.y += next * (1.0 - e) * (0.2 + 0.01 * sin(t * 3.0));
+        float blink = wd * step(7.5, st) * (0.5 + 0.5 * sin(t * 4.2));
+        gh = max(gh, blink);
+        float sx = mix(-0.85, 0.85, uStory.z), scan = exp(-pow((p.x - sx) * 8.0, 2.0)) * step(0.001, uStory.z) * (1.0 - step(0.999, uStory.z));
+        float dash = step(fract(a * 6.0 + t * 0.4), 0.55);
+        vec3 lit = mix(bc, vec3(1.0), 0.1);
+        if (k == 1) { col = mix(lit, vec3(1.0), 0.2); br = mix(1.0, 0.9 * dash, gh); }
+        else if (k == 2) { col = bc; br = (0.14 + 0.5 * a) * (1.0 - gh); }
+        else { col = mix(lit, vec3(1.0), 0.18); br = 0.78 * (1.0 - gh * 0.6); }
+        col = mix(col, vec3(1.0), min(1.0, gh * 0.7 + scan * 0.8 + land * 0.6));
+        br = br * vis * (1.0 + land * 1.6) + scan * 2.4 * vis;
+        br *= mix(1.0, st > 7.5 ? 1.3 : 0.38, wd) * (1.0 - blink * 0.8);
+      }
+      col = mix(col, vec3(0.3, 0.36, 0.6), wl * 0.65); br *= 1.0 - wl * 0.8;
+      col = mix(col, vec3(1.0, 0.98, 0.92), wh * 0.8); br *= 1.0 + wh * (k == 2 ? 2.2 : 0.5);
+    } else if (f == 91) {
+      // the manual: ten panels, a step each (b: the panel), with the pieces the step adds in a box. uStory.x, from
+      // 20 to 30: how many panels are in (below 20, the build's steps: all ten are); uStory.y: the steps the
+      // closest photos are of stand out, 5 to 7 (0-1; the rest dim); uStory.z, from 1: the panel the photo is
+      // being compared with (6.5: the sixth); uStory.w, from 7 to 8: the match, step 6, locks (up to 7 is the build's)
+      float pn = floor(b * 16.0 + 0.5), near5 = abs(pn - 5.0) < 1.5 ? 1.0 : 0.0, me = pn == 5.0 ? 1.0 : 0.0;
+      float lk = clamp(uStory.w - 7.0, 0.0, 1.0);
+      vec2 ctr = vec2(mod(pn, 2.0) < 0.5 ? -0.44 : 0.44, 0.72 - floor(pn / 2.0) * 0.36);
+      float shown = uStory.x < 19.5 ? 1.0 : clamp(uStory.x - 20.0 - pn, 0.0, 1.0), pop = shown * (1.0 + 0.25 * sin(3.14159265 * shown));
+      p.xy = ctr + (p.xy - ctr) * mix(0.8, 1.0, pop);
+      float cur = step(1.001, uStory.z) * (1.0 - smoothstep(0.42, 0.58, abs(uStory.z - 1.5 - pn)));
+      float isNew = st == pn ? 1.0 : 0.0;
+      vec3 ink = mix(bc, vec3(1.0), 0.12);
+      if (k == 1) { col = mix(PAPER, mix(c1, c2, 0.5), 0.3); br = 0.55; }
+      else if (k == 2) { col = ink; br = 0.5 + isNew * 0.55; }
+      else if (k == 3) { col = bc; br = (0.07 + 0.22 * a) * (0.7 + isNew * 0.6); }
+      else if (k == 6) { col = PAPER; br = 0.34; }
+      else { col = ink; br = 0.9; }
+      col = mix(col, vec3(1.0), cur * 0.5); br *= 1.0 + cur * (k == 1 ? 3.0 : 0.8);
+      float sel = mix(1.0, near5 > 0.5 ? 1.0 : 0.2, uStory.y);
+      sel = mix(sel, me > 0.5 ? 1.0 : 0.16, lk);
+      if (k == 1) {
+        col = mix(col, vec3(1.0), uStory.y * near5 * 0.45); br *= 1.0 + uStory.y * near5 * 1.3;
+        col = mix(col, mix(c2, vec3(1.0), 0.3), lk * me); br *= 1.0 + lk * me * (1.5 + 0.6 * sin(t * 5.0));
+      }
+      br *= sel * shown;
+    } else {
+      // the 310 labeled test photos, a tile each: a: across, b: the row (the step), c: what the baseline made of it
+      // (0 the exact step, 1/4 one step off, 2/4 further). uStory.x, from 40: how many tiles of a row are in
+      // (40-77, the lower rows a little later; below 40, the build's steps: all are); uStory.y: the results show,
+      // from the left (0-1); uStory.z: within one step (0-1: the exact ones and those one off light up
+      // together); uStory.w: steps 8 to 10 alone (0-1: the other rows dim)
+      float cl = floor(a * 31.0), row = floor(b * 16.0 + 0.5), res = floor(c * 4.0 + 0.5);
+      float on = uStory.x < 39.5 ? 1.0 : clamp(uStory.x - 40.0 - cl - row * 0.6, 0.0, 1.0), pop = on * (1.0 + 0.4 * sin(3.14159265 * on));
+      vec2 ctr = vec2(-0.76 + cl * 0.0545, 0.72 - row * 0.16);
+      p.xy = ctr + (p.xy - ctr) * mix(0.3, 1.0, pop);
+      float rv = clamp((uStory.y * 1.25 - a) * 8.0, 0.0, 1.0), flare = rv * (1.0 - rv) * 4.0;
+      vec3 rc = res < 0.5 ? vec3(0.05, 0.7, 0.34) : res < 1.5 ? vec3(1.0, 0.47, 0.02) : vec3(0.95, 0.06, 0.07);
+      float in1 = uStory.z * (res < 1.5 ? 1.0 : 0.0), late = mix(1.0, row > 6.5 ? 1.0 : 0.14, clamp(uStory.w, 0.0, 1.0));
+      col = mix(PAPER, rc, rv);
+      col = mix(col, vec3(1.0), flare * 0.5 + in1 * 0.22 * (0.5 + 0.5 * sin(t * 4.0 - a * 9.0)));
+      br = ((k == 1 ? 0.5 : 0.16) + rv * (k == 1 ? 0.45 : 0.62)) * on * late * (1.0 + flare * 1.2 + in1 * 0.45);
+      if (res > 1.5) br *= 1.0 + rv * 0.5;
+    }
   } else if (f >= 15) {               // a pipeline: its steps light up one by one, and light runs along the links
     // b: the step a point belongs to (/ 8). uPipe: how far the case study has got (2.4: step 2
     // lit, step 3 on its way). The newest step is the brightest.
