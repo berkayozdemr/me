@@ -371,40 +371,45 @@
       tag: "",
       word: ["EYE", "CONTACT"],
       hook: "Look at your screen. They see you <b>look at them</b>.",
-      pitch: "Eye-contact correction for your webcam, running on your own processor.",
-      role: "<b>My open-source project.</b> Written in Rust, on ONNX models.",
+      pitch: "Eye-contact correction for your webcam, on your own processor. Built to learn Rust and real-time AI.",
+      role: "<b>My open-source project.</b> I built it to learn Rust and how to run AI in real time.",
       kpis: [
-        ["Rust", null, "", "", "with ONNX vision models"],
-        ["2", 2, "", "", "platforms, seen working in Teams"]
+        ["8.1 ms", null, "", "", "a frame on one CPU thread, on an Apple M5 Pro"],
+        ["478", 478, "", "", "face points found in every picture"],
+        ["123", 123, "", "", "automated tests"]
       ],
-      stack: ["Rust", "ONNX Runtime", "MediaPipe", "macOS camera API", "Windows camera API"],
+      stack: ["Rust", "ONNX Runtime", "MediaPipe", "PyTorch", "Blender"],
       how: "Eye contact on video calls, worked out on your own processor.",
       steps: [
-        ["Find", "Each frame: the face, the eyes and where they look."],
-        ["Shift", "A small model shifts each eye's pixels."],
-        ["Appear", "It shows up as a camera in meeting apps."],
-        ["Local", "No networking code: no telemetry, no account."]
+        ["Find", "<b>478</b> points on your face, in every picture."],
+        ["Read", "Where your eyes look, and how far to turn them."],
+        ["Turn", "A small model moves the pixels of each eye."],
+        ["Stop", "<b>6</b> checks decide when to leave the eyes alone."]
       ],
       figs: [
+        ["0", "bytes leave your machine: no networking code"],
         ["2", "platforms: macOS and Windows 11"]
       ],
       links: [
         ["Code", "https://github.com/berkayozdemr/icontact"]
       ],
-      note: "Early stage",
+      note: "Learning project",
       full: "Icontact",
-      meta: "Open source · November 2026",
-      about: "Open-source eye-contact correction for your webcam, on macOS and Windows. You look at your screen; the people you talk to see you looking at them. It runs on the processor alone, keeps everything on your machine, and is set up with one command.",
+      meta: "Open source · November 2026 · Built to learn Rust and real-time AI",
+      about: "Icontact is eye-contact correction for your webcam, on macOS and Windows 11. On a video call you look at the other person's face in the middle of your screen, and the camera sits above it, so to them you look away. Icontact turns your eyes back to the camera, live: it finds 478 points on your face in every picture, reads where your eyes look, and a small model moves the pixels of each eye. The eye stays your own, and the rest of the picture passes through untouched. When a correction would look wrong (a glance away, a blink, a turned head) it leaves the eyes alone. It runs on the processor alone and has no networking code. I built it in November 2026 to learn Rust and how to run AI in real time. Only I have run it so far, on one MacBook and one Windows 11 PC, and my friends like it. Nothing more is planned: it was built to learn, and the code is open.",
       more: [
-        ["How it works", [
-          "Each camera frame goes through four steps: find the face, find the eyes and where they look, ask a small model how to shift the pixels of each eye, and lay the corrected eyes back into the frame. The rest of the picture passes through untouched.",
-          "Shows up as a camera in meeting apps: through OBS's virtual camera on macOS, and with its own camera on Windows 11. Seen working in Microsoft Teams on both.",
-          "No networking code at all: no telemetry, no update check, no account.",
-          "A CLI with measuring tools to time the camera and each pipeline stage."
+        ["What I built", [
+          "A pipeline that runs on every camera picture, 30 times a second: a face tracker (Google's MediaPipe models, converted to ONNX) finds 478 points, the gaze is read from where each iris sits in its eye, a small model says where each pixel of a 96 × 64 eye patch comes from, and the two patches are laid back into the picture.",
+          "A gate of six checks that decides, every frame, how strongly to correct: how far the eyes would have to turn, how far sideways, the head's angle, whether the eye is open, how sure the tracker is, and your own slider. It fades over 150 ms and never snaps.",
+          "My own training data, because every public set of real eye pictures I checked (8 of them) is for research only: 18,006 rendered scenes with 8 gaze directions for every eye, lit by 40 photographed rooms. The model trained on them has 629,811 weights and is 2.5 MB.",
+          "Real time on the processor alone: 8.1 ms a frame on one thread of an Apple M5 Pro at 1280 × 720, against a hard limit of 28 ms. The eye model it ships now cut its own part of that from 3.3 ms to 1.1 ms. On a slower machine, a ladder of four levels does less work instead of switching the correction off and on.",
+          "A camera that meeting apps can pick: through OBS's virtual camera on macOS, and a camera of its own on Windows 11. Seen working in Microsoft Teams on both.",
+          "No networking code at all: no telemetry, no update check, no account. All three models are built into the app, so it is one file.",
+          "10,600 lines of Rust in 7 crates, with 123 automated tests, run on macOS and Windows in GitHub Actions."
         ]]
       ],
-      fullStack: "Rust, ONNX Runtime, Google MediaPipe face models, macOS and Windows camera APIs, GitHub Actions",
-      caseNote: "Early stage: tested by one person on one Mac and one Windows 11 PC so far."
+      fullStack: "Rust, ONNX Runtime, Google MediaPipe face models, egui, nokhwa, CoreMediaIO (through OBS), Media Foundation, PyTorch, Blender, GitHub Actions",
+      caseNote: "A learning project: only I have run it, on one MacBook and one Windows 11 PC. Zoom, FaceTime, browsers, glasses, dim rooms and slow machines are not tried yet. 8.1 ms was measured with the eye model before the one it ships now."
     },
     {
       id: "turkic",
