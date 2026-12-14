@@ -155,38 +155,45 @@
       c2: "#3b82f6",
       ctx: "Logistics AI · Stealth startup, Hamburg · 2026",
       tag: "",
-      word: ["3 IN 1"],
-      hook: "<b>3</b> carriers. <b>1</b> shipment model.",
-      pitch: "One shipment model for several carriers, so logistics teams see delays early.",
-      role: "<b>Founding engineer.</b> Pipelines, carrier adapters, dashboards and alerts.",
+      word: ["9 IN 1"],
+      hook: "<b>9</b> sources. <b>1</b> clock.",
+      pitch: "Container tracking from nine carrier sources, on departure and arrival times the team can trust.",
+      role: "<b>Founding engineer.</b> Carrier scrapers, ports and time zones, and the record of every sailing.",
       kpis: [
-        ["3", 3, "", "", "carrier and tracking APIs unified"],
-        ["Full stack", null, "", "", "pipelines, dashboards, alerts"]
+        ["9", 9, "", "", "sources in one shipment model: 7 ocean carriers, 2 tracking services"],
+        ["14,996", 14996, "", "", "port codes in one table, with their time zones"],
+        ["177", 177, "", "", "real shipments checked against a carrier's own website"]
       ],
-      stack: ["TypeScript", "Node.js", "React", "PostgreSQL", "Redis", "Docker", "LLM integration"],
-      how: "Shipments from several carriers in one view, so delays show early.",
+      stack: ["TypeScript", "Node.js", "Fastify", "BullMQ", "Redis", "TimescaleDB", "Docker"],
+      how: "Nine sources in, one shipment model out, and every time on one clock.",
       steps: [
-        ["Ingest", "<b>3</b> carrier and tracking APIs flow in."],
-        ["Adapt", "Carrier adapters turn them into one shipment model."],
-        ["Sync", "Scheduled syncs and retries, even when a carrier is down."],
-        ["Alert", "Delays raise alerts. Clean data feeds the AI."]
+        ["Sources", "<b>9</b> of them: carrier APIs, carrier websites, tracking services."],
+        ["Scrape", "A scraper for each, on a schedule, with a fallback."],
+        ["Normalise", "One model: one code per port, every time in UTC."],
+        ["Keep", "Each finished sailing is a clean row for the ETA AI."]
       ],
-      figs: [],
+      figs: [
+        ["1,000+", "automated tests"],
+        ["334", "time zones in the port table"]
+      ],
       links: [],
       note: "Under NDA",
       full: "AI logistics intelligence platform",
       meta: "Stealth startup, Hamburg · 2026 · Founding engineer",
-      about: "An AI-powered platform that consolidates shipment and container-tracking data from several carriers into one operational and analytical system, so logistics teams see delays and anomalies early.",
+      about: "A container-tracking platform for a logistics startup. A customer registers a container or bill-of-lading number, and the service asks the ocean carrier on a schedule and keeps every answer in one shipment model. It reads nine sources, seven ocean carriers and two tracking services (among them Evergreen, Hapag-Lloyd and ShipsGo), and each has its own interface: APIs, websites that have to be scraped, and two behind a bot check. Before, the team was planning on departure times (ATDs) that were wrong, and nobody knew: some carriers print the port's own clock with no time zone on it, and it was saved as if it were UTC. I rebuilt how times and ports are read: a port's time is converted with the port's own time zone, a port gets one code whichever carrier reports it, and every date records where it came from. Each finished sailing is kept as one clean row, the training data for the ETA model that comes next. It is in production.",
       more: [
         ["What I built", [
-          "Data-ingestion pipelines that pull shipment data from Evergreen, Hapag-Lloyd and ShipsGo and convert inconsistent provider responses into one standardized shipment model.",
-          "Carrier adapters that isolate provider-specific logic, so new shipping lines and tracking providers are simpler to add.",
-          "The structured data foundation for the AI features: normalized milestones, container movements, estimated arrivals, delays and status changes.",
-          "Scheduled synchronization, background processing, retries and data reconciliation for when third-party services are inconsistent or down.",
-          "Operational dashboards and notification workflows for delayed shipments, tracking anomalies and exceptions."
+          "The engines for three of the ocean carriers, each a different kind of source: a carrier's data API, a JSON feed behind a bot check, and a website that has to be scraped.",
+          "The way in for the carriers behind a bot check: one proxy session per shipment, the check passed in that same session, then a last-resort service, tried in that order.",
+          "A generated table of 14,996 port codes and 334 time zones, built from the World Port Index, UN/LOCODE and Wikidata, with time-zone rules from tzdata 2026c (newer than the ones Node.js ships with).",
+          "Port-local times: where a carrier prints the port's own clock with no time zone, the time is converted with the port's zone. A departure from Mundra at 23:10 is 17:40 UTC, not 23:10 UTC.",
+          "One code per port: a code that is not the port (one carrier sends DEHBG for Hamburg, which is Herzberg in the UN's list) is replaced by the port's own (DEHAM).",
+          "The record of every sailing: one row per finished sailing with the vessel, its two ports, the real departure and arrival, and where each date came from (the vessel's own event, or a stand-in such as the container being loaded).",
+          "Arrivals that are arrivals: a stop at a transshipment port no longer closes a shipment. In one real case a container had been marked as arrived 54 days before it reached its port.",
+          "Checks against the real world: 177 real shipments compared with a carrier's own tracking website. Six rules turned out wrong for real data and were fixed; the comparison found no bug in the code."
         ]]
       ],
-      fullStack: "TypeScript, Node.js, React, REST APIs, AI/LLM Integration, PostgreSQL, Docker, Redis",
+      fullStack: "TypeScript, Node.js, Fastify, BullMQ, Redis, TimescaleDB (PostgreSQL), Drizzle, Zod, Vitest, Playwright, Docker, GitLab CI",
       caseNote: "Under NDA: no code or company name can be shared."
     },
     {
@@ -561,7 +568,7 @@
       edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]] },
     hotelops: { seed: 303, nodes: [[-0.92, 0.34, 0, 1, 'Oracle OPERA'], [-0.92, -0.22, 0, 1, 'Devices'], [-0.5, 0.06, 2, 1, 'Adapters'], [-0.06, 0.06, 2, 2, 'Rules engine'], [0.4, 0.38, 5, 2, 'Incidents'], [0.4, -0.28, 5, 2, 'Tasks'], [0.9, 0.06, 4, 3, '4 roles'], [-0.5, -0.54, 2, 4, 'Simulator']],
       edges: [[0, 2], [1, 2], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [7, 1]] },
-    logistics: { seed: 304, nodes: [[-0.92, 0.44, 0, 1, 'Evergreen'], [-0.92, 0.02, 0, 1, 'Hapag-Lloyd'], [-0.92, -0.4, 0, 1, 'ShipsGo'], [-0.42, 0.02, 2, 2, 'Adapters'], [0.08, 0.14, 3, 2, 'Shipment model'], [-0.06, -0.46, 2, 3, 'Sync · retries'], [0.66, 0.42, 5, 4, 'Alerts'], [0.74, -0.24, 1, 4, 'AI features']],
+    logistics: { seed: 304, nodes: [[-0.92, 0.44, 0, 1, 'Carrier APIs'], [-0.92, 0.02, 0, 1, 'Carrier websites'], [-0.92, -0.4, 0, 1, 'Tracking services'], [-0.42, 0.02, 2, 2, 'Scrapers'], [0.08, 0.14, 3, 3, 'Shipment model'], [-0.06, -0.46, 2, 2, 'Schedule · queue'], [0.66, 0.42, 3, 4, 'Sailings'], [0.74, -0.24, 1, 4, 'ETA AI, next']],
       edges: [[0, 3], [1, 3], [2, 3], [5, 3], [3, 4], [4, 6], [4, 7]] },
     support: { seed: 305, fence: 2, nodes: [[-0.92, 0.12, 0, 1, 'Mail server'], [-0.52, 0.12, 2, 1, 'Python sync'], [-0.06, 0.12, 1, 2, 'Ollama, on-prem'], [-0.32, -0.42, 3, 2, 'Database'], [0.2, -0.42, 3, 2, 'Source code'], [0.42, 0.4, 4, 3, 'Engineer'], [0.92, 0.4, 5, 3, 'Reply'], [0.72, -0.22, 2, 4, 'Board']],
       edges: [[0, 1], [1, 2], [3, 2], [4, 2], [2, 5], [5, 6], [5, 7]] },
