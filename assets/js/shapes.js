@@ -1884,6 +1884,184 @@
     return b.done();
   };
 
+  /* ---------- turkic-git (stories/turkic.js): begin ---------- */
+
+  // turkic-git: where everything in its history graph is. Time runs upwards, on a scale that gives
+  // the crowded later centuries more room: when(year) goes from 0 (c. 200 BCE) to 1 (today), and a
+  // point is at x = X(lane), y = Y(year). The branches, their commits and their merges are the
+  // repository's own (github.com/berkayozdemr/turkic), read from its history: 28 branches and 90
+  // dated commits, 86 of them in the lanes and 4 in the crown (the turkic-states branch).
+  // A branch: id (its language group * 8 + its number in it; engine.js, fx 84, reads groups and a
+  // few branches by id), ref, lane, from: [lane, year] where it leaves its parent, land: the year
+  // its line reaches its own lane, c: its commits' years, end: where its line stops (2026: today),
+  // dash: drawn dashed up to its first commit (earlier origins debated).
+  // A merge: n, into: [lane, year], from: [lane, the year its link leaves that lane], src: the
+  // branch its second parent is on.
+  var GIT = (function () {
+    var TK = [[-200, 0], [500, 0.12], [1000, 0.34], [1300, 0.46], [1600, 0.66], [1900, 0.8], [2026, 1]];
+    function when(yr) {
+      for (var i = 1; i < TK.length; i++) if (yr <= TK[i][0]) return TK[i - 1][1] + (yr - TK[i - 1][0]) / (TK[i][0] - TK[i - 1][0]) * (TK[i][1] - TK[i - 1][1]);
+      return 1;
+    }
+    // (and back: the year a point of the scale stands for)
+    function year(w) {
+      for (var i = 1; i < TK.length; i++) if (w <= TK[i][1]) return TK[i - 1][0] + (w - TK[i - 1][1]) / (TK[i][1] - TK[i - 1][1]) * (TK[i][0] - TK[i - 1][0]);
+      return 2026;
+    }
+    function B(id, ref, lane, from, land, c, end, dash) { return { id: id, ref: ref, lane: lane, from: from, land: land, c: c, end: end, dash: !!dash }; }
+    var Y1 = -1 + 1.74;
+    return {
+      when: when, year: year, box: [0.9, 1.02],
+      X: function (lane) { return (lane - 9) * 0.095; },
+      Y: function (yr) { return -1 + when(yr) * 1.74; },
+      branches: [
+        B(0, 'main', 7, null, -200, [-200, 552, 603, 682, 732, 744, 840], 840),
+        B(8, 'oghur/trunk', 1, [7, -200], 0, [0, 463, 632], 632),
+        B(9, 'oghur/danube-bulgar', 0, [1, 632], 681, [681, 864], 864),
+        B(10, 'oghur/volga-bulgar', 1, [1, 632], 632, [700, 922, 1236], 1236),
+        B(11, 'oghur/chuvash', 1, [1, 1236], 1236, [1500, 1920, 1992], 2026),
+        B(16, 'kipchak/trunk', 4, [7, 840], 850, [850, 1050, 1242, 1303], 1303),
+        B(17, 'kipchak/tatar', 2, [4, 1303], 1400, [1400, 1420, 1438, 1552, 1920], 2026),
+        B(18, 'kipchak/bashkir', 3, [4, 1303], 1420, [1557, 1919], 2026),
+        B(19, 'kipchak/crimean-tatar', 4, [4, 1303], 1303, [1441, 1783, 1944], 2026),
+        B(20, 'kipchak/kazakh', 5, [4, 1303], 1420, [1465, 1731, 1936, 1991], 2026),
+        B(21, 'kipchak/kyrgyz', 6, [4, 1303], 1440, [1510, 1515, 1876, 1936, 1991], 2026),
+        B(24, 'karluk/trunk', 10, [7, 603], 650, [650, 766, 960, 1072, 1370, 1480], 1480),
+        B(25, 'karluk/uzbek', 10, [10, 1480], 1480, [1490, 1500, 1924, 1991], 2026),
+        B(26, 'karluk/uyghur', 9, [10, 1370], 1400, [1400, 1450, 1514, 1921], 2026),
+        B(32, 'oghuz/trunk', 12, [7, 744], 750, [750], 750),
+        B(33, 'oghuz/seljuk', 12, [12, 750], 750, [1037, 1071], 1071),
+        B(34, 'oghuz/turkmen', 11, [12, 750], 860, [1000, 1750, 1881, 1924, 1991], 2026),
+        B(35, 'oghuz/azerbaijani', 12, [12, 1071], 1071, [1100, 1501, 1918, 1991], 2026),
+        B(36, 'oghuz/turkish', 13, [12, 1071], 1077, [1077, 1299, 1453, 1923, 1928], 2026),
+        B(37, 'oghuz/gagauz', 14, [12, 750], 900, [1812, 1994], 2026, true),
+        B(40, 'siberian/trunk', 16, [7, 552], 600, [600], 600),
+        B(41, 'siberian/yenisei-kyrgyz', 15, [16, 600], 700, [840], 840),
+        B(42, 'siberian/khakas', 15, [15, 840], 840, [1703, 1991], 2026),
+        B(43, 'siberian/altai', 16, [16, 600], 600, [1991], 2026),
+        B(44, 'siberian/tuvan', 17, [16, 600], 700, [1921, 1944], 2026),
+        B(45, 'siberian/sakha', 18, [16, 600], 760, [1300, 1632, 1922, 1992], 2026),
+        B(48, 'old-uyghur', 8, [7, 840], 841, [841], 2026)
+      ],
+      merges: [
+        { n: 1, into: [2, 1420], from: [1, 1236], src: 10 },     // Volga Bulgar heritage into the Kipchak-speaking Volga: the Kazan Tatars
+        { n: 2, into: [10, 1500], from: [4, 1303], src: 16 },    // the Kipchak-speaking Shaybanid Uzbeks into Transoxiana: the Uzbeks
+        { n: 3, into: [9, 1450], from: [8, 1390], src: 48 },     // Qocho Uyghur heritage into the Tarim Basin: the Uyghurs
+        { n: 4, into: [6, 1515], from: [15, 1250], src: 41 }     // Yenisei Kyrgyz roots: the Kyrgyz
+      ],
+      // the crown, the turkic-states branch: the octopus merge of 2009 (its parents: Kazakhstan's, Kyrgyzstan's and
+      // Azerbaijan's commits of 1991 and, through the Nakhchivan Agreement, Turkey's line), Uzbekistan's merge of
+      // 2019, and the new name of 2021. arms: the lanes its links rise from, at 1991.
+      crown: { x: 0, y: [0.86, 0.92, 0.98], arms: [5, 6, 12, 13], late: 10, at: 1991 },
+      tipY: Y1
+    };
+  })();
+  G.gitLayout = GIT;
+  // turkic-git: that graph, in particles. Built at its final size (GIT.box). Kinds: 1 a branch's line
+  // (a: when, 0 to 1; b: the branch / 64; c: at random), 2 a commit (the same), 8 a merge commit, a
+  // ring (c: which merge / 8), 3 a merge's second parent, a dashed link (a: when; b: the branch it
+  // comes from / 64; c: which merge / 8), 9 the tip of a branch that lives today, 5 the cross on the
+  // archived branch (a: when), 4 the crown (a: along a link, from its lane to its node, or 1 on a node;
+  // b: which / 16: 0-3 the four founders' links, 4 Uzbekistan's, 5 the stem between the nodes, 8 the
+  // octopus merge, 9 the merge of 2019, 10 the commit of 2021, 11 the Nakhchivan Agreement, on
+  // Turkey's link), 6 the lines of the centuries behind it all (a: when).
+  G.gitgraph = function (N) {
+    var b = new Builder(N, 311), r = b.r, L = GIT, P = [0, 0];
+    var segs = [], nodes = [], tips = [], links = [], total = 0;
+    function seg(x0, y0, x1, y1, w0, w1, id, dashTo) {
+      var s = { x0: x0, y0: y0, x1: x1, y1: y1, w0: w0, w1: w1, id: id, dashTo: dashTo || 0, len: Math.max(0.02, Math.hypot(x1 - x0, y1 - y0)) };
+      segs.push(s); total += s.len;
+    }
+    // a point of a link that leaves one lane upwards and arrives in another upwards (a straight line in one lane)
+    function sCurve(s, t) {
+      var ym = (s.y0 + s.y1) / 2, u = 1 - t;
+      P[0] = u * u * u * s.x0 + 3 * u * u * t * s.x0 + 3 * u * t * t * s.x1 + t * t * t * s.x1;
+      P[1] = u * u * u * s.y0 + 3 * u * u * t * ym + 3 * u * t * t * ym + t * t * t * s.y1;
+    }
+    L.branches.forEach(function (B) {
+      var x = L.X(B.lane);
+      if (B.from && (B.from[0] !== B.lane || B.land > B.from[1])) seg(L.X(B.from[0]), L.Y(B.from[1]), x, L.Y(B.land), L.when(B.from[1]), L.when(B.land), B.id, B.dash ? 2 : 0);
+      if (B.end > B.land) seg(x, L.Y(B.land), x, L.Y(B.end), L.when(B.land), L.when(B.end), B.id, B.dash ? L.when(B.c[0]) : 0);
+      B.c.forEach(function (yr, j) {
+        var mg = 0;
+        L.merges.forEach(function (m) { if (m.into[0] === B.lane && m.into[1] === yr) mg = m.n; });
+        var nd = { x: x, y: L.Y(yr), w: L.when(yr), id: B.id, merge: mg, R: B.id === 0 && j === 0 ? 0.03 : 0.019 };
+        // (a merge's ring and the root are bigger, so they get more of the points)
+        for (var q = mg ? 3 : nd.R > 0.02 ? 2 : 1; q > 0; q--) nodes.push(nd);
+      });
+      if (B.end === 2026) tips.push({ x: x, id: B.id });
+    });
+    L.merges.forEach(function (m) {
+      links.push({ x0: L.X(m.from[0]), y0: L.Y(m.from[1]), x1: L.X(m.into[0]), y1: L.Y(m.into[1]), w0: L.when(m.from[1]), w1: L.when(m.into[1]), src: m.src, n: m.n });
+    });
+    links.forEach(function (l) { l.len = Math.hypot(l.x1 - l.x0, l.y1 - l.y0); });
+    var linkSum = links.reduce(function (s, l) { return s + l.len; }, 0);
+    function pickSeg() { var u = r() * total; for (var i = 0; i < segs.length; i++) { u -= segs[i].len; if (u <= 0) return segs[i]; } return segs[segs.length - 1]; }
+    function pickLink() { var u = r() * linkSum; for (var i = 0; i < links.length; i++) { u -= links[i].len; if (u <= 0) return links[i]; } return links[links.length - 1]; }
+    function disc(x, y, R, ring) {
+      var q = r() * TAU, d = ring ? R + gauss(r) * 0.0025 : Math.sqrt(r()) * R;
+      P[0] = x + Math.cos(q) * d; P[1] = y + Math.sin(q) * d;
+    }
+    var C = L.crown, yA = L.Y(C.at);
+    // a point of the crown's link from a lane (at 1991) up to its node: up first, then in to the middle
+    function arm(x0, y1, t) {
+      var u = 1 - t, cy = yA + (y1 - yA) * 0.62;
+      P[0] = u * u * u * x0 + 3 * u * u * t * x0 + 3 * u * t * t * x0 * 0.32 + t * t * t * C.x;
+      P[1] = u * u * u * yA + 3 * u * u * t * cy + 3 * u * t * t * (y1 - 0.012) + t * t * t * y1;
+    }
+    for (var i = 0; i < N; i++) {
+      var u = r(), x = 0, y = 0, z = 0, k = 0, a = 0, bb = 0, c = r(), o = 0, core = true, t, s;
+      if (u < 0.42) {                 // the branches' lines
+        s = pickSeg(); t = r();
+        if (s.x0 === s.x1) { P[0] = s.x0; P[1] = s.y0 + (s.y1 - s.y0) * t; } else sCurve(s, t);
+        a = s.w0 + (s.w1 - s.w0) * t;
+        // (a line whose early part is debated is dashed up to its first commit)
+        if (s.dashTo && a < s.dashTo && ((P[1] + 2) * 36) % 1 > 0.5) { i--; continue; }
+        x = P[0] + gauss(r) * 0.0028; y = P[1] + gauss(r) * 0.0028; z = gauss(r) * 0.004;
+        k = 1; bb = s.id / 64; o = a;
+      } else if (u < 0.68) {          // the commits (a merge: a ring round a small dot)
+        var n = nodes[(r() * nodes.length) | 0];
+        if (n.merge) { if (r() < 0.72) disc(n.x, n.y, 0.033, true); else disc(n.x, n.y, 0.012, false); k = 8; c = n.merge / 8; }
+        else { disc(n.x, n.y, n.R, r() < 0.34); k = 2; }
+        x = P[0]; y = P[1]; z = 0.02 + gauss(r) * 0.003; a = n.w; bb = n.id / 64; o = a;
+      } else if (u < 0.75) {          // the merges' second parents: dashed links from another line
+        var l = pickLink(); t = r();
+        if ((t * l.len / 0.034) % 1 > 0.58) { i--; continue; }
+        sCurve(l, t);
+        x = P[0] + gauss(r) * 0.0024; y = P[1] + gauss(r) * 0.0024; z = 0.01;
+        k = 3; a = l.w0 + (l.w1 - l.w0) * t; bb = l.src / 64; c = l.n / 8; o = a;
+      } else if (u < 0.845) {         // the crown
+        var v = r(), e = 0;
+        if (v < 0.5) { e = (r() * 4) | 0; t = r(); arm(L.X(C.arms[e]), C.y[0], t); a = t; }
+        else if (v < 0.62) { e = 4; t = r(); arm(L.X(C.late), C.y[1], t); a = t; }
+        else if (v < 0.7) { e = 5; t = r(); P[0] = C.x; P[1] = C.y[0] + (C.y[2] - C.y[0]) * t; a = t; }
+        else if (v < 0.84) { e = 8; if (r() < 0.6) disc(C.x, C.y[0], 0.04, true); else disc(C.x, C.y[0], 0.016, false); a = 1; }
+        else if (v < 0.91) { e = 9; if (r() < 0.7) disc(C.x, C.y[1], 0.03, true); else disc(C.x, C.y[1], 0.011, false); a = 1; }
+        else if (v < 0.96) { e = 10; disc(C.x, C.y[2], 0.02, r() < 0.34); a = 1; }
+        else { e = 11; arm(L.X(C.arms[3]), C.y[0], 0.5); disc(P[0], P[1], 0.017, r() < 0.34); a = 0.5; }
+        x = P[0] + (e < 6 ? gauss(r) * 0.0026 : 0); y = P[1] + (e < 6 ? gauss(r) * 0.0026 : 0); z = e < 6 ? 0.005 : 0.025;
+        k = 4; bb = e / 16; o = 0.97 + r() * 0.03;
+      } else if (u < 0.875) {         // the tips of the branches that live today
+        var tp = tips[(r() * tips.length) | 0];
+        disc(tp.x, L.tipY, 0.012, false);
+        x = P[0]; y = P[1]; z = 0.02; k = 9; a = 1; bb = tp.id / 64; o = 1;
+      } else if (u < 0.89) {          // the cross on the archived branch, over its last commit
+        var ax = L.X(0), ay = L.Y(864) + 0.07, d2 = (r() * 2 - 1) * 0.03, sg = r() < 0.5 ? 1 : -1;
+        x = ax + d2 + gauss(r) * 0.003; y = ay + d2 * sg + gauss(r) * 0.003; z = 0.02;
+        k = 5; a = L.when(864); bb = 9 / 64; o = a;
+      } else {                        // the centuries: dotted lines across
+        var yr = [1, 500, 1000, 1500, 1900][(r() * 5) | 0];
+        x = Math.round((r() * 2 - 1) * 30) / 30 * 0.92 + gauss(r) * 0.002; y = L.Y(yr) + gauss(r) * 0.002; z = -0.06;
+        k = 6; a = L.when(yr); o = a; core = false;
+      }
+      b.put(x, y, z, o, k, a, bb, c, core);
+    }
+    b.box = L.box;
+    return b.done();
+  };
+
+  /* ---------- turkic-git: end ---------- */
+
   /* ---------- BrickTrack: the explainer's pictures (stories/bricktrack.js; engine.js fx 90-92) ---------- */
   // The build: a simplified stand-in for the first ten instruction steps of the set the project
   // works on (an orange hull of plates, lime, tan and azure plates and a red tile on its deck,

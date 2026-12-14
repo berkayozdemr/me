@@ -736,6 +736,62 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
       } else br = 0.16 + reached * 0.14 + (bad + done) * 0.12;
     } else if (k == 3) { float passed = step(a, s / 2.0); col = mix(vec3(0.6, 0.66, 0.85), mix(c1, vec3(1.0), 0.4), passed); br = 0.16 + passed * 0.3; }
     else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 84) {               // story (turkic-git): the repository's history as a git graph (Shapes.gitgraph); time
+    // runs upwards. a: when a point is (0 c. 200 BCE, 1 today); b: its branch (/ 64; the branches of one language
+    // group share a colour: floor(branch / 8)). uStory.x: how far the history has been told (the same scale):
+    // behind it the graph is lit, each commit flaring as it lands, and ahead of it a faint ghost. uStory.y: what is
+    // picked (1-4 a merge and its two lines: Kazan Tatars, Uzbeks, Uyghurs, Kyrgyz; 5 every merge; 6 the archived
+    // branch, the Danube Bulgars; 7 one people's line back to the root, the Kazakhs'; 8 the Organization of Turkic
+    // States and its members' last centuries) and uStory.w: how far the rest dims for it (0-1). uStory.z: the octopus merge (0-1:
+    // four states' links rise and join; 1-2: Uzbekistan joins, then the new name)
+    float now = uStory.x, bid = floor(b * 64.0 + 0.5), grp = floor(bid / 8.0 + 0.01), pk = floor(uStory.y + 0.5), foc = uStory.w, zz = uStory.z;
+    vec3 gc = grp < 0.5 ? mix(vec3(0.81, 0.83, 0.89), c2, 0.2) : grp < 1.5 ? vec3(0.56, 0.39, 1.0) : grp < 2.5 ? vec3(0.09, 0.67, 0.73) : grp < 3.5 ? vec3(0.92, 0.56, 0.08)
+      : grp < 4.5 ? vec3(1.0, 0.2, 0.17) : grp < 5.5 ? vec3(0.19, 0.49, 1.0) : grp < 6.5 ? vec3(0.59, 0.47, 0.26) : vec3(0.21, 0.8, 0.25);
+    bool lane = k == 1 || k == 2 || k == 8 || k == 9;
+    float inS = 0.0, mid = floor(c * 8.0 + 0.5);
+    if (pk > 0.5) {
+      if (pk < 4.5) {
+        vec2 mb = pk < 1.5 ? vec2(17.0, 10.0) : pk < 2.5 ? vec2(25.0, 16.0) : pk < 3.5 ? vec2(26.0, 48.0) : vec2(21.0, 41.0);
+        if (k == 3) inS = mid == pk ? 1.0 : 0.0; else if (lane) inS = bid == mb.x || bid == mb.y ? 1.0 : 0.0;
+      } else if (pk < 5.5) inS = k == 3 || k == 8 ? 1.0 : 0.0;
+      else if (pk < 6.5) inS = k == 5 || (lane && bid == 9.0) ? 1.0 : 0.0;
+      else if (pk < 7.5) inS = lane && (bid == 0.0 || bid == 16.0 || bid == 20.0) ? 1.0 : 0.0;
+      else inS = k == 4 ? 1.0 : lane && (bid == 20.0 || bid == 21.0 || bid == 25.0 || bid == 35.0 || bid == 36.0) ? smoothstep(0.6, 0.8, a) : 0.0;
+    }
+    float sel = mix(1.0, mix(0.13, 1.0, inS), foc), hi = inS * foc;
+    // (before the telling starts, a band of light drifts up through the ghost, so that it can be made out)
+    float ghost = 0.035 + 0.11 * exp(-pow((a - (fract(t * 0.16) * 1.5 - 0.25)) * 7.0, 2.0)) * (1.0 - smoothstep(0.0, 0.08, now));
+    if (k == 1 || k == 3) {            // a branch's line, or a merge's link: a light at its head, and light running up it
+      float on = clamp((now - a) / 0.012, 0.0, 1.0), head = exp(-pow((a - now) * 80.0, 2.0)) * smoothstep(0.004, 0.012, now) * step(now, 1.0);
+      float run = exp(-fract(a * 7.0 - t * 0.22 + bid * 0.37) * 7.0);
+      col = mix(gc, vec3(1.0), clamp(head * 0.8 + hi * 0.25 + run * 0.25 * on, 0.0, 1.0));
+      br = (ghost * (1.0 - on) + on * (k == 1 ? 0.36 : 0.3) * (1.0 + run * 1.1) + head * 2.4) * sel + hi * on * (0.35 + 0.5 * run);
+    } else if (k == 2 || k == 8) {     // a commit: it flares as it lands (a merge: a ring)
+      float on = clamp((now - a) / 0.01, 0.0, 1.0), flare = on * (1.0 - on) * 4.0, tw = 0.5 + 0.5 * sin(t * 2.2 + a * 60.0 + bid);
+      p.z += flare * 0.05;
+      col = mix(gc, vec3(1.0), clamp((k == 8 ? 0.5 : 0.28) + flare * 0.6 + hi * 0.3, 0.0, 1.0));
+      br = (ghost * 1.3 * (1.0 - on) + on * (0.95 + 0.2 * tw) + flare * 2.6) * sel + hi * on * (0.6 + 0.5 * sin(t * 5.0));
+    } else if (k == 9) {               // the tip of a branch that lives today
+      float on = clamp((now - 0.985) / 0.015, 0.0, 1.0), tw = pow(0.5 + 0.5 * sin(t * 2.6 + bid * 1.7), 3.0);
+      col = mix(gc, vec3(1.0), 0.45); br = on * (0.7 + 0.9 * tw) * sel + hi * on * 0.5;
+    } else if (k == 5) {               // the cross on the archived branch
+      float on = clamp((now - a) / 0.01, 0.0, 1.0);
+      col = vec3(1.0, 0.13, 0.11); br = on * (0.9 + hi * (0.8 + 0.8 * sin(t * 6.0))) * sel;
+    } else if (k == 4) {               // the crown: links rise from the members' lanes to the octopus merge
+      float id = floor(b * 16.0 + 0.5), on = 0.0, head = 0.0;
+      if (id < 3.5) { float g = zz * 1.25; on = clamp((g - a) * 8.0, 0.0, 1.0); head = exp(-pow((a - g) * 9.0, 2.0)) * step(0.001, zz) * step(zz, 0.8); }
+      else if (id < 4.5) { float g = (zz - 1.0) * 1.6; on = clamp((g - a) * 8.0, 0.0, 1.0); head = exp(-pow((a - g) * 9.0, 2.0)) * step(1.001, zz) * step(zz, 1.62); }
+      else if (id < 5.5) on = clamp((zz - 1.5 - a * 0.4) * 10.0, 0.0, 1.0);
+      else if (id < 8.5) on = clamp((zz - 0.8) * 6.0, 0.0, 1.0);
+      else if (id < 9.5) on = clamp((zz - 1.62) * 7.0, 0.0, 1.0);
+      else if (id < 10.5) on = clamp((zz - 1.86) * 7.0, 0.0, 1.0);
+      else on = clamp((zz * 1.25 - 0.5) * 8.0, 0.0, 1.0);
+      float flare = id > 7.5 ? on * (1.0 - on) * 4.0 : 0.0;
+      col = mix(vec3(0.21, 0.8, 0.25), vec3(1.0), clamp(0.2 + head * 0.7 + flare * 0.6, 0.0, 1.0));
+      br = (on * (id > 7.5 ? 1.15 : 0.5) + head * 2.2 + flare * 2.8) * sel + hi * on * 0.3;
+    } else {                           // the centuries, behind
+      col = vec3(0.5, 0.56, 0.74); br = (0.05 + 0.05 * clamp((now - a) / 0.02, 0.0, 1.0)) * mix(1.0, 0.5, foc);
+    }
   } else if (f >= 90 && f <= 92) {    // story (BrickTrack): its build (Shapes.btBuild), manual (btManual) and test photos (btPhotos)
     // (a piece's step and colour are in c: step * 8 + colour)
     float code = floor(c * 255.0 + 0.5), st = floor(code / 8.0), ci = code - st * 8.0;

@@ -430,10 +430,11 @@
       pitch: "The history of the Turkic peoples, told as a git repository.",
       role: "<b>My side project.</b> The history, commit by commit, and the graph.",
       kpis: [
-        ["28", 28, "", "", "history branches"],
-        ["Live", null, "", "", "interactive graph"]
+        ["90", 90, "", "", "dated commits, from c. 200 BCE to 2021"],
+        ["28", 28, "", "", "branches, each with its own README"],
+        ["6", 6, "", "", "merge commits, one an octopus merge"]
       ],
-      stack: ["Git", "Branches & merges", "Commit trailers", "GitHub Pages", "Interactive graph"],
+      stack: ["Git", "Branches & merges", "Commit trailers", "Python", "SVG", "JavaScript", "GitHub Pages"],
       how: "The history of the Turkic peoples, told as a git repository.",
       steps: [
         ["Trunk", "main is the common trunk. Peoples branch off by language."],
@@ -442,7 +443,7 @@
         ["Date", "Years live in commit messages, since git starts at <b>1970</b>."]
       ],
       figs: [
-        ["28", "history branches"]
+        ["5", "language groups: Oghur, Oghuz, Kipchak, Karluk, Siberian"]
       ],
       links: [
         ["Open the graph", "https://berkayozdemr.github.io/turkic/"],
@@ -451,14 +452,16 @@
       note: "",
       full: "turkic-git",
       meta: "Side project · 2026",
-      about: "The history of the Turkic peoples, told as a git repository. main is the common trunk; peoples are branches that follow the linguistic grouping (Oghur, Oghuz, Kipchak, Karluk, Siberian); merge commits mark peoples that formed from more than one line, and an octopus merge stands for the Organization of Turkic States.",
+      about: "The history of the Turkic peoples, told as a git repository. I made it to teach git branches, with a history worth following. main is the common trunk, from Proto-Turkic around 200 BCE to 840 CE; every people is a branch, grouped the way linguists group the languages (Oghur, Oghuz, Kipchak, Karluk, Siberian); merge commits mark peoples that formed from more than one line, such as the Kazan Tatars; a line that ended, the Danube Bulgars, is an archived branch; and an octopus merge with four parents founds the Turkic Council, today the Organization of Turkic States. It is 90 dated commits on 28 branches, with a graph you can click on the web. It is for anyone learning git, and for anyone curious about the history. Friends love it.",
       more: [
         ["Details", [
-          "Every branch has its own README with a short summary of that people and links to sources.",
-          "Git cannot store dates before 1970, so each commit's historical year is in its subject and a Historical-Date: trailer, while the git timestamps are a scaled stand-in that keeps the order right."
+          "Every branch has its own README with a short summary of that people: their own name, where they live today, the events on the branch and links to sources.",
+          "Git cannot store dates before 1970, so each commit's historical year is in its subject and a Historical-Date: trailer, while the git timestamps are a scaled stand-in (one day for each year) that keeps the order right.",
+          "The site is one self-contained page that a Python script writes: an SVG graph where every branch opens that people's page, with no framework and no build tools.",
+          "Try it: git log --graph --oneline --all, then git log --oneline kipchak/kazakh for one people's path back to the root."
         ]]
       ],
-      fullStack: "",
+      fullStack: "Git (branches, merge commits, an octopus merge, commit trailers), Python, SVG, HTML, CSS, JavaScript, GitHub Pages",
       caseNote: "A teaching metaphor: peoples don't split as cleanly as branches."
     },
     {
