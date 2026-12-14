@@ -639,6 +639,103 @@ vec3 fx(int f, vec3 p, vec4 X, vec3 c1, vec3 c2, float h, out vec3 col, out floa
     else if (k == 1) { col = mix(vec3(0.55, 0.62, 0.85), mix(c1, c2, s / 3.0), 0.45 * on); br = 0.3 + on * 0.35; }
     else if (k == 4) { col = mix(c1, c2, a) * 0.7; br = 0.3; }
     else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 54) {               // story (logistics): nine sources, each its own kind of window (Shapes.doors).
+    // uStory.x: how many windows are open (one per unit); uStory.y: they answer (0-1: a line of light reads down
+    // each window, at its own pace); uStory.z: the guards on two of them (0-1); uStory.w: the strain (0-1, amber
+    // then red), and from 1 to 2 a change: what the windows show jumps, one window after another.
+    // (Values past their range count as the range's end, so the clocks' can come in while this still shows.)
+    float w = floor(b * 16.0 + 0.5), rank = floor(c * 16.0 + 0.5), ans = clamp(uStory.y, 0.0, 1.0);
+    float on = k == 5 ? 1.0 : clamp(uStory.x - rank, 0.0, 1.0), pop = on * (1.0 + 0.3 * sin(3.14159265 * on));
+    vec2 ctr = vec2((mod(w, 3.0) - 1.0) * 0.6, (1.0 - floor(w / 3.0)) * 0.52);
+    float st = uStory.w > 1.0 ? 0.0 : clamp(uStory.w, 0.0, 1.0), chg = clamp(uStory.w - 1.0, 0.0, 1.0);
+    vec3 warm = mix(vec3(1.0, 0.62, 0.18), vec3(1.0, 0.16, 0.14), clamp(st * 2.0 - 1.0, 0.0, 1.0));
+    float ty = (w == 1.0 || w == 5.0 || w == 6.0) ? 1.0 : w > 6.5 ? 2.0 : 0.0;
+    vec3 cc = ty < 0.5 ? c1 : ty < 1.5 ? mix(c2, vec3(0.75, 0.85, 1.0), 0.45) : mix(vec3(0.55, 1.0, 0.85), c1, 0.3);
+    float grd = (w == 2.0 || w == 5.0) ? uStory.z : 0.0;
+    if (k != 5) {
+      p.xy = ctr + (p.xy - ctr) * pop;
+      p.xy += vec2(hq(w * 3.0 + floor(t * 30.0)) - 0.5, hq(w * 5.0 + floor(t * 30.0) + 7.0) - 0.5) * st * st * 0.012;
+    }
+    if (k == 2) {
+      float pace = 0.22 + hq(w * 1.7) * 0.2, rd = fract(t * pace + hq(w * 3.3)) * 1.4 - 0.2, g = exp(-pow((a - rd) * 7.0, 2.0)) * ans * (1.0 - grd);
+      float cw = chg * 1.5 - w / 9.0 * 0.9, jump = chg > 0.0 && chg < 1.0 ? exp(-pow((cw - 0.1) * 9.0, 2.0)) : 0.0;
+      p.x += (hq(a * 37.0 + w) - 0.5) * 0.07 * jump;
+      col = mix(mix(vec3(0.6, 0.66, 0.8), cc, 0.35 + 0.65 * ans), vec3(1.0), g * 0.7);
+      col = mix(col, warm, max(st, jump) * 0.85);
+      br = (0.34 + 0.4 * ans + g * 1.9 + jump * 1.2) * on * (1.0 - grd * 0.7);
+    } else if (k == 1) { col = mix(mix(vec3(0.5, 0.56, 0.74), cc, 0.5), warm, st * 0.8); br = (0.5 + 0.25 * ans) * on; }
+    else if (k == 3) { col = mix(vec3(0.8, 0.85, 0.95), warm, st * 0.6); br = 0.4 * on; }
+    else if (k == 4) { col = mix(vec3(1.0, 0.72, 0.2), vec3(1.0), 0.15 + 0.2 * sin(t * 4.0 + w)); br = uStory.z * on * (1.3 + 0.5 * sin(t * 5.0 + w)); }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 55) {               // story (logistics): two clocks, the port's own and UTC (Shapes.clocks). uStory.x: the
+    // port's clock, in hours; uStory.y: the other clock, in hours; uStory.z: the other clock is wrong (0, in red) or
+    // put right (1); uStory.w: the link from the first to the second is lit (0-1). (Both past 1 count as 1.)
+    float which = floor(c * 8.0 + 0.5), hrs = which < 0.5 ? uStory.x : uStory.y, okk = clamp(uStory.z, 0.0, 1.0), lnk = clamp(uStory.w, 0.0, 1.0);
+    vec2 ctr = vec2(which < 0.5 ? -0.5 : 0.5, 0.0);
+    vec3 tint = which < 0.5 ? mix(c1, vec3(1.0), 0.25) : mix(vec3(1.0, 0.2, 0.16), mix(vec3(0.3, 0.95, 0.62), c1, 0.35), okk);
+    if (k == 1 || k == 2) {
+      float ang = (k == 1 ? fract(hrs) : fract(hrs / 12.0)) * 6.2831853, cs = cos(ang), sn = sin(ang);
+      vec2 q = p.xy - ctr; p.xy = ctr + vec2(q.x * cs + q.y * sn, -q.x * sn + q.y * cs);
+      col = mix(tint, vec3(1.0), 0.55); br = k == 1 ? 1.15 : 1.35;
+    } else if (k == 0) { float g = exp(-fract(a - t * 0.08 - which * 0.5) * 5.0); col = mix(tint, vec3(1.0), g * 0.5); br = 0.5 + g * 1.1; }
+    else if (k == 3) {
+      float d = abs(fract(a - fract(hrs / 12.0) + 0.5) - 0.5), near = exp(-d * d * 900.0);
+      col = mix(mix(vec3(0.7, 0.75, 0.9), tint, 0.4), vec3(1.0), near); br = (b > 0.9 ? 0.9 : 0.5) + near * 1.6;
+    } else if (k == 4) { col = a > 0.5 ? vec3(1.0) : tint * 0.6; br = a > 0.5 ? 1.4 : 0.06; }
+    else if (k == 5) { float g = exp(-fract(t * 0.45 - a) * 5.0); col = mix(c1, vec3(1.0), 0.3 + g * 0.5); br = lnk * (0.25 + g * 1.5); }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
+  } else if (f == 56) {               // story (logistics): the globe (Shapes.globe) with every port on its own clock. uStory.x:
+    // how far it has turned; uStory.w: the time zones show (0-1, from the west), then the routes and their ships
+    // take their place (1-2). Noon is a band of light that moves west with the reel's clock.
+    // (uStory.y and z are left alone: the clocks keep their hands and their state there, so this and the clocks
+    // can follow each other.)
+    float lon = atan(p.x, p.z), zf = lon / 0.2617994 + 12.0, zone = floor(zf);
+    float zin = clamp(uStory.w, 0.0, 1.0), rts = clamp(uStory.w - 1.0, 0.0, 1.0);
+    float show = clamp(zin * 1.6 - zone / 24.0 * 0.6, 0.0, 1.0) * (1.0 - rts);
+    float dl = lon - (12.0 - mod(2.0 + (t - 54.4) * 1.46, 24.0)) * 0.2617994; dl = atan(sin(dl), cos(dl));
+    float noon = exp(-dl * dl * 9.0) * show;
+    if (k == 0) {
+      vec3 base = mix(c1, c2, clamp(b * 1.3 - 0.15, 0.0, 1.0)), zc = mod(zone, 2.0) < 0.5 ? mix(c1, vec3(1.0), 0.25) : mix(c2, vec3(0.2, 0.3, 0.9), 0.3);
+      col = mix(mix(base, zc, show * 0.85), vec3(1.0, 0.93, 0.75), noon * 0.75); br = 0.66 + noon * 1.1;
+    } else if (k == 2) {              // the dust settles on the lines between the zones
+      float sl = (floor(zf + 0.5) - 12.0) * 0.2617994;
+      p.xz = mix(p.xz, vec2(sin(sl), cos(sl)) * length(p.xz), show);
+      col = mix(c2 * 0.7, mix(c1, vec3(1.0), 0.45), show); br = 0.15 + show * 0.42 + noon * 0.5;
+    } else if (k == 1) {
+      float head = fract(t * 0.09 + b * 5.37), d = head - a; d += step(d, 0.0);
+      float g = exp(-d * 9.0);
+      col = mix(c1 * 0.8, vec3(1.0, 0.95, 0.8), g); br = (0.16 + g * 2.6) * mix(0.2, 1.0, rts);
+    } else { col = mix(vec3(1.0, 0.78, 0.4), vec3(1.0), noon); br = 0.7 + 2.0 * pow(0.5 + 0.5 * sin(t * 2.2 + a * 31.0), 6.0) + noon * 2.0 + show * 0.6; }
+    p.xz = rot(uStory.x) * p.xz;
+  } else if (f == 57) {               // story (logistics): one sailing, from the side (Shapes.sail). uStory.z: where the ship
+    // is (1 the port of loading, 2 the stop on the way, 3 the port of discharge, where it has arrived);
+    // uStory.w: its boxes come on board, one after another (1-2); then the stop on the way is taken for the arrival,
+    // in red (2-3), and that is put right (3-4). (Both start at 1, and x and y are left alone, so that this can
+    // follow the clocks, whose last values are 1 there.)
+    float gap = 0.66, s = clamp(uStory.z - 1.0, 0.0, 2.0), sx = s * gap, bob = sin(t * 1.5 + s * 4.0) * 0.004, lq = uStory.w - 1.0;
+    float wrong = clamp(lq - 1.0, 0.0, 1.0) * (1.0 - clamp(lq - 2.0, 0.0, 1.0)), arrived = smoothstep(1.92, 2.0, s);
+    vec3 RED = vec3(1.0, 0.16, 0.14), GOOD = mix(vec3(0.3, 0.95, 0.62), c1, 0.3);
+    if (k == 4) { p.x += sx; p.y += bob; col = mix(vec3(0.85, 0.9, 1.0), c1, 0.3); br = 0.34; }
+    else if (k == 5) {
+      float idx = floor(c * 16.0 + 0.5), onb = clamp(clamp(lq, 0.0, 1.0) * 9.0 - idx, 0.0, 1.0), e = onb * onb * (3.0 - 2.0 * onb);
+      p.x += sx; p.y += bob + (1.0 - e) * 0.16;
+      col = a > 0.5 ? mix(vec3(1.0, 0.8, 0.3), vec3(1.0), 0.2) : mix(c2, vec3(0.7, 0.8, 1.0), hq(idx * 3.7) * 0.7);
+      br = (a > 0.5 ? 0.95 + 0.3 * sin(t * 4.0) : 0.36) * e;
+    } else if (k == 1) {
+      float stern = sx - gap - 0.26, wake = exp(-max(0.0, stern - p.x) * 6.0) * step(p.x, stern) * step(b, 0.05) * step(0.02, s);
+      p.y += sin(p.x * 9.0 + t * 1.2 + b * 30.0) * 0.008;
+      col = mix(mix(c2, vec3(0.2, 0.3, 0.6), 0.3), vec3(1.0), wake * 0.6); br = 0.2 * (1.0 - b * 1.3) + wake * 0.7;
+    } else if (k == 2) {
+      float port = floor(b * 8.0 + 0.5), reached = clamp((s - port) * 6.0 + 1.0, 0.0, 1.0);
+      float bad = port == 1.0 ? wrong : 0.0, done = port == 2.0 ? arrived : 0.0;
+      col = mix(mix(mix(vec3(0.55, 0.62, 0.85), mix(c1, vec3(1.0), 0.3), reached), RED, bad), GOOD, done);
+      if (c > 0.06) {
+        vec2 rc = vec2((port - 1.0) * gap, 0.24);
+        p.xy = rc + (p.xy - rc) * (1.0 + (bad + done) * (0.45 + 0.12 * sin(t * 6.0)));
+        br = 0.3 + reached * 0.4 + bad * 1.2 + done * 1.0;
+      } else br = 0.16 + reached * 0.14 + (bad + done) * 0.12;
+    } else if (k == 3) { float passed = step(a, s / 2.0); col = mix(vec3(0.6, 0.66, 0.85), mix(c1, vec3(1.0), 0.4), passed); br = 0.16 + passed * 0.3; }
+    else { col = mix(c1, c2, a) * 0.6; br = 0.035; }
   } else if (f == 84) {               // story (turkic-git): the repository's history as a git graph (Shapes.gitgraph); time
     // runs upwards. a: when a point is (0 c. 200 BCE, 1 today); b: its branch (/ 64; the branches of one language
     // group share a colour: floor(branch / 8)). uStory.x: how far the history has been told (the same scale):
