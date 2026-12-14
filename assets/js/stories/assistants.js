@@ -78,7 +78,7 @@
       // the hard part: the record, and the shield that closes round it
       k.seg(40, 2, 'askers', 'guard', 1); k.ev(39.6, 'whoosh', 0.5); k.ev(40, 'impact', 0.9, true);
       [40.9, 41.4, 41.9].forEach(function (b) { k.ev(b, 'tick', 0.32, false, 0.75); });
-      k.ev(44, 'impact', 0.55, true); k.ev(44.1, 'whoosh', 0.35); k.ev(46.5, 'tick', 0.5, false, 0.6); k.ev(46.6, 'impact', 0.4, true);
+      k.ev(44, 'impact', 0.55, true); k.ev(44.1, 'whoosh', 0.35); k.ev(46.5, 'tick', 0.5, false, 0.6); k.ev(47, 'impact', 0.4, true);
       // the result, one figure a bar
       k.seg(48, 1.4, 'guard', 'n1000', 1); k.ev(47.5, 'whoosh', 0.4); k.ev(48, 'impact', 0.85, true);
       k.seg(52, 1.4, 'n1000', 'n30', 2); k.ev(51.5, 'whoosh', 0.35); k.ev(52, 'impact', 0.7, true);
@@ -107,7 +107,7 @@
       if (b < 24) o.u[1] = keys([[9.4 * B, 0], [15.6 * B, 1], [19.8 * B, 1], [23 * B, 2]], t, lin);
       else if (b < 32) o.u[1] = 2;
       else if (b < 40) o.u[1] = 1;
-      else if (b < 48) o.u[1] = keys([[40.7 * B, 0], [41.7 * B, 1], [44.1 * B, 1], [45.9 * B, 2], [46.4 * B, 2], [47 * B, 3]], t);
+      else if (b < 48) o.u[1] = keys([[40.7 * B, 0], [41.7 * B, 1], [44.1 * B, 1], [45.9 * B, 2], [46.7 * B, 2], [47.2 * B, 3]], t);
       else o.u[1] = b < 76 ? 3 : 1;
       // uStory.z: the assistant answers (a wave), and then goes on answering
       o.u[2] = b < 32 ? 0 : b < 40 ? keys([[32.9 * B, 0], [34.7 * B, 1], [35.2 * B, 1], [36 * B, 2]], t, lin) : 2;
@@ -314,7 +314,7 @@
       var lw = k.g(gt), lwi = k.g(lw);
       k.text(lwi, 0, 0, 'KVKK', 'st-lab');
       pin(lw, 'guard', GL.lock[0], GL.lock[1], 9, 4, at(40.8), at(48), 0.14);
-      k.tl.set(lwi, { opacity: 0 }, 0); k.inn(lwi, at(46.7), { x: -6, dur: 0.4 });
+      k.tl.set(lwi, { opacity: 0 }, 0); k.inn(lwi, at(47), { x: -6, dur: 0.4 });
       k.out(gt, at(47.6), { dur: 0.3 });
 
       /* ---------- 48: the result ---------- */
