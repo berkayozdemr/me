@@ -1651,6 +1651,229 @@
 
   /* ---------- turkic-git: end ---------- */
 
+  /* ---------- BrickTrack: the explainer's pictures (stories/bricktrack.js; engine.js fx 90-92) ---------- */
+  // The build: a simplified stand-in for the first ten instruction steps of the set the project
+  // works on (an orange hull of plates, lime, tan and azure plates and a red tile on its deck,
+  // and small orange pieces last), on studs one unit apart (a plate is 0.4 high, a brick 1.2,
+  // a stud 0.2). A piece: [x0, x1, z0, z1, y0, y1, step (0-9), colour, studs (1) or a tile (0)];
+  // colours: 0 orange, 1 lime, 2 tan, 3 red, 4 azure. Steps 8 to 10 add only small pieces.
+  var BT = {
+    pieces: [
+      [0, 8, 1, 3, 0, 0.4, 0, 0, 1],
+      [-1, 0, 0, 4, 0, 0.4, 1, 0, 1],
+      [0, 8, 0, 1, 0, 0.4, 2, 0, 1], [0, 8, 3, 4, 0, 0.4, 2, 0, 1],
+      [0, 4, 1, 3, 0.4, 0.8, 3, 1, 1], [6, 8, 1, 3, 0.4, 0.8, 3, 2, 1],
+      [4, 6, 1, 3, 0.4, 0.8, 4, 3, 0],
+      [-1, 0, 0, 4, 0.4, 1.6, 5, 0, 1],
+      [0, 2, 1, 3, 0.8, 1.2, 6, 4, 1], [3, 4, 1, 3, 0.8, 1.2, 6, 4, 1],
+      [0, 6, 0, 1, 0.4, 0.8, 7, 0, 1], [0, 6, 3, 4, 0.4, 0.8, 7, 0, 1],
+      [-1, 0, 1, 3, 1.6, 2.8, 8, 0, 1],
+      [7, 8, 0, 1, 0.4, 0.8, 9, 0, 1], [7, 8, 3, 4, 0.4, 0.8, 9, 0, 1]
+    ],
+    SH: 0.2, SR: 0.3,
+    // the build in 3D, at its final size: a stud is s wide, and the build's middle is (cx, cy, cz);
+    // how the story tilts it [yaw, pitch] (what is hidden from there is left out)
+    s: 0.15, cx: 3.5, cy: 1.3, cz: 2, tilt: [-0.6, 0.5],
+    // the manual's ten panels: two across and five down (centres, half sizes); how it draws the
+    // build [yaw, pitch], and how big (a stud; the piece in its box)
+    px: [-0.44, 0.44], py: [0.72, 0.36, 0, -0.36, -0.72], hw: 0.4, hh: 0.162, view: [-0.62, 0.45], ms: 0.044, cs: 0.03,
+    // the test photos, a tile each: 31 across (one step's photos) and ten down (the steps)
+    tx0: -0.76, tdx: 0.0545, ty0: 0.72, tdy: 0.16, tw: 0.0165, th: 0.052,
+    // The baseline (BT-10, 13 December 2026): leave-one-out over the 310 labeled photos, the
+    // production method (spatial top-5, then the patch rerank). For each true step 1 to 10, of
+    // its 31 photos: how many got the exact step, and how many more were one step off (the rest
+    // were further off). 195 exact, 109 one off, 6 further: 62.9 % exact, 98.1 % within one step.
+    exact: [31, 31, 30, 27, 17, 14, 19, 12, 5, 9], off1: [0, 0, 1, 4, 13, 17, 11, 17, 26, 20]
+  };
+  G.btLayout = BT;
+  function btSize(B) { return B[1] - B[0] + B[3] - B[2] + (B[5] - B[4]) * 2 + 1.5; }
+  // one of the pieces of the first n steps, the larger ones more often (pieces come in step order)
+  function btPick(r, n) {
+    var w = 0, i, P = BT.pieces;
+    for (i = 0; i < P.length && P[i][6] < n; i++) w += btSize(P[i]);
+    var u = r() * w;
+    for (i = 0; i < P.length && P[i][6] < n; i++) { u -= btSize(P[i]); if (u <= 0) return i; }
+    return i - 1;
+  }
+  // A random point of piece B, into out (x, y, z, in studs). Returns 1 for an edge (out[3]: along
+  // it), 2 for a face (out[3]: its shade, lightest on top) or 3 for a stud. With a view V (a
+  // drawing), a stud is its top, the near half of its foot and its two outlines.
+  function btPoint(r, B, out, V) {
+    var X0 = B[0], X1 = B[1], Z0 = B[2], Z1 = B[3], Y0 = B[4], Y1 = B[5], dx = X1 - X0, dz = Z1 - Z0, dy = Y1 - Y0;
+    var u = r(), t = r(), v, e1 = r() < 0.5, e2 = r() < 0.5, es = B[8] ? 0.46 : 0.7;
+    out[3] = t;
+    if (u < es) {
+      v = r() * (dx + dz + dy);
+      if (v < dx) { out[0] = X0 + dx * t; out[1] = e1 ? Y1 : Y0; out[2] = e2 ? Z1 : Z0; }
+      else if (v < dx + dz) { out[2] = Z0 + dz * t; out[1] = e1 ? Y1 : Y0; out[0] = e2 ? X1 : X0; }
+      else { out[1] = Y0 + dy * t; out[0] = e1 ? X1 : X0; out[2] = e2 ? Z1 : Z0; }
+      return 1;
+    }
+    if (u < es + 0.2 || !B[8]) {
+      v = r() * (dx * dz + 2 * dx * dy + 2 * dz * dy);
+      var s2 = r();
+      if (v < dx * dz) { out[0] = X0 + dx * t; out[2] = Z0 + dz * s2; out[1] = Y1; out[3] = 1; }
+      else if (v < dx * dz + 2 * dx * dy) { out[0] = X0 + dx * t; out[1] = Y0 + dy * s2; out[2] = e1 ? Z0 : Z1; out[3] = 0.6; }
+      else { out[2] = Z0 + dz * t; out[1] = Y0 + dy * s2; out[0] = e1 ? X0 : X1; out[3] = 0.35; }
+      return 2;
+    }
+    var cx = X0 + ((r() * dx) | 0) + 0.5, cz = Z0 + ((r() * dz) | 0) + 0.5, q = r() * TAU, w = r(), rad = BT.SR, y = Y1 + BT.SH;
+    if (w >= 0.8) rad = Math.sqrt(r()) * BT.SR;                                   // its top
+    else if (w >= 0.65) { y = Y1 + t * BT.SH; if (V) q = V.q + (e1 ? 0.5 : -0.5) * Math.PI; }   // its side
+    else if (w >= 0.45) { y = Y1; if (V) q = V.q + (t - 0.5) * Math.PI; }         // its foot
+    out[0] = cx + Math.cos(q) * rad; out[1] = y; out[2] = cz + Math.sin(q) * rad;
+    return 3;
+  }
+  // a view of the build from yaw and pitch: v points at the eye; put lays a point on paper
+  function btView(yaw, pitch) {
+    var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    return {
+      v: [-sy * cp, sp, cy * cp], q: Math.atan2(cy, -sy),
+      put: function (P, out, C) {
+        var x = P[0] - (C ? C[0] : BT.cx), y = P[1] - (C ? C[1] : BT.cy), z = P[2] - (C ? C[2] : BT.cz);
+        out[0] = cy * x + sy * z; out[1] = cp * y - sp * (-sy * x + cy * z);
+      }
+    };
+  }
+  // is the piece B between the point P and the eye (at v)?
+  function btBehind(P, v, B) {
+    var lo = [B[0], B[4], B[2]], hi = [B[1], B[5], B[3]], t0 = 1e-3, t1 = 1e9;
+    for (var k = 0; k < 3; k++) {
+      if (Math.abs(v[k]) < 1e-6) { if (P[k] < lo[k] + 1e-3 || P[k] > hi[k] - 1e-3) return false; continue; }
+      var a = (lo[k] + 1e-3 - P[k]) / v[k], b2 = (hi[k] - 1e-3 - P[k]) / v[k];
+      if (a > b2) { var sw = a; a = b2; b2 = sw; }
+      if (a > t0) t0 = a;
+      if (b2 < t1) t1 = b2;
+      if (t0 > t1) return false;
+    }
+    return true;
+  }
+  // is the point P in plain sight from v, or behind one of the pieces i0 to i1 - 1?
+  function btSeen(P, v, i0, i1) {
+    for (var i = i0; i < i1; i++) if (btBehind(P, v, BT.pieces[i])) return false;
+    return true;
+  }
+  // A point of a drawing of the build after n steps (or of the pieces step `only` adds, by
+  // themselves, about their own middle), with what is hidden left out. Into out: x, y on paper
+  // (in studs), the piece, and along / the shade. Returns the kind, as btPoint.
+  var btP = [0, 0, 0, 0], btC = [0, 0, 0];
+  function btSketch(r, n, V, out, only) {
+    var k = 1, i = 0, P = BT.pieces, i0 = 0, i1 = 0, j;
+    if (only != null) { while (P[i0][6] < only) i0++; i1 = i0; while (i1 < P.length && P[i1][6] === only) i1++; }
+    else while (i1 < P.length && P[i1][6] < n) i1++;
+    for (var tries = 0; tries < 80; tries++) {
+      i = only != null ? i0 + ((r() * (i1 - i0)) | 0) : btPick(r, n);
+      k = btPoint(r, P[i], btP, V);
+      if (btSeen(btP, V.v, i0, i1)) break;
+    }
+    if (only != null) {
+      btC[0] = btC[1] = btC[2] = 0;
+      for (j = i0; j < i1; j++) { btC[0] += (P[j][0] + P[j][1]) / 2; btC[1] += (P[j][4] + P[j][5]) / 2; btC[2] += (P[j][2] + P[j][3]) / 2; }
+      btC[0] /= i1 - i0; btC[1] /= i1 - i0; btC[2] /= i1 - i0;
+      V.put(btP, out, btC);
+    } else V.put(btP, out);
+    out[2] = i; out[3] = btP[3];
+    return k;
+  }
+  // (a piece's step and colour in one number, as the shader reads it back: step * 8 + colour, / 255)
+  function btCode(i) { return (BT.pieces[i][6] * 8 + BT.pieces[i][7]) / 255; }
+
+  // BrickTrack: the build, in 3D, on a desk. Built at its final size (a stud is BT.s wide; the
+  // shader sets pieces down and lifts the next one as a ghost). Kinds: 1 a piece's edges (a:
+  // along the edge), 2 its faces (a: the shade), 3 its studs, all three with c: its step and
+  // colour, and b: the step (/ 16) whose pieces hide the point from where the story looks
+  // (BT.tilt), 0 for none (what is always hidden is left out, so the build reads as solid);
+  // 4 the desk's grain (a: along the line), 6 loose pieces lying next to the build (c: step and
+  // colour), 5 dust.
+  G.btBuild = function (N) {
+    var b = new Builder(N, 251), r = b.r, P = [0, 0, 0, 0], s = BT.s, V = btView(BT.tilt[0], BT.tilt[1]), j;
+    // loose pieces on the desk: [x, z, turn, long, wide, colour]
+    var loose = [[-2.6, 5.6, 0.5, 2, 1, 4], [9.6, 5.2, -0.4, 2, 2, 0], [9.4, -1.8, 0.9, 4, 1, 0], [-2.2, -2.0, -0.7, 1, 1, 1]];
+    for (var i = 0; i < N; i++) {
+      var u = r(), x, y, z, t = r();
+      if (u < 0.09) {
+        // the desk: lines of wood grain along it, a little wavy
+        var ln = Math.floor(r() * 9), gz = -3 + ln * 1.25 + Math.sin(t * 7 + ln * 2.1) * 0.16;
+        x = -5 + t * 17; z = gz;
+        if (x > -1.3 && x < 8.3 && z > -0.3 && z < 4.3) { i--; continue; }
+        b.put((x - BT.cx) * s, -BT.cy * s, (z - BT.cz) * s, r() * 0.2, 4, t, ln / 16, 0, false);
+      } else if (u < 0.15) {
+        var L = loose[(r() * loose.length) | 0], c = Math.cos(L[2]), sn = Math.sin(L[2]);
+        var LB = [0, L[3], 0, L[4], 0, 0.4, 0, L[5], 1];
+        btPoint(r, LB, P);
+        // (its far sides are left out too: the eye, in the piece's own frame)
+        if (btBehind(P, [c * V.v[0] + sn * V.v[2], V.v[1], -sn * V.v[0] + c * V.v[2]], LB)) { i--; continue; }
+        x = L[0] + c * P[0] - sn * P[2]; z = L[1] + sn * P[0] + c * P[2];
+        b.put((x - BT.cx) * s, (P[1] - BT.cy) * s, (z - BT.cz) * s, r() * 0.3, 6, P[3], 0, L[5] / 255, false);
+      } else if (u < 0.18) {
+        b.put((r() * 2 - 1) * 0.95, (r() * 2 - 1) * 0.8, (r() * 2 - 1) * 0.6, r() * 0.3, 5, r(), 0, 0, false);
+      } else {
+        var bi = btPick(r, 10), k = btPoint(r, BT.pieces[bi], P), g = k === 2 ? 0 : 0.0014, cov = 0, hid = false;
+        for (j = 0; j < BT.pieces.length && !hid; j++) {
+          if (!btBehind(P, V.v, BT.pieces[j])) continue;
+          if (BT.pieces[j][6] <= BT.pieces[bi][6]) hid = true;
+          else if (!cov || BT.pieces[j][6] < cov) cov = BT.pieces[j][6];
+        }
+        if (hid) { i--; continue; }
+        b.put((P[0] - BT.cx) * s + gauss(r) * g, (P[1] - BT.cy) * s + gauss(r) * g, (P[2] - BT.cz) * s + gauss(r) * g, 0.08 + BT.pieces[bi][6] * 0.07 + r() * 0.15, k, P[3], cov / 16, btCode(bi));
+      }
+    }
+    b.box = [0.78, 0.5];
+    return b.done();
+  };
+
+  // BrickTrack: the manual, ten panels, a step each: the build so far, drawn, and in a box the
+  // pieces the step adds. Built at its final size (BT gives the panels). Kinds: 1 a panel's
+  // frame, 2 the drawing's lines, 3 its faces (a: the shade), 6 the box, 7 the pieces in it, all
+  // with b: the panel / 16 and (2, 3, 7) c: the piece's step and colour; 5 dust.
+  G.btManual = function (N) {
+    var b = new Builder(N, 252), r = b.r, P = [0, 0, 0, 0], Q = [0, 0], V = btView(BT.view[0], BT.view[1]), s = BT.ms;
+    // (the pieces in a box are drawn as large as the box allows, up to BT.cs a stud)
+    var cal = [], q, m;
+    for (q = 0; q < 10; q++) {
+      var hx = 0.01, hy = 0.01;
+      for (m = 0; m < 400; m++) { btSketch(r, 0, V, P, q); hx = Math.max(hx, Math.abs(P[0])); hy = Math.max(hy, Math.abs(P[1])); }
+      cal.push(Math.min(BT.cs, 0.07 / hx, 0.038 / hy));
+    }
+    for (var i = 0; i < N; i++) {
+      var u = r(), w = r() * 23.5, pn = 0;
+      while (pn < 9 && w > 1 + pn * 0.3) { w -= 1 + pn * 0.3; pn++; }
+      var cx = BT.px[pn % 2], cy = BT.py[(pn / 2) | 0], bb = pn / 16, o = pn * 0.07 + r() * 0.25, bx = cx - BT.hw + 0.1, by = cy + BT.hh - 0.07, k;
+      if (u < 0.13) { onRoundRect(r, Q, cx, cy, BT.hw, BT.hh, 0.025); b.put(Q[0] + gauss(r) * 0.0015, Q[1] + gauss(r) * 0.0015, 0, o, 1, r(), bb, 0); }
+      else if (u < 0.17) { onRoundRect(r, Q, bx, by, 0.085, 0.052, 0.012); b.put(Q[0] + gauss(r) * 0.0011, Q[1] + gauss(r) * 0.0011, 0, o, 6, r(), bb, 0); }
+      else if (u < 0.27) {
+        k = btSketch(r, 0, V, P, pn);
+        if (k === 2 && r() < 0.6) { i--; continue; }
+        b.put(bx + P[0] * cal[pn] + gauss(r) * 0.0009, by - 0.003 + P[1] * cal[pn] + gauss(r) * 0.0009, 0, o, 7, P[3], bb, btCode(P[2]));
+      } else if (u < 0.96) {
+        k = btSketch(r, pn + 1, V, P);
+        var g = k === 2 ? 0 : 0.0011;
+        b.put(cx + 0.115 + P[0] * s + gauss(r) * g, cy - 0.012 + P[1] * s + gauss(r) * g, 0, o, k === 2 ? 3 : 2, P[3], bb, btCode(P[2]));
+      } else b.put((r() * 2 - 1) * 0.95, (r() * 2 - 1) * 1.0, -0.08 + gauss(r) * 0.04, r() * 0.3, 5, r(), 0, 0, false);
+    }
+    b.box = [0.86, 0.9];
+    return b.done();
+  };
+
+  // BrickTrack: the 310 labeled test photos, a tile each: a row for each step (step 1 on top),
+  // its 31 photos across. A tile also holds how the baseline did on one photo of its step: the
+  // exact step first, then one step off, then further off (BT.exact, BT.off1; the measured
+  // counts, not which photo it was). Built at its final size. Kinds: 1 a tile's edge, 2 its
+  // inside, both with a: its place across / 31, b: its row / 16 and c: 0 exact, 1/4 one off,
+  // 2/4 further; 5 dust.
+  G.btPhotos = function (N) {
+    var b = new Builder(N, 253), r = b.r, Q = [0, 0];
+    for (var i = 0; i < N; i++) {
+      var u = r(), row = (r() * 10) | 0, col = (r() * 31) | 0, cx = BT.tx0 + col * BT.tdx, cy = BT.ty0 - row * BT.tdy;
+      var res = col < BT.exact[row] ? 0 : col < BT.exact[row] + BT.off1[row] ? 1 : 2, o = col / 31 * 0.6 + row * 0.03 + r() * 0.1;
+      if (u < 0.5) { onRoundRect(r, Q, cx, cy, BT.tw, BT.th, 0.008); b.put(Q[0] + gauss(r) * 0.0009, Q[1] + gauss(r) * 0.0009, 0, o, 1, (col + 0.5) / 31, row / 16, res / 4); }
+      else if (u < 0.955) b.put(cx + (r() * 2 - 1) * (BT.tw - 0.004), cy + (r() * 2 - 1) * (BT.th - 0.004), 0, o, 2, (col + 0.5) / 31, row / 16, res / 4);
+      else b.put((r() * 2 - 1) * 0.98, (r() * 2 - 1) * 0.95, -0.08 + gauss(r) * 0.04, r() * 0.3, 5, r(), 0, 0, false);
+    }
+    b.box = [0.9, 0.8];
+    return b.done();
+  };
+
   // The end card: the BÖ monogram inside a ring. Kinds: 0/1 text, 3 ring, 4 sparkles.
   G.mark = function (N, font) {
     var b = new Builder(N, 101), r = b.r, nText = Math.round(N * 0.6);
