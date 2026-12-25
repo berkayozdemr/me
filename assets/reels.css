@@ -452,8 +452,9 @@ html.profile-open .pf-backdrop { opacity: 1; pointer-events: auto; }
 .pf-bio p { margin: 0 0 4px; font-size: 14px; line-height: 1.42; }
 .pf-title { font-weight: 750; }
 .pf-title b { background: linear-gradient(100deg, #4cc9ff, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.pf-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 18px; }
-.pf-actions .btn { flex: 1 1 auto; padding-inline: 12px; }
+.pf-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 14px 0 18px; }
+.pf-actions .btn { padding-inline: 12px; }
+.pf-actions .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .pf-tab { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 10px 0; border-top: 1px solid var(--line); font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .pf-tab svg { width: 15px; height: 15px; }
 .pf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
