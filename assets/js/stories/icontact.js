@@ -308,7 +308,7 @@
       }
 
       /* ---------- 0: the cover ---------- */
-      kicker(0.3, 'CASE 09', 'Open source · 2026', 7.4);
+      kicker(0.3, 'CASE 10', 'Open source · 2026', 7.4);
       if (!gl) head(0.4, ['ICONTACT'], 7.4, { cls: 'st-name', x: 180, y: 268, lh: 54, anchor: 'middle' });
       var cs = head(3.2, ['Eye contact for video calls.', '*Built to learn Rust.*'], 7.3, { cls: 'st-sub', x: 180, y: 372, lh: 24, anchor: 'middle' });
       k.shine(cs.items[1], at(4.4), 1.1);
@@ -625,7 +625,7 @@
       k.out(lic, at(115.6), { y: 6, dur: 0.3 });
 
       /* ---------- 116: the end ---------- */
-      kicker(117.6, 'CASE 09', 'Open source · 2026', 123.6);
+      kicker(117.6, 'CASE 10', 'Open source · 2026', 123.6);
       if (!gl) head(117.8, ['ICONTACT'], 123.6, { cls: 'st-name', x: 180, y: 268, lh: 54, anchor: 'middle' });
       k.flash(at(120), 0.9);
       var hm = head(120.2, ['You look at your screen.', '*They see you look at them.*'], 123.5, { cls: 'st-h2', x: 166, y: 364, lh: 28, anchor: 'middle' });

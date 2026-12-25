@@ -184,7 +184,7 @@
       });
 
       /* ---------- 0: the cover ---------- */
-      kicker(0.3, 'CASE 06', 'Insurance · Sompo · 2023–26', 7.4);
+      kicker(0.3, 'CASE 07', 'Insurance · Sompo · 2023–26', 7.4);
       if (!gl) head(0.4, ['FLEET', 'REPORTING'], 7.4, { cls: 'st-name', x: 180, y: 250, lh: 54, anchor: 'middle' });
       var cs = head(3.2, ['Sales reports, from hours to *minutes.*'], 7.3, { cls: 'st-sub', x: 180, y: 372, lh: 24, anchor: 'middle' });
       k.shine(cs.items[0], at(4.4), 1.1);
@@ -442,7 +442,7 @@
       });
 
       /* ---------- 101: the end ---------- */
-      kicker(102.6, 'CASE 06', 'Insurance · Sompo · 2023–26', 107.6);
+      kicker(102.6, 'CASE 07', 'Insurance · Sompo · 2023–26', 107.6);
       if (!gl) head(102.8, ['FLEET', 'REPORTING'], 107.6, { cls: 'st-name', x: 180, y: 250, lh: 54, anchor: 'middle' });
       k.flash(at(104), 0.9);
       var hm = head(104.2, ['Hours → *minutes.*'], 107.5, { cls: 'st-h2 st-h2-l', x: 180, y: 374, lh: 30, anchor: 'middle' });

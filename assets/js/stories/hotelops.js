@@ -285,7 +285,7 @@
       }
 
       /* ---------- 0: the cover ---------- */
-      kicker(0.3, 'CASE 03', 'Client project · 2026', 7.4);
+      kicker(0.3, 'CASE 04', 'Client project · 2026', 7.4);
       if (!gl) head(0.4, ['HOTEL', 'OPS'], 7.4, { cls: 'st-name', x: 180, y: 240, lh: 54, anchor: 'middle' });
       var cs = head(3.2, ['One platform for', '*hotels and hospitals.*'], 7.3, { cls: 'st-sub', x: 180, y: 372, lh: 24, anchor: 'middle' });
       k.shine(cs.items[1], at(4.4), 1.1);
@@ -628,7 +628,7 @@
       head(112.4, ['159 of them, each with its reason.'], 115.6, { cls: 'st-b', y: 190, lh: 18 });
 
       /* ---------- 116: the end ---------- */
-      kicker(117.6, 'CASE 03', 'Client project · 2026', 123.6);
+      kicker(117.6, 'CASE 04', 'Client project · 2026', 123.6);
       if (!gl) head(117.8, ['HOTEL', 'OPS'], 123.6, { cls: 'st-name', x: 180, y: 240, lh: 54, anchor: 'middle' });
       k.flash(at(120), 0.9);
       var hm = head(120.2, ['One platform.', '*Every room.*'], 123.5, { cls: 'st-h2 st-h2-l', x: 180, y: 368, lh: 30, anchor: 'middle' });

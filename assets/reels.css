@@ -304,6 +304,24 @@ html:not(.gl-on) .reel.on .poster { opacity: 0; }
 .st-grain { position: absolute; inset: -60%; opacity: 0.055; pointer-events: none; background-size: 128px 128px; animation: st-grain 0.5s steps(5) infinite; }
 @keyframes st-grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-6%, 4%); } 40% { transform: translate(5%, -5%); } 60% { transform: translate(-3%, 7%); } 80% { transform: translate(7%, 2%); } 100% { transform: translate(0, 0); } }
 .reel.story-on .caps { display: none; }
+
+/* ---------- a clip: a reel that is a video file (reels.js) ---------- */
+/* The video sits between the bar at the top and the line at the bottom, as large as it fits;
+   behind it, its own colours as a glow (a tiny copy of the picture, blurred). The reel shows
+   its cover until the video has a frame. */
+.clip {
+  position: absolute; z-index: 1; left: 0; right: 0; top: calc(58px + env(safe-area-inset-top)); bottom: calc(112px + env(safe-area-inset-bottom));
+  display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; pointer-events: none; opacity: 0; transition: opacity 0.4s;
+}
+.clip video { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; background: #000; box-shadow: 0 16px 60px rgba(0, 0, 0, 0.5); }
+.clip-glow {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+  transform: scale(1.35); filter: blur(42px) saturate(1.35); opacity: 0; transition: opacity 0.8s;
+}
+.reel.on.clip-on .clip { opacity: 1; }
+.reel.on.clip-on .clip-glow { opacity: 0.6; }
+.reel.on.clip-on .poster { opacity: 0; }
+html:not(.gl-on) .reel.has-clip.on:not(.clip-on) .poster { opacity: 1; }
 .labels { position: absolute; inset: 0; pointer-events: none; }
 .lab {
   position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap;
@@ -388,9 +406,9 @@ html:not(.gl-on) .reel.on .poster { opacity: 0; }
 .state { position: absolute; z-index: 5; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, 0.42); opacity: 0; pointer-events: none; }
 .state svg { width: 36px; height: 36px; fill: #fff; stroke: #fff; }
 .state.show { animation: state 0.75s var(--ease) forwards; }
-.reel.paused .state { opacity: 1; animation: none; }
-.reel.paused .state svg { display: none; }
-.reel.paused .state::after { content: ''; width: 0; height: 0; margin-left: 6px; border-style: solid; border-width: 16px 0 16px 26px; border-color: transparent transparent transparent #fff; }
+.reel.paused .state, .reel.blocked .state { opacity: 1; animation: none; }
+.reel.paused .state svg, .reel.blocked .state svg { display: none; }
+.reel.paused .state::after, .reel.blocked .state::after { content: ''; width: 0; height: 0; margin-left: 6px; border-style: solid; border-width: 16px 0 16px 26px; border-color: transparent transparent transparent #fff; }
 @keyframes state { 0% { opacity: 0; transform: scale(0.6); } 25% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.15); } }
 .hearts { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
 .burst { position: absolute; width: 0; height: 0; }
@@ -431,6 +449,17 @@ html:not(.gl-on) .reel.on .poster { opacity: 0; }
 .act-like.pop svg { animation: pop 0.45s var(--ease); }
 @keyframes pop { 0% { transform: scale(1); } 35% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .act-share svg { transform: rotate(-8deg); }
+
+/* (under a clip the actions are a row, so that nothing covers the video; on a wide screen they
+   are beside the reel anyway) */
+@media (max-width: 1099px) {
+  .has-clip .clip { bottom: calc(160px + env(safe-area-inset-bottom)); place-items: end center; }
+  .has-clip .rail { left: 4%; right: 4%; bottom: calc(112px + env(safe-area-inset-bottom)); flex-direction: row; gap: 20px; }
+  .has-clip .act { flex-direction: row; gap: 6px; min-width: 0; min-height: 40px; font-size: 13.5px; }
+  .has-clip .act svg { width: 27px; height: 27px; }
+  .has-clip .act-info { margin-left: auto; }
+  .has-clip .meta { right: 4%; }
+}
 
 /* ---------- the profile ---------- */
 .profile {
