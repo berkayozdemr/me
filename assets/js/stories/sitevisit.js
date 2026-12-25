@@ -304,7 +304,7 @@
       }
 
       /* ---------- 0: the cover ---------- */
-      kicker(0.3, 'CASE 08', 'Big Berlin Hack · 2026', 7.4);
+      kicker(0.3, 'CASE 09', 'Big Berlin Hack · 2026', 7.4);
       if (!gl) big(0.4, ['SITE VISIT', 'COPILOT'], 7.4, 180, 244);
       var cs = head(3.2, ['The site-visit checklist,', '*filled from photos.*'], 7.3, { cls: 'st-sub', x: 180, y: 372, lh: 24, anchor: 'middle' });
       k.shine(cs.items[1], at(4.4), 1.1);
@@ -652,7 +652,7 @@
       sub(112.4, 'What the numbers do not prove, too.', 115.6);
 
       /* ---------- 116: the end ---------- */
-      kicker(117.6, 'CASE 08', 'Big Berlin Hack · 2026', 123.6);
+      kicker(117.6, 'CASE 09', 'Big Berlin Hack · 2026', 123.6);
       if (!gl) big(117.8, ['SITE VISIT', 'COPILOT'], 123.6, 180, 244);
       k.flash(at(120), 0.9);
       var hm = head(120.2, ['Checklist filled.', '*Before you leave.*'], 123.5, { cls: 'st-h2 st-h2-l', x: 180, y: 368, lh: 30, anchor: 'middle' });

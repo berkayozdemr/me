@@ -247,7 +247,7 @@
       }
 
       /* ---------- 0: the cover ---------- */
-      kicker(0.3, 'CASE 10', 'Side project · 2026', 7.4);
+      kicker(0.3, 'CASE 11', 'Side project · 2026', 7.4);
       if (!gl) head(0.4, ['TURKIC', 'GIT'], 7.4, { cls: 'st-name', x: 180, y: 240, lh: 54, anchor: 'middle' });
       var cs = head(3.2, ['2,200 years of Turkic history,', '*told as a git repository.*'], 7.3, { cls: 'st-sub', x: 180, y: 372, lh: 24, anchor: 'middle' });
       k.shine(cs.items[1], at(4.4), 1.1);
@@ -486,7 +486,7 @@
       k.inn(s5, at(84.6), { y: 6, dur: 0.5 }); k.out(s5, at(87.6), { y: 6, dur: 0.3 });
 
       /* ---------- 88: the end ---------- */
-      kicker(89.6, 'CASE 10', 'Side project · 2026', 95.6);
+      kicker(89.6, 'CASE 11', 'Side project · 2026', 95.6);
       if (!gl) head(89.8, ['TURKIC', 'GIT'], 95.6, { cls: 'st-name', x: 180, y: 240, lh: 54, anchor: 'middle' });
       k.flash(at(92), 0.9);
       var hm = head(92.2, ['History, in', '*version control.*'], 95.5, { cls: 'st-h2 st-h2-l', x: 180, y: 368, lh: 30, anchor: 'middle' });

@@ -246,7 +246,7 @@
       }
 
       /* ---------- 0: the cover ---------- */
-      kicker(0.3, 'CASE 11', 'University project · 2026', 7.4);
+      kicker(0.3, 'CASE 12', 'University project · 2026', 7.4);
       if (!gl) head(0.4, ['BRICK', 'TRACK'], 7.4, { cls: 'st-name', x: 180, y: 240, lh: 54, anchor: 'middle' });
       var cs = head(3.2, ['Which step is this build on?', '*One photo tells.*'], 7.3, { cls: 'st-sub', x: 180, y: 372, lh: 24, anchor: 'middle' });
       k.shine(cs.items[1], at(4.4), 1.1);
@@ -548,7 +548,7 @@
       k.out(nxt, at(91.6), { y: 6, dur: 0.3 });
 
       /* ---------- 92: the end ---------- */
-      kicker(93.6, 'CASE 11', 'University project · 2026', 99.6);
+      kicker(93.6, 'CASE 12', 'University project · 2026', 99.6);
       if (!gl) head(93.8, ['BRICK', 'TRACK'], 99.6, { cls: 'st-name', x: 180, y: 240, lh: 54, anchor: 'middle' });
       k.flash(at(96), 0.9);
       var hm = head(96.2, ['From a photo', '*to the step.*'], 99.5, { cls: 'st-h2 st-h2-l', x: 180, y: 368, lh: 30, anchor: 'middle' });

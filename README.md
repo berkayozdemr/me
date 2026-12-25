@@ -1,6 +1,6 @@
 # berkayoezdemir.com
 
-Berkay Özdemir, AI engineer: twelve projects as a feed of short Reels. Swipe or scroll to the next project, double-tap to like, and leave a comment. Live at https://berkayoezdemir.com/
+Berkay Özdemir, AI engineer: thirteen projects as a feed of short Reels. Swipe or scroll to the next project, double-tap to like, and leave a comment. Live at https://berkayoezdemir.com/
 
 Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves `main` from the repo root, so every push to `main` goes live in about a minute. Views, likes and comments are kept in a free Supabase project.
 
@@ -22,6 +22,7 @@ Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves `main` fr
   5. **Built with:** the stack, one name per beat.
   6. **How it works:** the shape redraws itself as the project's pipeline; its four steps light up one at a time with a keyword and a short line, and the nodes get their names.
   7. **Outro:** the figures that came of it, and a nudge to like, comment or swipe on.
+- **A reel can also be a video file.** AIDE's is: its 55-second film plays in the middle of the reel, with the film's own colours as a glow behind it, and on a phone the like, comment and share buttons sit in a row under it, so nothing covers the picture. It pauses, scrubs, loops and counts views like the other reels. The video file has no sound of its own and is always muted, so every browser lets it start by itself; its sound is a separate file that plays through the same sound system as the score, and follows the video. If a browser refuses to start the video (a phone in low power mode does), the reel shows a play button, and one tap starts it.
 - **Controls:** tap to pause, hold to pause while holding (the captions hide), double-tap to like, drag the line at the bottom to scrub. Keys: ↑ ↓ (or J K) next and previous reel, Space pause, ← → 3 seconds back and forward, L like, C comments, M sound, Esc close.
 - **CV.** The CV button in the profile (next to "Email me"), on the contact reel and in the profile's details downloads `assets/cv.pdf`, saved as `Berkay-Ozdemir-CV.pdf`. On a phone, swiping right on a reel does the same.
 - **No sign-in, no welcome card.** The first reel starts playing at once, silently; the first tap anywhere (or the "Tap for sound" hint, or the sound button) turns the music on, because browsers only play sound after one. That first tap on a reel doesn't pause it.
@@ -46,7 +47,8 @@ Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves `main` fr
 - `assets/reels.css`: the styles (phone, tablet and wide screen; reduced motion).
 - `assets/vendor/gsap.min.js`: GSAP 3.15.1 (the caption timelines).
 - `assets/fonts/`: Archivo, variable weight and width, subset to Latin and Turkish (SIL Open Font License, `OFL.txt`).
-- `assets/audio/`: the score and sound effects, made for this site with ElevenLabs.
+- `assets/audio/`: the score and sound effects, made for this site with ElevenLabs, and `aide.mp3`, the sound of AIDE's film.
+- `assets/video/aide.mp4`: AIDE's film, the picture only (from `site/video/aide.mp4` in the AIDE repository, not encoded again).
 - `assets/og.jpg`: the preview image for shared links. `assets/cv.pdf`: the CV that every CV button downloads. To publish a new CV, replace this file and keep its name, so its address (`https://berkayoezdemir.com/assets/cv.pdf`) never changes.
 
 ## Adding a project
@@ -54,6 +56,9 @@ Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves `main` fr
 2. Give it a shape in `FILM` (reuse one, or write a generator in `shapes.js` and add it to `GEN` in `reels.js`) and a pipeline in `PIPE` (its nodes' step numbers match the four steps).
 3. Add the id to the two lists of reels in `supabase/setup.sql` (`reel_ok` and `reel_stats`) and run the script again in Supabase, so the new reel can get views, likes and comments.
 4. The reel's timing is worked out from its content; nothing needs timing by hand.
+5. The number of projects and their order are also written out by hand in a few places, so bring them in line: in `index.html` the two page descriptions, the number in the profile, the list in the structured data (`hasPart`) and the text version in `<noscript>`; the line "13 projects, one reel each." in the share image `assets/og.jpg`; and the `CASE 02` style labels in `assets/js/stories/<id>.js` (two per file), which follow a project's place in the feed.
+
+To show a video instead of a drawn reel, give the entry a `clip` and skip step 2: `clip: { src, audio, dur, w, h, sound }`, where `src` is the video without a sound track (`ffmpeg -i film.mp4 -an -c:v copy -movflags +faststart assets/video/<id>.mp4`), `audio` is its sound as a file of its own (`ffmpeg -i film.mp4 -vn -b:a 128k assets/audio/<id>.mp3`), `dur` its length in seconds, `w` and `h` its size, and `sound` the line next to the note at the bottom of the reel. The entry still needs its words, which the details panel and the text version show. Also add the project to the text version in `index.html` (inside `<noscript>`), to its counts and to its list for search engines.
 
 ## Fallbacks
 - Without WebGL2 (or with `?lite` in the address) each reel shows its hook word as a still picture behind the captions; everything else works.

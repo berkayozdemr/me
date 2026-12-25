@@ -313,7 +313,7 @@
       }
 
       /* ---------- 0: the cover ---------- */
-      kicker(0.3, 'CASE 04', 'Stealth startup · 2026', 7.4);
+      kicker(0.3, 'CASE 05', 'Stealth startup · 2026', 7.4);
       if (!gl) head(0.4, ['9 IN 1'], 7.4, { cls: 'st-name', x: 180, y: 268, lh: 54, anchor: 'middle' });
       var cs = head(3.2, ['Container tracking,', '*on times you can trust.*'], 7.3, { cls: 'st-sub', x: 180, y: 372, lh: 24, anchor: 'middle' });
       k.shine(cs.items[1], at(4.4), 1.1);
@@ -628,7 +628,7 @@
       k.out(rw, at(115.6), { y: 6, dur: 0.3 });
 
       /* ---------- 116: the end ---------- */
-      kicker(117.6, 'CASE 04', 'Stealth startup · 2026', 123.6);
+      kicker(117.6, 'CASE 05', 'Stealth startup · 2026', 123.6);
       if (!gl) head(117.8, ['9 IN 1'], 123.6, { cls: 'st-name', x: 180, y: 268, lh: 54, anchor: 'middle' });
       k.flash(at(120), 0.9);
       var hm = head(120.2, ['Nine sources.', '*One clock.*'], 123.5, { cls: 'st-h2 st-h2-l', x: 180, y: 368, lh: 30, anchor: 'middle' });

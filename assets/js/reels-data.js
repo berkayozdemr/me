@@ -2,10 +2,61 @@
    word: the particle headline the reel opens on; hook: the first caption (<b> = stands out).
    kpis: [shown, count up to, prefix, suffix, label]; steps: the four steps of its pipeline
    (keyword, sentence); figs: figures that come with the last step. The rest is the
-   project page (details panel). FILM and PIPE say how the particles draw it. */
+   project page (details panel). FILM and PIPE say how the particles draw it.
+   clip: a project whose reel is a video file instead: { src, audio (its sound, as a file of
+   its own), dur (seconds), w, h, sound (the line next to the note at the bottom) }. */
 (function () {
   'use strict';
   var REELS = [
+    {
+      id: "aide",
+      title: "AIDE",
+      c1: "#9d6bff",
+      c2: "#fad644",
+      ctx: "Open-source IDE · 2026",
+      tag: "",
+      word: ["AIDE"],
+      hook: "Stop waiting. <b>Watch your AI code.</b>",
+      pitch: "A desktop app that shows each change your AI coding agent makes before it is made, and explains what it does and why.",
+      role: "<b>My own product.</b> The idea and every product decision. The code and the video were made with Claude, at my direction.",
+      kpis: [
+        ["3", 3, "", "", "kinds of reader: new to coding, learning a new tech, keeping an eye on the AI"],
+        ["3", 3, "", "", "languages: English, German and Turkish"],
+        ["230+", 230, "", "+", "automated tests, run on Windows for every pull request"]
+      ],
+      stack: ["TypeScript", "Electron", "React", "Monaco", "Shiki", "Claude Code hooks", "Vitest"],
+      how: "The screen next to your coding agent: every change waits for you.",
+      steps: [
+        ["Connect", "AIDE adds hooks to Claude Code. You keep prompting where you always do."],
+        ["Hold", "Each change to a file is held, and shown before it is made."],
+        ["Explain", "The code is typed out, and Hex, a pixel wizard, says what it does and why."],
+        ["Next", "You press <b>Next</b>, and Claude Code goes on. Or you step in."]
+      ],
+      figs: [
+        ["2", "systems: Mac and Windows"],
+        ["0", "files of your project changed by AIDE itself"]
+      ],
+      links: [["Get AIDE", "https://ki-ide.com"], ["Code", "https://github.com/berkayozdemr/aide"]],
+      note: "Open source",
+      full: "AIDE: watch your AI code, and understand every step",
+      meta: "My own product · 2026 · Open source (MIT)",
+      about: "AIDE is a quiet desktop app for watching and learning what your AI coding agent does. You keep prompting in Claude Code as you do now, and AIDE is the screen next to it. It shows each change before it is made, typed out letter by letter, the way a person would write it. Next to the code stands Hex, a small pixel wizard, who says what the change does and why, and Claude Code waits until you press Next. When you have seen enough, you fast-forward one step or the rest of the request. AIDE itself never changes your project's files. It is free and open source, for Macs with Apple silicon and for Windows, at ki-ide.com.",
+      more: [
+        ["How it works", [
+          "Connect adds hooks to Claude Code's settings. Each hook passes its event to AIDE over a private socket; on Windows, over a port that only this computer can reach, with a secret that is new at each start. When AIDE is closed, the hooks do nothing.",
+          "Changes to files become steps, and each step is held. The finished text goes into the editor hidden and appears at the pace of someone typing, about 15 keys a second, so the colours are right from the first letter.",
+          "Hex explains each step in a sentence or two: what it does, and why. Claude Code writes these notes itself, and is told who is reading.",
+          "Three kinds of reader: new to coding (everyday words, and a short lesson for every new idea), learning a new tech (what is particular to it, next to what you know), and keeping an eye on the AI (a line each, and a yellow \"Check this\" for guesses, risks and things you didn't ask for).",
+          "Next approves the change on screen. Fast-forward lets one step or the whole request go ahead, and a countdown can let each step go by itself after enough time to read it.",
+          "Shell commands that can change the project's files are held too: a parser for shell and PowerShell reads each command, and holds the ones it can't judge.",
+          "Select code in a step and ask about it. A copy of the conversation answers, and it can only read files.",
+          "English, German and Turkish, in the app and in what Hex says. 230+ automated tests drive the real app, and GitHub runs them on Windows for every pull request."
+        ]]
+      ],
+      fullStack: "TypeScript, Electron, React, Zustand, Monaco, Shiki, ripgrep, Claude Code hooks, Vite, Vitest, Playwright, GitHub Actions",
+      caseNote: "Version 0.1.2, an early release. The video is a demo: the app in it is real, and Claude Code's side is scripted.",
+      clip: { src: "assets/video/aide.mp4", audio: "assets/audio/aide.mp3", dur: 55, w: 1080, h: 1350, sound: "Original sound · AIDE" }
+    },
     {
       id: "xsta",
       title: "xsta",
