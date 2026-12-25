@@ -454,6 +454,7 @@ html:not(.gl-on) .reel.has-clip.on:not(.clip-on) .poster { opacity: 1; }
    are beside the reel anyway) */
 @media (max-width: 1099px) {
   .has-clip .clip { bottom: calc(160px + env(safe-area-inset-bottom)); place-items: end center; }
+  .has-wide .clip { place-items: center; }
   .has-clip .rail { left: 4%; right: 4%; bottom: calc(112px + env(safe-area-inset-bottom)); flex-direction: row; gap: 20px; }
   .has-clip .act { flex-direction: row; gap: 6px; min-width: 0; min-height: 40px; font-size: 13.5px; }
   .has-clip .act svg { width: 27px; height: 27px; }
