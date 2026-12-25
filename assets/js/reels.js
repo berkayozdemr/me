@@ -156,7 +156,7 @@
   }
   // (a project with an explainer, story.js, plays that instead of the standard reel)
   var STORIES = !!W.Story && !!W.WebGL2RenderingContext && !/[?&](lite|nostory)\b/.test(location.search);
-  LIST.forEach(function (r) { r.story = STORIES ? W.Story.get(r) : null; r.plan = plan(r); });
+  LIST.forEach(function (r) { r.story = STORIES && !r.clip ? W.Story.get(r) : null; r.plan = plan(r); });
 
   /* ---------- the page ---------- */
   var feed = $('#feed'), panel = $('#panel'), profile = $('#profile'), toastEl = $('#toast');
@@ -254,7 +254,7 @@
     a.setAttribute('aria-roledescription', 'reel');
     a.setAttribute('aria-label', (r.kind === 'project' ? r.title + ', project ' + r.i + ' of ' + NPROJ : r.title));
     if (r.story) a.classList.add('has-story');
-    if (r.clip) a.classList.add('has-clip');
+    if (r.clip) { a.classList.add('has-clip'); if (r.clip.w > r.clip.h) a.classList.add('has-wide'); }
     a.innerHTML =
       '<div class="media">' +
         coverHTML(r) +
@@ -692,8 +692,9 @@
     if (!cur || !started || Sound.muted || !playingNow()) { stopMusic(); return; }
     // (a clip's sound starts where its video is, once that is rolling: see clipFrame)
     if (cur.clip) {
-      if (!cur.track || !clipRolling(cur)) { stopMusic(); return; }
-      musicAt = 0; Sound.play(cur.vid.currentTime, cur.track); musicOn = true;
+      // (a clip without a sound of its own plays the reel's part of the score)
+      if (!clipRolling(cur)) { stopMusic(); return; }
+      musicAt = cur.track ? 0 : Sound.offset(cur.i); Sound.play(musicAt + cur.vid.currentTime, cur.track); musicOn = true;
       return;
     }
     // (the music under the reel: an explainer's own track, or the reel's part of the score;
@@ -760,9 +761,9 @@
     if (play && v.paused) { if (!r.blocked) clipPlay(r); } else if (!play && !v.paused) v.pause();
     if (play && clipRolling(r)) {
       t = clamp(v.currentTime, 0, r.plan.dur);
-      if (r.track && started && !Sound.muted) {
+      if (started && !Sound.muted) {
         var mp = musicOn ? Sound.position() : null;
-        if (!musicOn || (mp != null && Math.abs(mp - t) > 0.3 && now - r.syncAt > 1500)) { r.syncAt = now; startMusic(); }
+        if (!musicOn || (mp != null && Math.abs(mp - musicAt - t) > 0.3 && now - r.syncAt > 1500)) { r.syncAt = now; startMusic(); }
       }
     } else if (musicOn) stopMusic();
   }

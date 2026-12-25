@@ -4,7 +4,8 @@
    (keyword, sentence); figs: figures that come with the last step. The rest is the
    project page (details panel). FILM and PIPE say how the particles draw it.
    clip: a project whose reel is a video file instead: { src, audio (its sound, as a file of
-   its own), dur (seconds), w, h, sound (the line next to the note at the bottom) }. */
+   its own; without one the score plays), dur (seconds), w, h, sound (the line next to the
+   note at the bottom, for a clip with its own sound) }. */
 (function () {
   'use strict';
   var REELS = [
@@ -429,7 +430,8 @@
         ]]
       ],
       fullStack: "TypeScript, Node 22, Hono, React 19, Vite, Tailwind, Zod, Gemini, ClickHouse, Google Cloud Run & Cloud Storage, Vonage, Vitest, PWA",
-      caseNote: "The eval numbers come from one run on test visits I wrote, with generated photos: a regression set, not a benchmark."
+      caseNote: "The eval numbers come from one run on test visits I wrote, with generated photos: a regression set, not a benchmark. The photos in the video are Reonic's examples.",
+      clip: { src: "assets/video/sitevisit.mp4", dur: 119.567, w: 1920, h: 1080 }
     },
     {
       id: "icontact",
