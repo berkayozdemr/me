@@ -4,8 +4,9 @@
    (keyword, sentence); figs: figures that come with the last step. The rest is the
    project page (details panel). FILM and PIPE say how the particles draw it.
    clip: a project whose reel is a video file instead: { src, audio (its sound, as a file of
-   its own; without one the score plays), dur (seconds), w, h, sound (the line next to the
-   note at the bottom, for a clip with its own sound) }. */
+   its own; without one the score plays), dur (seconds), w, h, thumb (a still from the film,
+   3:4, for its tile and its cover), sound (the line next to the note at the bottom, for a
+   clip with its own sound) }. */
 (function () {
   'use strict';
   var REELS = [
@@ -56,7 +57,7 @@
       ],
       fullStack: "TypeScript, Electron, React, Zustand, Monaco, Shiki, ripgrep, Claude Code hooks, Vite, Vitest, Playwright, GitHub Actions",
       caseNote: "Version 0.1.2, an early release. The video is a demo: the app in it is real, and Claude Code's side is scripted.",
-      clip: { src: "assets/video/aide.mp4", audio: "assets/audio/aide.mp3", dur: 55, w: 1080, h: 1350, sound: "Original sound · AIDE" }
+      clip: { src: "assets/video/aide.mp4", audio: "assets/audio/aide.mp3", dur: 55, w: 1080, h: 1350, thumb: "assets/thumbs/aide.jpg", sound: "Original sound · AIDE" }
     },
     {
       id: "xsta",
@@ -431,7 +432,7 @@
       ],
       fullStack: "TypeScript, Node 22, Hono, React 19, Vite, Tailwind, Zod, Gemini, ClickHouse, Google Cloud Run & Cloud Storage, Vonage, Vitest, PWA",
       caseNote: "The eval numbers come from one run on test visits I wrote, with generated photos: a regression set, not a benchmark. The photos in the video are Reonic's examples.",
-      clip: { src: "assets/video/sitevisit.mp4", dur: 119.567, w: 1920, h: 1080 }
+      clip: { src: "assets/video/sitevisit.mp4", dur: 119.567, w: 1920, h: 1080, thumb: "assets/thumbs/sitevisit.jpg" }
     },
     {
       id: "icontact",

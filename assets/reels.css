@@ -244,6 +244,19 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .pw.long { font-size: clamp(28px, 11.2cqw, 90px); }
 .ps { margin: 3.4cqh 0 0; max-width: 88%; font-size: clamp(13px, 4.3cqw, 20px); font-weight: 650; line-height: 1.3; color: rgba(255, 255, 255, 0.9); text-wrap: balance; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); }
 .ps b { font-weight: 800; background: linear-gradient(100deg, var(--c1), var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* (a film's cover: a still from it under the bar at the top, fading into the reel, and the name
+   where it fades) */
+.still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.poster.has-still { justify-content: flex-end; padding-bottom: max(196px, 23cqh); }
+.poster .still {
+  inset: calc(58px + env(safe-area-inset-top)) 0 auto; height: auto; aspect-ratio: 3 / 4; max-height: 70cqh;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent);
+}
+.poster.has-still .pk { display: none; }
+.poster.has-still .pw, .poster.has-still .ps { position: relative; }
+.poster.has-still .ps { margin-top: 1.6cqh; }
+/* (the reel's shade would dim the name: it comes in with the video) */
+.reel:not(.clip-on) .poster.has-still ~ .shade { opacity: 0.25; }
 html.gl-on .reel.lit .poster, .reel.story-on.on .poster { opacity: 0; }
 /* (without the particles, the playing reel's own captions take over from its cover) */
 html:not(.gl-on) .reel.on .poster { opacity: 0; }
@@ -501,6 +514,17 @@ html.profile-open .pf-backdrop { opacity: 1; pointer-events: auto; }
 .tl-views { position: absolute; left: 5px; bottom: 5px; display: flex; align-items: center; gap: 2px; font-size: 11.5px; font-weight: 700; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
 .tl-views svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 2.4; }
 .tl-views[hidden] { display: none; }
+/* (a film: a still from it, its name in white at the bottom and a small label) */
+.tile.film { justify-content: flex-end; padding-bottom: 25px; gap: 2px; }
+.tile.film::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), transparent 22%, transparent 52%, rgba(0, 0, 0, 0.85) 84%); }
+.tile.film::after { z-index: 3; }
+.tile.film > span { z-index: 2; }
+.tile.film .tl-word { position: relative; background: none; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); }
+.tile.film .tl-title { display: none; }
+.tile.film .tl-n { color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
+.tile.film .still { transition: transform 0.3s var(--ease); }
+.tile.film:hover .still { transform: scale(1.05); }
+.tl-film { position: absolute; right: 5px; top: 5px; padding: 2px 5px; border-radius: 4px; background: #fff; color: #08090d; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; line-height: 1.2; text-transform: uppercase; }
 
 /* ---------- details and comments ---------- */
 .panel {
