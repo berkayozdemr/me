@@ -233,7 +233,9 @@
       name = r.cover || r.title; sub = r.hook;
     } else if (r.kind === 'intro') { k = '<b>' + NPROJ + '</b><i></i>Projects · one reel each'; name = P.name; sub = esc(P.title); }
     else { k = '<b>' + ICON.mail + '</b><i></i>Contact'; name = "Let's build the next one"; sub = 'Questions, or an idea of your own?'; }
-    return '<div class="poster" aria-hidden="true"><p class="pk">' + k + '</p><p class="pw' + (name.length > 14 ? ' long' : '') + '">' + esc(name) + '</p><p class="ps">' + sub + '</p></div>';
+    // (a film's cover is a still from it, behind the name)
+    var still = r.clip && r.clip.thumb;
+    return '<div class="poster' + (still ? ' has-still' : '') + '" aria-hidden="true">' + (still ? '<img class="still" src="' + esc(still) + '" alt="" decoding="async">' : '') + '<p class="pk">' + k + '</p><p class="pw' + (name.length > 14 ? ' long' : '') + '">' + esc(name) + '</p><p class="ps">' + sub + '</p></div>';
   }
 
   function metaHTML(r) {
@@ -1384,8 +1386,11 @@
       // (the name is sized so its longest word fits the tile: words never break in the middle)
       b.style.setProperty('--len', Math.max(5, longest));
       b.setAttribute('aria-label', 'Watch ' + r.title);
-      // (the same cover as the reel: its number and its name)
-      b.innerHTML = '<span class="tl-n">' + (r.i < 10 ? '0' : '') + r.i + '</span><span class="tl-word">' + esc(name) + '</span><span class="tl-title">' + esc(String(r.ctx).split(' · ')[0]) + '</span><span class="tl-views" hidden>' + ICON.play + '<b>0</b></span>';
+      // (the same cover as the reel: its number and its name; a film shows a still from it, and
+      // says that it is a film, so it stands apart from the drawn reels)
+      var still = r.clip && r.clip.thumb;
+      if (still) b.classList.add('film');
+      b.innerHTML = (still ? '<img class="still" src="' + esc(still) + '" alt="" decoding="async"><span class="tl-film">Film</span>' : '') + '<span class="tl-n">' + (r.i < 10 ? '0' : '') + r.i + '</span><span class="tl-word">' + esc(name) + '</span><span class="tl-title">' + esc(String(r.ctx).split(' · ')[0]) + '</span><span class="tl-views" hidden>' + ICON.play + '<b>0</b></span>';
       g.appendChild(b);
     });
     g.addEventListener('click', function (e) {
