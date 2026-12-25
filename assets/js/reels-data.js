@@ -431,7 +431,7 @@
       ],
       fullStack: "TypeScript, Node 22, Hono, React 19, Vite, Tailwind, Zod, Gemini, ClickHouse, Google Cloud Run & Cloud Storage, Vonage, Vitest, PWA",
       caseNote: "The eval numbers come from one run on test visits I wrote, with generated photos: a regression set, not a benchmark. The photos in the video are Reonic's examples.",
-      clip: { src: "assets/video/sitevisit.mp4", dur: 118, w: 1920, h: 1080 }
+      clip: { src: "assets/video/sitevisit.mp4", dur: 119.567, w: 1920, h: 1080 }
     },
     {
       id: "icontact",
