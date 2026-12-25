@@ -446,7 +446,7 @@
       pitch: "Eye-contact correction for your webcam, on your own processor. Built to learn Rust and real-time AI.",
       role: "<b>My open-source project.</b> I built it to learn Rust and how to run AI in real time.",
       kpis: [
-        ["8.1 ms", null, "", "", "a frame on one CPU thread, on an Apple M5 Pro"],
+        ["5.9 ms", null, "", "", "a frame on one CPU thread, on an Apple M5 Pro"],
         ["478", 478, "", "", "face points found in every picture"],
         ["123", 123, "", "", "automated tests"]
       ],
@@ -474,14 +474,15 @@
           "A pipeline that runs on every camera picture, 30 times a second: a face tracker (Google's MediaPipe models, converted to ONNX) finds 478 points, the gaze is read from where each iris sits in its eye, a small model says where each pixel of a 96 × 64 eye patch comes from, and the two patches are laid back into the picture.",
           "A gate of six checks that decides, every frame, how strongly to correct: how far the eyes would have to turn, how far sideways, the head's angle, whether the eye is open, how sure the tracker is, and your own slider. It fades over 150 ms and never snaps.",
           "My own training data, because every public set of real eye pictures I checked (8 of them) is for research only: 18,006 rendered scenes with 8 gaze directions for every eye, lit by 40 photographed rooms. The model trained on them has 629,811 weights and is 2.5 MB.",
-          "Real time on the processor alone: 8.1 ms a frame on one thread of an Apple M5 Pro at 1280 × 720, against a hard limit of 28 ms. The eye model it ships now cut its own part of that from 3.3 ms to 1.1 ms. On a slower machine, a ladder of four levels does less work instead of switching the correction off and on.",
+          "Real time on the processor alone: 5.9 ms a frame on one thread of an Apple M5 Pro at 1280 × 720, against a hard limit of 28 ms. The eye model takes 1.0 ms of that, for both eyes. On a slower machine, a ladder of four levels does less work instead of switching the correction off and on.",
           "A camera that meeting apps can pick: through OBS's virtual camera on macOS, and a camera of its own on Windows 11. Seen working in Microsoft Teams on both.",
           "No networking code at all: no telemetry, no update check, no account. All three models are built into the app, so it is one file.",
           "10,600 lines of Rust in 7 crates, with 123 automated tests, run on macOS and Windows in GitHub Actions."
         ]]
       ],
       fullStack: "Rust, ONNX Runtime, Google MediaPipe face models, egui, nokhwa, CoreMediaIO (through OBS), Media Foundation, PyTorch, Blender, GitHub Actions",
-      caseNote: "A learning project: only I have run it, on one MacBook and one Windows 11 PC. Zoom, FaceTime, browsers, glasses, dim rooms and slow machines are not tried yet. 8.1 ms was measured with the eye model before the one it ships now."
+      caseNote: "A learning project: only I have run it, on one MacBook and one Windows 11 PC. Zoom, FaceTime, browsers, glasses, dim rooms and slow machines are not tried yet. The eyes in the film are mine, from a webcam recording corrected by the app; the call picture in it is AI-made.",
+      clip: { src: "assets/video/icontact.mp4", dur: 52.8, w: 1080, h: 1350, thumb: "assets/thumbs/icontact.jpg" }
     },
     {
       id: "turkic",
