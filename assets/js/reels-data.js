@@ -413,7 +413,6 @@
         ["80 / 80", "hard photos handled right"]
       ],
       links: [
-        ["Live demo", "https://site-visit-copilot-xb7tutvdia-ey.a.run.app"],
         ["Code", "https://github.com/berkayozdemr/onSiteAssist"]
       ],
       note: "",
@@ -430,7 +429,7 @@
         ]]
       ],
       fullStack: "TypeScript, Node 22, Hono, React 19, Vite, Tailwind, Zod, Gemini, ClickHouse, Google Cloud Run & Cloud Storage, Vonage, Vitest, PWA",
-      caseNote: "The eval numbers come from one run on test visits I wrote, with generated photos: a regression set, not a benchmark. The live demo runs on the hackathon's cloud account and may go offline later."
+      caseNote: "The eval numbers come from one run on test visits I wrote, with generated photos: a regression set, not a benchmark."
     },
     {
       id: "icontact",
