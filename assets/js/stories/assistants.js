@@ -229,7 +229,7 @@
       }
 
       /* ---------- 0: the cover ---------- */
-      kicker(0.3, 'CASE 07', 'Insurance · Sompo · 2023–26', 7.4);
+      kicker(0.3, 'CASE 08', 'Insurance · Sompo · 2023–26', 7.4);
       if (!gl) head(0.4, ['AI', 'ASSISTANT'], 7.4, { cls: 'st-h st-xl', x: 180, y: 240, lh: 44, anchor: 'middle' });
       var cs = head(3.2, ['An AI assistant for', '*customer support.*'], 7.3, { cls: 'st-sub', x: 180, y: 382, lh: 24, anchor: 'middle' });
       k.shine(cs.items[1], at(4.4), 1.1);
@@ -454,7 +454,7 @@
       head(80.4, ['And new colleagues up to speed sooner.'], 83.6, { cls: 'st-b', y: 190, lh: 18 });
 
       /* ---------- 84: the end ---------- */
-      kicker(85.6, 'CASE 07', 'Insurance · Sompo · 2023–26', 91.6);
+      kicker(85.6, 'CASE 08', 'Insurance · Sompo · 2023–26', 91.6);
       if (!gl) head(85.8, ['AI', 'ASSISTANT'], 91.6, { cls: 'st-h st-xl', x: 180, y: 240, lh: 44, anchor: 'middle' });
       k.flash(at(88), 0.9);
       var hm = head(88.2, ['1,000+ people.', '*One assistant.*'], 91.5, { cls: 'st-h2 st-h2-l', x: 180, y: 380, lh: 30, anchor: 'middle' });

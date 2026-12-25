@@ -57,7 +57,7 @@ revoke all on public.likes, public.comments, public.owner_key, public.views from
 -- The reels that exist (likes and comments for anything else are refused).
 create or replace function public.reel_ok(p_reel text) returns boolean
 language sql immutable as $$
-  select p_reel = any (array['intro','xsta','jobscanner','hotelops','logistics','support','fleet',
+  select p_reel = any (array['intro','aide','xsta','jobscanner','hotelops','logistics','support','fleet',
     'assistants','sitevisit','icontact','turkic','bricktrack','kg','contact'])
 $$;
 
@@ -72,7 +72,7 @@ drop function if exists public.reel_stats(uuid);
 create function public.reel_stats(p_visitor uuid)
 returns table (reel text, likes bigint, comments bigint, liked boolean, views bigint)
 language sql stable security definer set search_path = public as $$
-  with r as (select unnest(array['intro','xsta','jobscanner','hotelops','logistics','support','fleet',
+  with r as (select unnest(array['intro','aide','xsta','jobscanner','hotelops','logistics','support','fleet',
     'assistants','sitevisit','icontact','turkic','bricktrack','kg','contact']) as reel)
   select r.reel,
     (select count(*) from likes l where l.reel = r.reel),

@@ -297,7 +297,7 @@
       }
 
       /* ---------- 0: the cover ---------- */
-      kicker(0.3, 'CASE 12', 'University project · 2026', 7.4);
+      kicker(0.3, 'CASE 13', 'University project · 2026', 7.4);
       // (without WebGL the name is set in type: smaller than the other reels', it is a long word)
       function name(b, outB) { head(b, ['KNOWLEDGE', 'GRAPH'], outB, { cls: 'st-name', x: 180, y: 246, lh: 44, anchor: 'middle' }).items.forEach(function (tx) { tx.style.fontSize = '40px'; }); }
       if (!gl) name(0.4, 7.4);
@@ -606,7 +606,7 @@
       k.out(nx, at(99.6), { y: 6, dur: 0.3 });
 
       /* ---------- 100: the end ---------- */
-      kicker(101.6, 'CASE 12', 'University project · 2026', 107.6);
+      kicker(101.6, 'CASE 13', 'University project · 2026', 107.6);
       if (!gl) name(101.8, 107.6);
       k.flash(at(104), 0.9);
       var hm = head(104.2, ['Three views.', '*One graph.*'], 107.5, { cls: 'st-h2 st-h2-l', x: 180, y: 368, lh: 30, anchor: 'middle' });

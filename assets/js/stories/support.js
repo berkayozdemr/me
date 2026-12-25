@@ -276,7 +276,7 @@
       }
 
       /* ---------- 0: the cover ---------- */
-      kicker(0.3, 'CASE 05', 'Insurance · Sompo · 2023–26', 7.4);
+      kicker(0.3, 'CASE 06', 'Insurance · Sompo · 2023–26', 7.4);
       if (!gl) head(0.4, ['SUPPORT', 'COPILOT'], 7.4, { cls: 'st-name', x: 180, y: 240, lh: 54, anchor: 'middle' });
       var cs = head(3.2, ['Support emails,', '*debugged by AI.*'], 7.3, { cls: 'st-sub', x: 180, y: 372, lh: 24, anchor: 'middle' });
       k.shine(cs.items[1], at(4.4), 1.1);
@@ -571,7 +571,7 @@
       k.out(pt, at(107.6), { y: 6, dur: 0.3 });
 
       /* ---------- 108: the end ---------- */
-      kicker(109.6, 'CASE 05', 'Insurance · Sompo · 2023–26', 115.6);
+      kicker(109.6, 'CASE 06', 'Insurance · Sompo · 2023–26', 115.6);
       if (!gl) head(109.8, ['SUPPORT', 'COPILOT'], 115.6, { cls: 'st-name', x: 180, y: 240, lh: 54, anchor: 'middle' });
       k.flash(at(112), 0.9);
       var hm = head(112.2, ['Debugged by AI.', '*Nothing leaves.*'], 115.5, { cls: 'st-h2 st-h2-l', x: 180, y: 368, lh: 30, anchor: 'middle' });

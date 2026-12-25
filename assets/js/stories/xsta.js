@@ -232,7 +232,7 @@
       }
 
       /* ---------- 0: the cover ---------- */
-      kicker(0.3, 'CASE 01', 'My own product · 2026', 7.4);
+      kicker(0.3, 'CASE 02', 'My own product · 2026', 7.4);
       if (!gl) head(0.4, ['XSTA'], 7.4, { cls: 'st-name', x: 180, y: 262, lh: 54, anchor: 'middle' });
       var cs = head(3.2, ['AI that turns viral posts into *Reels.*'], 7.3, { cls: 'st-sub', x: 180, y: 372, lh: 24, anchor: 'middle' });
       k.shine(cs.items[0], at(4.4), 1.1);
@@ -520,7 +520,7 @@
       head(112.4, ['that makes its own posts.'], 115.6, { cls: 'st-b', y: 190, lh: 18 });
 
       /* ---------- 116: the end ---------- */
-      kicker(117.6, 'CASE 01', 'My own product · 2026', 123.6);
+      kicker(117.6, 'CASE 02', 'My own product · 2026', 123.6);
       if (!gl) head(117.8, ['XSTA'], 123.6, { cls: 'st-name', x: 180, y: 262, lh: 54, anchor: 'middle' });
       k.flash(at(120), 0.9);
       var hm = head(120.2, ['Posts in. *Reels out.*'], 123.5, { cls: 'st-h2 st-h2-l', x: 180, y: 374, lh: 30, anchor: 'middle' });

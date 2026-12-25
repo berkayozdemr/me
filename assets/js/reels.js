@@ -15,6 +15,7 @@
                 one at a time, with a keyword and a short line each
      outro      the figures that came of it, and a nudge to like, comment or swipe on
    The first reel is the profile (name, title, what I build), the last one is contact.
+   A project with a clip (reels-data.js) plays that video file instead: see "a clip" below.
 
    Tap to pause, hold to pause while holding, double-tap to like. Likes, comments and guest
    names: social.js. Music and effects: sound.js. What the reels say: reels-data.js. */
@@ -114,6 +115,8 @@
   // the captions. Everything is on the beat (0.6 s).
   function plan(r) {
     if (r.story) return r.story.plan;
+    // (a clip is as long as its video, and nothing else is planned)
+    if (r.clip) return { seg: [], ev: [], steps: [], cue: {}, dur: r.clip.dur };
     var B = BEAT, p = { seg: [], ev: [], steps: [], cue: {} }, t = 0;
     function seg(t0, dur, a, b, style) { p.seg.push({ t0: t0, t1: t0 + dur, A: a, B: b, style: style }); }
     function ev(at, fx, k, shock) { p.ev.push({ t: at, fx: fx, k: k || 1, shock: !!shock }); }
@@ -240,7 +243,7 @@
     return '<div class="meta">' +
       '<button class="who" type="button" aria-label="Profile"><span class="av av-s">BÖ</span><b>' + esc(P.handle) + '</b>' + (r.kind === 'project' && r.tag ? '<span class="pill">' + esc(r.tag) + '</span>' : '') + '</button>' +
       '<p class="desc"><span class="txt">' + desc + ' <span class="tags">' + esc(tags) + '</span></span>' + (r.kind === 'project' ? '<button class="more" type="button">more</button>' : '') + '</p>' +
-      '<p class="music">' + ICON.music + '<span>Original score · ' + esc(P.name) + '</span></p>' +
+      '<p class="music">' + ICON.music + '<span>' + esc(r.clip && r.clip.sound || 'Original score · ' + P.name) + '</span></p>' +
       '</div>';
   }
 
@@ -251,14 +254,17 @@
     a.setAttribute('aria-roledescription', 'reel');
     a.setAttribute('aria-label', (r.kind === 'project' ? r.title + ', project ' + r.i + ' of ' + NPROJ : r.title));
     if (r.story) a.classList.add('has-story');
+    if (r.clip) a.classList.add('has-clip');
     a.innerHTML =
       '<div class="media">' +
         coverHTML(r) +
         '<div class="labels" aria-hidden="true"></div>' +
+        (r.clip ? '<canvas class="clip-glow" width="16" height="20" aria-hidden="true"></canvas>' : '') +
         '<div class="shade" aria-hidden="true"></div>' +
         (r.story ? '<div class="story" aria-hidden="true"></div>' : '') +
+        (r.clip ? '<div class="clip" aria-hidden="true"></div>' : '') +
         '<div class="tap" aria-hidden="true"></div>' +
-        '<div class="caps">' + (r.story ? '' : capsHTML(r)) + '</div>' +
+        '<div class="caps">' + (r.story || r.clip ? '' : capsHTML(r)) + '</div>' +
         '<div class="state" aria-hidden="true"></div>' +
         '<div class="hearts" aria-hidden="true"></div>' +
         metaHTML(r) +
@@ -294,6 +300,7 @@
 
   function timeline(r) {
     if (r.tl || !gsap) return r.tl;
+    if (r.clip) { r.counts = []; return null; }
     if (r.story) {
       r.tl = r.story.mount($('.story', r.el), storyApi);
       r.el.classList.add('story-on');
@@ -425,7 +432,7 @@
     });
   }
   function setWord(r) {
-    if (!E || wordFor === r.id) return;
+    if (!E || r.clip || wordFor === r.id) return;
     var lines = r.story ? r.story.word : r.word;
     var s = r.kind === 'intro' ? null : Shapes.text(E.N, lines, FONT, 11 + r.i, { px: 220, edge: 0.3, stretch: lines.join('').length > 6 ? 'normal' : 'expanded' });
     if (r.kind === 'intro') { ensure(1); s = null; }
@@ -436,6 +443,7 @@
   function layersOf(r) {
     if (r.kind === 'intro') return [0, 1];
     if (r.kind === 'contact') return [0, 11];
+    if (r.clip) return [0];
     if (r.story) return storyFor === r.id ? [0].concat(r.story.order.map(function (k) { return r.story.slot[k]; }).filter(function (L) { return L != null; })) : [0];
     return [0, r.film.shape, r.film.pipe];
   }
@@ -682,6 +690,12 @@
 
   function startMusic() {
     if (!cur || !started || Sound.muted || !playingNow()) { stopMusic(); return; }
+    // (a clip's sound starts where its video is, once that is rolling: see clipFrame)
+    if (cur.clip) {
+      if (!cur.track || !clipRolling(cur)) { stopMusic(); return; }
+      musicAt = 0; Sound.play(cur.vid.currentTime, cur.track); musicOn = true;
+      return;
+    }
     // (the music under the reel: an explainer's own track, or the reel's part of the score;
     // musicAt is where the reel's t = 0 falls in it)
     musicAt = cur.story ? cur.story.music : Sound.offset(cur.i);
@@ -690,24 +704,110 @@
   }
   function stopMusic() { if (musicOn || Sound.playing()) Sound.stop(); musicOn = false; }
 
+  /* ---------- a clip: a reel that is a video file ---------- */
+  // The video sits in the middle of the reel, with its own colours as a glow behind it. While it
+  // plays it is the reel's clock. It is always muted, so that every browser lets it start by
+  // itself; its sound is a file of its own that goes through sound.js like the other reels'
+  // music, and follows the video: it starts when the video rolls, where the video is.
+  function clipMount(r) {
+    if (r.vid) return;
+    var c = r.clip, v = d.createElement('video');
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+    ['muted', 'playsinline', 'webkit-playsinline', 'disablepictureinpicture', 'disableremoteplayback'].forEach(function (k) { v.setAttribute(k, ''); });
+    v.width = c.w; v.height = c.h; v.tabIndex = -1;
+    v.addEventListener('loadedmetadata', function () {
+      if (!(v.duration > 0) || !isFinite(v.duration)) return;
+      r.plan.dur = v.duration;
+      if (r.track) r.track.loop[1] = v.duration;
+    });
+    v.addEventListener('seeked', function () { r.glowN = 0; });
+    v.src = c.src;
+    $('.clip', r.el).appendChild(v);
+    r.vid = v;
+    r.track = c.audio ? { src: c.audio, loop: [0, c.dur] } : null;
+    r.glow = REDUCE ? null : $('.clip-glow', r.el).getContext('2d');
+    r.glowN = 0; r.syncAt = 0;
+  }
+  function clipRolling(r) { var v = r.vid; return !!v && !v.paused && !v.seeking && v.readyState > 2; }
+  // play() is asked for once at a time. A browser can refuse it (a phone in low power mode
+  // does): the reel then shows the play button, and the next tap or key press starts it.
+  function clipPlay(r) {
+    var v = r.vid;
+    if (!v || r.asked || v.error) return;
+    r.asked = true;
+    var p = v.play();
+    if (!p || !p.then) { r.asked = false; return; }
+    p.then(function () { r.asked = false; }, function (e) {
+      r.asked = false;
+      if (e && e.name === 'NotAllowedError' && cur === r) { r.blocked = true; r.el.classList.add('blocked'); }
+    });
+  }
+  function clipSeek(r, x) {
+    if (!r.vid) return;
+    try { r.vid.currentTime = x; } catch (e) { /* not loaded yet: it starts at 0 */ }
+    r.glowN = 0;
+  }
+  function clipStop(r) {
+    if (r.vid) r.vid.pause();
+    r.blocked = false;
+    r.el.classList.remove('clip-on'); r.el.classList.remove('blocked');
+  }
+  // each frame of the clip in view: play or pause it, read the reel's clock from it, and keep
+  // its sound with it (a jump, a loop or a wait for more of the file stops the sound, and it
+  // starts again from where the video is then)
+  function clipFrame(r, now) {
+    var v = r.vid, play = playingNow();
+    if (play && v.paused) { if (!r.blocked) clipPlay(r); } else if (!play && !v.paused) v.pause();
+    if (play && clipRolling(r)) {
+      t = clamp(v.currentTime, 0, r.plan.dur);
+      if (r.track && started && !Sound.muted) {
+        var mp = musicOn ? Sound.position() : null;
+        if (!musicOn || (mp != null && Math.abs(mp - t) > 0.3 && now - r.syncAt > 1500)) { r.syncAt = now; startMusic(); }
+      }
+    } else if (musicOn) stopMusic();
+  }
+  // the picture: shown once the video has a frame, and its colours behind it
+  function clipDraw(r) {
+    var v = r.vid, has = !!v && v.readyState > 1;
+    if (has !== r.clipOn) { r.clipOn = has; r.el.classList.toggle('clip-on', has); }
+    // (the glow follows the picture, a third of the frames at half strength, so it changes
+    // softly; a paused video is drawn a few times after a jump, and then left alone)
+    if (!has || !r.glow || (v.paused && r.glowN > 12) || r.glowN++ % 3) return;
+    try { r.glow.globalAlpha = r.glowN > 1 ? 0.5 : 1; r.glow.drawImage(v, 0, 0, 16, 20); } catch (e) { r.glow = null; }
+  }
+  // (a tap or a key press, for a clip the browser didn't let start by itself; it is heard before
+  // anything else, also while the guide holds every input, and that tap only starts the clip)
+  var unblockAt = -1e9;
+  function clipUnblock() {
+    if (!cur || !cur.blocked) return;
+    cur.blocked = false; cur.el.classList.remove('blocked'); unblockAt = performance.now();
+    if (!userPaused) clipPlay(cur);
+  }
+  ['pointerup', 'touchend', 'keydown'].forEach(function (k) { W.addEventListener(k, clipUnblock, true); });
+
   function activate(r) {
     if (cur === r) return;
     var prev = cur;
-    if (prev) { prev.el.classList.remove('on'); prev.el.classList.remove('lit'); }
+    if (prev) { prev.el.classList.remove('on'); prev.el.classList.remove('lit'); if (prev.clip) clipStop(prev); }
     cur = r; t = 0; lastT = 0; userPaused = false;
     r.el.classList.add('on');
     timeline(r);
     if (r.tl) r.tl.time(0, true);
     counts(r, 0);
-    if (E) {
+    if (r.clip) {
+      // (a clip needs no particles: the canvas waits outside the page for the next reel)
+      clipMount(r); r.clipOn = null; clipSeek(r, 0);
+      if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+    } else if (E) {
       r.media.insertBefore(canvas, r.media.firstChild); shownAt = performance.now();
       setStory(r); setWord(r); (r.story ? layersOf(r).slice(0, 2) : layersOf(r)).forEach(ensure);
     }
     stateIcon(null);
     if (started) startMusic();
-    // (the next explainer's track loads while this reel plays)
+    // (the next explainer's track loads while this reel plays, and so does a clip next to it)
     var nx = LIST[r.i + 1];
     if (nx && nx.story && nx.story.track) Sound.prefetch(nx.story.track);
+    [LIST[r.i - 1], nx].forEach(function (n) { if (n && n.clip) { clipMount(n); Sound.prefetch(n.track); } });
     syncPanel();
     profileActive();
     live.textContent = r.kind === 'project' ? r.title + '. ' + r.pitch : r.title;
@@ -716,6 +816,7 @@
   function seek(x) {
     if (!cur) return;
     t = clamp(x, 0, cur.plan.dur - 0.01); lastT = t;
+    if (cur.clip) { clipSeek(cur, t); return; }
     if (started) startMusic();
   }
 
@@ -729,6 +830,8 @@
   }
   function setPaused(p) {
     userPaused = p;
+    // (a clip is started here, in the tap itself, where a browser that held it back allows it)
+    if (cur && cur.clip && !p && !holding) clipPlay(cur);
     if (p) stopMusic(); else startMusic();
     stateIcon(p ? 'pause' : 'play');
   }
@@ -740,6 +843,14 @@
     var dt = last ? Math.min(0.1, (now - last) / 1000) : 0.016; last = now;
     if (!cur || d.hidden || recording) return;
     var r = cur, dur = r.plan.dur;
+    if (r.clip) {
+      // (a clip is its own clock, and a view of it is two seconds of its video rolling)
+      clipFrame(r, now);
+      if (!r.viewed && playingNow() && clipRolling(r) && (r.watched = (r.watched || 0) + dt) >= 2) { r.viewed = true; Social.view(r.id); }
+      draw(r, t, dt);
+      if (E) idleBuild();
+      return;
+    }
     if (playingNow()) {
       // a view: two seconds of the reel playing (once per reel and visit)
       if (!r.viewed && (r.watched = (r.watched || 0) + dt) >= 2) { r.viewed = true; Social.view(r.id); }
@@ -774,6 +885,7 @@
     if (r.tl) r.tl.time(t, true);
     counts(r, t);
     r.fill.style.transform = 'scaleX(' + (t / r.plan.dur).toFixed(4) + ')';
+    if (r.clip) { clipDraw(r); return; }
     if (E) {
       stage(r, t, dt);
       if (!r.el.classList.contains('lit')) r.el.classList.add('lit');
@@ -875,9 +987,9 @@
       return;
     }
     lastTap = now;
-    // (a tap that only turned the sound on, or closed the name box, doesn't pause; a second
-    // tap right after it still makes a double-tap like)
-    if (quiet) return;
+    // (a tap that only turned the sound on, started a clip the browser had held back, or closed
+    // the name box, doesn't pause; a second tap right after it still makes a double-tap like)
+    if (quiet || now - unblockAt < 500) return;
     tapTimer = setTimeout(function () { setPaused(!userPaused); }, 260);
   }
   feed.addEventListener('pointerdown', function (e) {
@@ -1319,7 +1431,11 @@
 
   function begin() {
     Sound.unlock();
-    if (!started) { started = true; paintSound(); }
+    if (!started) {
+      started = true; paintSound();
+      // (sound is allowed from here on, so the sound of a clip next to this reel can load)
+      if (cur) [LIST[cur.i - 1], LIST[cur.i + 1]].forEach(function (n) { if (n && n.clip) Sound.prefetch(n.track); });
+    }
     startMusic();
   }
   // the first tap, click or key press anywhere turns the sound on (and if the browser didn't
@@ -1385,7 +1501,7 @@
     else if (k === 'ArrowUp' || k === 'PageUp' || k === 'k' || k === 'K') { e.preventDefault(); step(-1); }
     else if (k === 'Home') { e.preventDefault(); goTo(0); }
     else if (k === 'End') { e.preventDefault(); goTo(LIST.length - 1); }
-    else if (k === ' ' && !(e.target.closest && e.target.closest('button, a'))) { e.preventDefault(); setPaused(!userPaused); }
+    else if (k === ' ' && !(e.target.closest && e.target.closest('button, a'))) { e.preventDefault(); if (performance.now() - unblockAt > 500) setPaused(!userPaused); }
     else if (k === 'ArrowRight') { e.preventDefault(); seek(t + 3); }
     else if (k === 'ArrowLeft') { e.preventDefault(); seek(t - 3); }
     else if (k === 'm' || k === 'M') soundBtns[0].click();
@@ -1393,7 +1509,7 @@
     else if ((k === 'c' || k === 'C') && cur) openPanel(cur, 'comments');
   });
   d.addEventListener('visibilitychange', function () {
-    if (d.hidden) { stopMusic(); Sound.suspend(); }
+    if (d.hidden) { stopMusic(); Sound.suspend(); if (cur && cur.vid) cur.vid.pause(); }
     else { Sound.resume(); startMusic(); }
   });
 
@@ -1409,7 +1525,7 @@
     if (!E) { canvas = null; return; }
     COUNT_BASE = E.count;
     html.classList.add('gl-on');
-    E.onRestore = function () { ready = []; built = 0; wordFor = null; storyFor = null; if (cur) { setStory(cur); setWord(cur); layersOf(cur).slice(0, 2).forEach(ensure); } };
+    E.onRestore = function () { ready = []; built = 0; wordFor = null; storyFor = null; if (cur && !cur.clip) { setStory(cur); setWord(cur); layersOf(cur).slice(0, 2).forEach(ensure); } };
   }
 
   function boot() {
@@ -1436,11 +1552,12 @@
       render: function (x, fps) {
         if (!cur) return;
         recording = true; userPaused = true; shownAt = -1e6;
-        if (E) { setStory(cur); setWord(cur); layersOf(cur).forEach(ensure); E.quality = 1; E.count = COUNT_BASE; }
+        if (cur.clip) { cur.vid.pause(); clipSeek(cur, x); }
+        else if (E) { setStory(cur); setWord(cur); layersOf(cur).forEach(ensure); E.quality = 1; E.count = COUNT_BASE; }
         t = x; lastT = x; draw(cur, x, 1 / (fps || 30));
       },
       wheel: wheelGesture,
-      events: function () { return cur ? { dur: cur.plan.dur, music: cur.story ? cur.story.music : Sound.offset(cur.i), track: cur.story && cur.story.track ? cur.story.track.src : null, bpm: 60 / (cur.story ? cur.story.B : BEAT), ev: cur.plan.ev } : null; } };
+      events: function () { return cur ? { dur: cur.plan.dur, music: cur.story ? cur.story.music : Sound.offset(cur.i), track: cur.story && cur.story.track ? cur.story.track.src : cur.track ? cur.track.src : null, bpm: 60 / (cur.story ? cur.story.B : BEAT), ev: cur.plan.ev } : null; } };
   }
   // (an address naming a reel, typed in while the site is open, goes to it, and is the site's own again)
   W.addEventListener('hashchange', function () {
