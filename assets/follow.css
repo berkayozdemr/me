@@ -1,0 +1,42 @@
+/* The Follow button on the profile, its small twin next to the handle on every reel, and the
+   box that asks for an email address (follow.js; none of it shows without followUrl in config.js). */
+
+.pf-follow { margin: 14px 0 -8px; }
+.pf-follow[hidden] { display: none; }
+.pf-follow .btn { width: 100%; }
+
+/* on a reel: [avatar] berkayozdemr [Follow] */
+.who-row { display: flex; align-items: center; gap: 10px; justify-self: start; min-width: 0; }
+.fl-pill {
+  flex: none; height: 26px; padding: 0 11px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.75);
+  font-size: 12.5px; font-weight: 700; line-height: 1; white-space: nowrap; transition: background 0.2s;
+}
+.fl-pill:hover { background: rgba(255, 255, 255, 0.16); }
+.fl-pill[hidden] { display: none; }
+
+/* the box */
+.fl {
+  width: min(380px, calc(100% - 28px)); padding: 0; border: 1px solid var(--line); border-radius: 18px;
+  background: rgba(17, 18, 24, 0.98); color: var(--text); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+.fl[open] { animation: pop-in 0.22s var(--ease); }
+.fl::backdrop { background: rgba(0, 0, 0, 0.6); }
+.fl-card { position: relative; padding: 22px 20px 20px; }
+.fl-x { position: absolute; right: 8px; top: 8px; }
+.fl h2 { margin: 12px 0 6px; font-size: 20px; font-weight: 850; letter-spacing: -0.01em; line-height: 1.2; }
+.fl-p { margin: 0 0 16px; font-size: 14.5px; line-height: 1.45; color: var(--dim); }
+.fl-p b { color: var(--text); font-weight: 700; overflow-wrap: anywhere; }
+.fl form { margin: 0; }
+.fl-row, .fl-acts { display: flex; gap: 8px; }
+.fl-row input {
+  flex: 1; min-width: 0; min-height: 42px; padding: 6px 12px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18); background: #0a0a0e; font-size: 16px; outline: 0;
+}
+.fl-row input:focus { border-color: #0095f6; }
+.fl-row .btn, .fl-acts .btn { min-height: 42px; }
+.fl-acts .btn { flex: 1; }
+.fl .btn[disabled] { opacity: 0.6; cursor: default; }
+.fl-err { margin: 8px 2px 0; font-size: 13px; color: #ff7a85; }
+.fl-err:empty { display: none; }
+.fl-fine { margin: 12px 2px 0; font-size: 12.5px; line-height: 1.45; color: var(--dim); }
+.fl-fine a { color: #63b3ff; }
