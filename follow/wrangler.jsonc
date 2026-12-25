@@ -1,0 +1,26 @@
+// The follow service as it runs on Cloudflare (see "Follow by email" in the README).
+// Deploy from this folder with: npx wrangler deploy
+{
+  "name": "portfolio-follow",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "follow.berkayoezdemir.com", "custom_domain": true }],
+  // every ten minutes: look at the site for a new project or a new CV, and send what is due
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "portfolio-follow", "database_id": "c7b8ba73-0eca-4ec4-809a-28e706fe8049" }],
+  "observability": { "enabled": true },
+  "vars": {
+    "SITE_URL": "https://berkayoezdemir.com",
+    "SELF_URL": "https://follow.berkayoezdemir.com",
+    "ALLOWED_ORIGINS": "https://berkayoezdemir.com",
+    "FROM_NAME": "Berkay Özdemir",
+    "FROM_EMAIL": "updates@berkayoezdemir.com",
+    // emails a day at most (the free plan of the email service allows 100), and sign-ups a day
+    "DAILY_LIMIT": "90",
+    "SIGNUPS_PER_DAY": "60",
+    // how long a new project or CV waits before followers hear of it
+    "SETTLE_MINUTES": "60"
+  }
+  // The email service's key is a secret, not in this file: npx wrangler secret put RESEND_API_KEY
+}
