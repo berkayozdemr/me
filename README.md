@@ -23,6 +23,7 @@ Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves `main` fr
   6. **How it works:** the shape redraws itself as the project's pipeline; its four steps light up one at a time with a keyword and a short line, and the nodes get their names.
   7. **Outro:** the figures that came of it, and a nudge to like, comment or swipe on.
 - **Controls:** tap to pause, hold to pause while holding (the captions hide), double-tap to like, drag the line at the bottom to scrub. Keys: ↑ ↓ (or J K) next and previous reel, Space pause, ← → 3 seconds back and forward, L like, C comments, M sound, Esc close.
+- **CV.** The CV button in the profile (next to "Email me"), on the contact reel and in the profile's details downloads `assets/cv.pdf`, saved as `Berkay-Ozdemir-CV.pdf`. On a phone, swiping right on a reel does the same.
 - **No sign-in, no welcome card.** The first reel starts playing at once, silently; the first tap anywhere (or the "Tap for sound" hint, or the sound button) turns the music on, because browsers only play sound after one. That first tap on a reel doesn't pause it.
 - **Guests.** On the first visit everyone gets a guest name ("Curious Falcon 42") and an id, kept in their browser. The small **Your name** button at the top (just an icon on narrow phones) lets them use their real name instead, whenever they like; so does "change name" under the comment box.
 - **Views.** Two seconds of a reel playing is a view. The same visitor watching the same reel again within 30 minutes counts once, and automated browsers don't count. The profile grid shows each project's views, like Instagram's Reels tab.
@@ -46,7 +47,7 @@ Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves `main` fr
 - `assets/vendor/gsap.min.js`: GSAP 3.15.1 (the caption timelines).
 - `assets/fonts/`: Archivo, variable weight and width, subset to Latin and Turkish (SIL Open Font License, `OFL.txt`).
 - `assets/audio/`: the score and sound effects, made for this site with ElevenLabs.
-- `assets/og.jpg`: the preview image for shared links. `assets/cv.pdf`: an old CV, no longer linked from the page.
+- `assets/og.jpg`: the preview image for shared links. `assets/cv.pdf`: the CV that every CV button downloads. To publish a new CV, replace this file and keep its name, so its address (`https://berkayoezdemir.com/assets/cv.pdf`) never changes.
 
 ## Adding a project
 1. Add an entry to `REELS` in `assets/js/reels-data.js` (copy one). Its `id` must be one word.
