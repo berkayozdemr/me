@@ -1,8 +1,16 @@
-# berkayozdemr.github.io/me
+# berkayoezdemir.com
 
-Berkay Özdemir, AI engineer: twelve projects as a feed of short Reels. Swipe or scroll to the next project, double-tap to like, and leave a comment. Live at https://berkayozdemr.github.io/me/
+Berkay Özdemir, AI engineer: twelve projects as a feed of short Reels. Swipe or scroll to the next project, double-tap to like, and leave a comment. Live at https://berkayoezdemir.com/
 
 Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves `main` from the repo root, so every push to `main` goes live in about a minute. Views, likes and comments are kept in a free Supabase project.
+
+## Domain
+- The site is on GitHub Pages under its own domain, `berkayoezdemir.com`. The `CNAME` file in the repo root is what tells GitHub Pages the domain, so keep it. The old address, `berkayozdemr.github.io/me/`, redirects to the domain.
+- DNS is at Cloudflare. The records, all set to **DNS only** (grey cloud), so that GitHub can issue and renew the HTTPS certificate:
+  - `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+  - `AAAA` records for `@` (optional): `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
+  - `CNAME` record for `www`: `berkayozdemr.github.io` (GitHub then redirects `www` to the bare domain)
+- Guest names, likes and the owner key are kept per address in each browser, so on a new address a visitor starts as a new guest, and the owner key has to be opened once more on each device.
 
 ## How it works
 - **The feed.** One upright reel per project, snapping into place as you swipe, scroll, use the arrow keys or the arrows beside the feed. The first reel is the profile (name, "AI Engineer · 7+ years", what I build), the last one is contact. On a phone the feed fills the screen; on a wide screen it sits in the middle, with the profile and a grid of the projects on the left and the project's details and comments on the right.

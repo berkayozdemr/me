@@ -1,4 +1,4 @@
--- Views, likes and comments for the reels (berkayozdemr.github.io/me).
+-- Views, likes and comments for the reels (berkayoezdemir.com).
 -- Paste all of this into Supabase: SQL Editor -> New query -> Run. Running it again is safe.
 --
 -- How it is protected: visitors use the public "anon" key, which can do nothing with the
@@ -186,6 +186,6 @@ grant execute on function public.get_comments(text, bigint) to anon, authenticat
 grant execute on function public.add_comment(text, uuid, text, text, text) to anon, authenticated;
 grant execute on function public.delete_comment(bigint, text) to anon, authenticated;
 
--- Your owner key: open https://berkayozdemr.github.io/me/?owner=<key> once on each device you
+-- Your owner key: open https://berkayoezdemir.com/?owner=<key> once on each device you
 -- moderate from. Keep it to yourself.
 select key as your_owner_key from public.owner_key;
