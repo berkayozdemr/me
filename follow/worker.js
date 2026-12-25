@@ -445,18 +445,18 @@ async function send(env, to, m, replyTo) {
 }
 
 // An email as plain text and as simple HTML that reads well in any mail app.
-// o: { subject, kicker, heading, text, url, button, foot, unfollow }
+// o: { subject, kicker, heading, text, url, button, foot, unfollow } (kicker, text and unfollow may be left out)
 function letter(env, o) {
   const site = env.SITE_URL.replace(/^https?:\/\//, '');
   const m = {
     subject: o.subject,
-    text: (o.kicker ? o.kicker + '\n' : '') + o.heading + '\n\n' + o.text + '\n\n' + o.button + ': ' + o.url + '\n\n-- \n' + o.foot +
+    text: (o.kicker ? o.kicker + '\n' : '') + o.heading + '\n\n' + (o.text ? o.text + '\n\n' : '') + o.button + ': ' + o.url + '\n\n-- \n' + o.foot +
       (o.unfollow ? '\nUnfollow: ' + o.unfollow : '') + '\n' + env.FROM_NAME + ' · ' + site + '\n',
     html: '<!doctype html><html lang="en"><body style="margin:0;padding:24px 16px;background:#f4f5f7;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#111318">' +
       '<div style="max-width:520px;margin:0 auto;padding:28px 24px;background:#ffffff;border-radius:14px">' +
       (o.kicker ? '<p style="margin:0 0 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#6b7280">' + esc(o.kicker) + '</p>' : '') +
       '<h1 style="margin:0 0 12px;font-size:24px;line-height:1.2">' + esc(o.heading) + '</h1>' +
-      '<p style="margin:0 0 22px;font-size:16px;line-height:1.5">' + esc(o.text) + '</p>' +
+      (o.text ? '<p style="margin:0 0 22px;font-size:16px;line-height:1.5">' + esc(o.text) + '</p>' : '') +
       '<p style="margin:0 0 26px"><a href="' + esc(o.url) + '" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#0095f6;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none">' + esc(o.button) + '</a></p>' +
       '<p style="margin:0;padding-top:16px;border-top:1px solid #e5e7eb;font-size:13px;line-height:1.5;color:#6b7280">' + esc(o.foot) +
       (o.unfollow ? ' <a href="' + esc(o.unfollow) + '" style="color:#6b7280">Unfollow</a>' : '') +
@@ -468,7 +468,6 @@ function letter(env, o) {
 function unfollowUrl(env, f) { return env.SELF_URL + '/unsubscribe?t=' + f.token; }
 function welcome(env, f) {
   return letter(env, { subject: 'Confirm your email to follow ' + env.FROM_NAME, heading: 'One click and you follow my portfolio',
-    text: 'You asked for an email when I add a project to my portfolio or upload a new CV. Confirm your address and you get exactly those, nothing else.',
     url: env.SELF_URL + '/confirm?t=' + f.token, button: 'Confirm and follow',
     foot: 'Not you? Then ignore this email. Without the click you get nothing more, and the address is deleted after 7 days.' });
 }
