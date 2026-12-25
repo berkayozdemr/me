@@ -24,6 +24,7 @@ Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves `main` fr
   7. **Outro:** the figures that came of it, and a nudge to like, comment or swipe on.
 - **A reel can also be a video file.** AIDE's is: its 55-second film plays in the middle of the reel, with the film's own colours as a glow behind it, and on a phone the like, comment and share buttons sit in a row under it, so nothing covers the picture. It pauses, scrubs, loops and counts views like the other reels. The video file has no sound of its own and is always muted, so every browser lets it start by itself; its sound is a separate file that plays through the same sound system as the score, and follows the video. If a browser refuses to start the video (a phone in low power mode does), the reel shows a play button, and one tap starts it.
 - **Controls:** tap to pause, hold to pause while holding (the captions hide), double-tap to like, drag the line at the bottom to scrub. Keys: ↑ ↓ (or J K) next and previous reel, Space pause, ← → 3 seconds back and forward, L like, C comments, M sound, Esc close.
+- **CV.** The CV button in the profile (next to "Email me"), on the contact reel and in the profile's details downloads `assets/cv.pdf`, saved as `Berkay-Ozdemir-CV.pdf`. On a phone, swiping right on a reel does the same.
 - **No sign-in, no welcome card.** The first reel starts playing at once, silently; the first tap anywhere (or the "Tap for sound" hint, or the sound button) turns the music on, because browsers only play sound after one. That first tap on a reel doesn't pause it.
 - **Guests.** On the first visit everyone gets a guest name ("Curious Falcon 42") and an id, kept in their browser. The small **Your name** button at the top (just an icon on narrow phones) lets them use their real name instead, whenever they like; so does "change name" under the comment box.
 - **Views.** Two seconds of a reel playing is a view. The same visitor watching the same reel again within 30 minutes counts once, and automated browsers don't count. The profile grid shows each project's views, like Instagram's Reels tab.
@@ -48,7 +49,7 @@ Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves `main` fr
 - `assets/fonts/`: Archivo, variable weight and width, subset to Latin and Turkish (SIL Open Font License, `OFL.txt`).
 - `assets/audio/`: the score and sound effects, made for this site with ElevenLabs, and `aide.mp3`, the sound of AIDE's film.
 - `assets/video/aide.mp4`: AIDE's film, the picture only (from `site/video/aide.mp4` in the AIDE repository, not encoded again).
-- `assets/og.jpg`: the preview image for shared links. `assets/cv.pdf`: an old CV, no longer linked from the page.
+- `assets/og.jpg`: the preview image for shared links. `assets/cv.pdf`: the CV that every CV button downloads. To publish a new CV, replace this file and keep its name, so its address (`https://berkayoezdemir.com/assets/cv.pdf`) never changes.
 
 ## Adding a project
 1. Add an entry to `REELS` in `assets/js/reels-data.js` (copy one). Its `id` must be one word.

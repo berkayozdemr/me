@@ -83,12 +83,18 @@
     down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg>',
     trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M10 7V4.5h4V7M6.5 7l1 13h9l1-13"/></svg>',
     mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg>',
+    cv: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h8l4 4v14h-12z"/><path d="M14.5 3v4h4M12 10.5v6.5M9.2 14.4 12 17.2l2.8-2.8"/></svg>',
     music: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V6l11-2v12.5"/><circle cx="6.5" cy="18.5" r="2.5"/><circle cx="17.5" cy="16.5" r="2.5"/></svg>',
     grid: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg>'
   };
 
   /* ---------- the reels ---------- */
   var P = DATA.profile;
+  // the CV: one file (PROFILE.cv), saved under one name wherever it is downloaded from
+  var CV_NAME = 'Berkay-Ozdemir-CV.pdf';
+  function cvBtn() {
+    return P.cv ? '<a class="btn" href="' + esc(P.cv) + '" download="' + CV_NAME + '" aria-label="Download my CV (PDF)">' + ICON.cv + 'CV</a>' : '';
+  }
   var LIST = [{ id: 'intro', kind: 'intro', title: P.name, c1: '#4cc9ff', c2: '#a78bfa', word: ['BERKAY', 'ÖZDEMİR'] }]
     .concat(DATA.reels.map(function (r) { r.kind = 'project'; return r; }))
     .concat([{ id: 'contact', kind: 'contact', title: "Let's build the next one", c1: '#4cc9ff', c2: '#f472b6', word: ['BÖ'] }]);
@@ -213,7 +219,7 @@
         '<p class="pitch">Questions about a project, or an idea of your own? Write to me.</p>' +
         '<div class="end-cta"><a class="btn primary" href="mailto:' + esc(P.email) + '">' + ICON.mail + 'Email me</a>' +
         P.links.map(function (l) { return '<a class="btn" href="' + esc(l[1]) + '" rel="noopener" target="_blank">' + esc(l[0]) + '</a>'; }).join('') +
-        (P.cv ? '<a class="btn" href="' + esc(P.cv) + '" download>CV</a>' : '') + '</div>' +
+        cvBtn() + '</div>' +
         '<button class="again" type="button">' + ICON.down + 'Watch from the start</button></div>';
     }
     return h;
@@ -1086,10 +1092,18 @@
   function getCV() {
     if (!P.cv) { toast('My CV is on its way. Email me and I\'ll send it.'); return; }
     var a = d.createElement('a');
-    a.href = P.cv; a.download = 'Berkay-Ozdemir-CV.pdf';
-    d.body.appendChild(a); a.click(); a.remove();
-    toast('Downloading my CV');
+    a.href = P.cv; a.download = CV_NAME;
+    d.body.appendChild(a); a.click(); a.remove();   // (the click below says that it is downloading)
   }
+  // the CV button in the profile is in the page itself: it follows PROFILE.cv like the others
+  (function () {
+    var b = $('.pf-cv', profile); if (!b) return;
+    if (P.cv) { b.href = P.cv; b.download = CV_NAME; } else b.remove();
+  })();
+  // a download can start without a sign of it, so every CV button says that it did
+  d.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a[download]')) toast('Downloading my CV');
+  });
 
   /* ---------- the guide: a hand showing the gestures, on the first visit ---------- */
   // Once per device, as soon as the first reel plays: swipe up for the next project, left for the
@@ -1229,7 +1243,7 @@
       return '<div class="pn-about"><p>' + esc(P.bio) + '</p>' +
         '<p class="pn-links"><a class="btn primary" href="mailto:' + esc(P.email) + '">' + ICON.mail + 'Email me</a>' +
         P.links.map(function (l) { return '<a class="btn" href="' + esc(l[1]) + '" rel="noopener" target="_blank">' + esc(l[0]) + '</a>'; }).join('') +
-        (P.cv ? '<a class="btn" href="' + esc(P.cv) + '" download>CV</a>' : '') + '</p>' +
+        cvBtn() + '</p>' +
         (r.kind === 'intro' ? '<p class="pn-hint">Say hi in the comments. Your name shows as you choose it.</p>' : '') + '</div>';
     }
     var h = '<p class="pn-meta">' + esc(r.meta) + '</p><p class="pn-sum">' + esc(r.about) + '</p>';
